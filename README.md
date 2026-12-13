@@ -18,6 +18,10 @@
   <img src="https://img.shields.io/badge/language-TypeScript-blue?style=for-the-badge" alt="TypeScript">
 </p>
 
+<p align="center">
+  <img src="store-assets/promo-1400x560.png" alt="memefun 宣传图" width="100%">
+</p>
+
 # 🚀 特性
 
 - 浏览器本地渲染，文字、图片和头像不会上传服务器
