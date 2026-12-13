@@ -18,7 +18,7 @@ export default function MomentsPreview({ config, ref }: MomentsPreviewProps) {
   const members = new Map(config.members.map((member) => [member.letter, member]));
 
   return (
-    <PhoneFrame ref={ref} status={config.status}>
+    <PhoneFrame ref={ref} status={config.status} overlayHomeIndicator>
       <div className="moments-header">
         <span className="moments-back" aria-hidden>
           <svg
