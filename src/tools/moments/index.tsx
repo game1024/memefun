@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { App as AntdApp } from 'antd';
+import { useMemoizedFn } from 'ahooks';
 
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { useExportSettings } from '@/shared/hooks/useExportSettings';
+import { usePersistConfig } from '@/shared/hooks/usePersistConfig';
 import { useScrollRange } from '@/shared/hooks/useScrollRange';
 import { makePaletteAvatar } from '@/shared/lib/avatar';
 import { exportElement } from '@/shared/lib/exportElement';
@@ -113,30 +115,21 @@ export default function MomentsTool() {
   const scrollRange = useScrollRange(phoneRef);
   const { message } = AntdApp.useApp();
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-      } catch {
-        // Ignore quota errors; image uploads can be large.
-      }
-    }, 400);
-    return () => window.clearTimeout(timer);
-  }, [config]);
+  usePersistConfig(STORAGE_KEY, config);
 
-  const updateConfig = useCallback((patch: Partial<MomentsConfig>) => {
+  const updateConfig = useMemoizedFn((patch: Partial<MomentsConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
-  }, []);
+  });
 
-  const fillSample = useCallback(() => {
+  const fillSample = useMemoizedFn(() => {
     setConfig((prev) => ({ ...prev, text: SAMPLE_TEXT }));
-  }, []);
+  });
 
-  const clearText = useCallback(() => {
+  const clearText = useMemoizedFn(() => {
     setConfig((prev) => ({ ...prev, text: '' }));
-  }, []);
+  });
 
-  const handleExport = useCallback(async () => {
+  const handleExport = useMemoizedFn(async () => {
     const node = phoneRef.current;
     if (!node) return;
 
@@ -170,7 +163,7 @@ export default function MomentsTool() {
       setExportProgress(null);
       setExporting(false);
     }
-  }, [message, exportSettings.format, exportSettings.mode, exportSettings.resolution]);
+  });
 
   return (
     <ToolWorkspace

@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { App as AntdApp } from 'antd';
+import { useMemoizedFn } from 'ahooks';
 
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { useExportSettings } from '@/shared/hooks/useExportSettings';
+import { usePersistConfig } from '@/shared/hooks/usePersistConfig';
 import { useScrollRange } from '@/shared/hooks/useScrollRange';
 import { exportElement } from '@/shared/lib/exportElement';
 import { formatTimestamp } from '@/shared/lib/format';
@@ -77,30 +79,21 @@ export default function PrivateChatTool() {
 
   const items = useMemo(() => parseChat(config.text), [config.text]);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-      } catch {
-        // Ignore quota or serialization errors; editing still works.
-      }
-    }, 400);
-    return () => window.clearTimeout(timer);
-  }, [config]);
+  usePersistConfig(STORAGE_KEY, config);
 
-  const updateConfig = useCallback((patch: Partial<ChatConfig>) => {
+  const updateConfig = useMemoizedFn((patch: Partial<ChatConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
-  }, []);
+  });
 
-  const fillSample = useCallback(() => {
+  const fillSample = useMemoizedFn(() => {
     setConfig((prev) => ({ ...prev, text: SAMPLE_TEXT }));
-  }, []);
+  });
 
-  const clearText = useCallback(() => {
+  const clearText = useMemoizedFn(() => {
     setConfig((prev) => ({ ...prev, text: '' }));
-  }, []);
+  });
 
-  const handleExport = useCallback(async () => {
+  const handleExport = useMemoizedFn(async () => {
     const node = phoneRef.current;
     if (!node) return;
 
@@ -134,7 +127,7 @@ export default function PrivateChatTool() {
       setExportProgress(null);
       setExporting(false);
     }
-  }, [message, exportSettings.format, exportSettings.mode, exportSettings.resolution]);
+  });
 
   return (
     <ToolWorkspace

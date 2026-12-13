@@ -6,6 +6,7 @@ import {
   MkvOutputFormat,
   MovOutputFormat,
   Mp4OutputFormat,
+  WebMOutputFormat,
   Output,
   Quality,
   canEncodeVideo,
@@ -149,7 +150,9 @@ export async function exportChatVideo(
   // H.264 encoders prefer even dimensions; crop at most one pixel.
   videoCanvas.width = Math.max(2, phoneCanvas.width - (phoneCanvas.width % 2));
   videoCanvas.height = Math.max(2, phoneCanvas.height - (phoneCanvas.height % 2));
-  const ctx = videoCanvas.getContext('2d');
+  // Keep the recording canvas opaque: MediaRecorder can flatten alpha canvases
+  // to white, which hides white bubbles and other light surfaces.
+  const ctx = videoCanvas.getContext('2d', { alpha: false });
   if (!ctx) throw new Error('当前浏览器不支持 Canvas');
 
   const phoneRect = node.getBoundingClientRect();
@@ -165,7 +168,15 @@ export async function exportChatVideo(
   const bodyH = bodyRect.height * scale;
 
   const screen = node.querySelector<HTMLElement>('.phone-screen') ?? node;
-  const backgroundColor = getComputedStyle(screen).backgroundColor || '#ededed';
+  const screenBackground = getComputedStyle(screen).backgroundColor || '#ededed';
+  const scrollBackground = getComputedStyle(scrollContainer).backgroundColor;
+  // Chats use the phone screen color while Moments paints the feed white.
+  const backgroundColor =
+    scrollBackground &&
+    scrollBackground !== 'transparent' &&
+    scrollBackground !== 'rgba(0, 0, 0, 0)'
+      ? scrollBackground
+      : screenBackground;
   const contentHeight = (contentCanvas.height / contentCanvas.width) * bodyW;
   const maxScroll = Math.max(0, scrollContainer.scrollHeight - scrollContainer.clientHeight);
 
@@ -210,16 +221,19 @@ export async function exportChatVideo(
       return null;
     }
 
+    const isWebm = options.format === 'webm';
+    const codec = isWebm ? 'vp9' : 'avc';
     const quality = new Quality({ bitrate: VIDEO_BITRATES[options.resolution] });
-    const supported = await canEncodeVideo('avc', {
+    const supported = await canEncodeVideo(codec, {
       width: videoCanvas.width,
       height: videoCanvas.height,
       quality,
     }).catch(() => false);
     if (!supported) return null;
 
-    const outputFormat =
-      options.format === 'mov'
+    const outputFormat = isWebm
+      ? new WebMOutputFormat()
+      : options.format === 'mov'
         ? new MovOutputFormat({ fastStart: 'in-memory' })
         : options.format === 'mkv'
           ? new MkvOutputFormat()
@@ -227,7 +241,7 @@ export async function exportChatVideo(
     const target = new BufferTarget();
     const output = new Output({ format: outputFormat, target });
     const source = new CanvasSource(videoCanvas, {
-      codec: 'avc',
+      codec,
       quality,
       keyFrameInterval: 2,
     });
@@ -324,18 +338,16 @@ export async function exportChatVideo(
     return { fileName, mime: 'image/gif', requestedMime };
   }
 
-  if (options.format !== 'webm') {
-    try {
-      const offline = await tryEncodeOffline();
-      if (offline) {
-        reportProgress(100);
-        const fileName = downloadBlob(offline.blob, offline.extension);
-        return { fileName, mime: offline.mime, requestedMime };
-      }
-    } catch (error) {
-      console.warn('WebCodecs video encoding failed, falling back to MediaRecorder', error);
-      reportProgress(15);
+  try {
+    const offline = await tryEncodeOffline();
+    if (offline) {
+      reportProgress(100);
+      const fileName = downloadBlob(offline.blob, offline.extension);
+      return { fileName, mime: offline.mime, requestedMime };
     }
+  } catch (error) {
+    console.warn('WebCodecs video encoding failed, falling back to MediaRecorder', error);
+    reportProgress(15);
   }
 
   const mimeType = pickMimeType(options.format);
