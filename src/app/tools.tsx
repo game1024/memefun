@@ -1,0 +1,48 @@
+import type { ComponentType, ReactNode } from 'react';
+import { MessageOutlined, TeamOutlined } from '@ant-design/icons';
+
+import momentsIcon from '@/assets/朋友圈.svg';
+
+export type ToolStatus = 'ready' | 'coming-soon';
+
+export interface ToolDefinition {
+  id: string;
+  title: string;
+  description: string;
+  /** Hash route path, e.g. "/private-chat" */
+  path: string;
+  icon: ReactNode;
+  status: ToolStatus;
+  /** Lazy entry for ready tools; each tool module default-exports its page. */
+  load?: () => Promise<{ default: ComponentType }>;
+}
+
+export const TOOLS: ToolDefinition[] = [
+  {
+    id: 'private-chat',
+    title: '微信私聊',
+    description: '生成一对一聊天截图，支持红包、时间分隔与自定义状态栏',
+    path: '/private-chat',
+    icon: <MessageOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/private-chat'),
+  },
+  {
+    id: 'group-chat',
+    title: '微信群聊',
+    description: '生成群聊对话截图，支持多人头像、昵称与撤回消息',
+    path: '/group-chat',
+    icon: <TeamOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/group-chat'),
+  },
+  {
+    id: 'moments',
+    title: '微信朋友圈',
+    description: '生成多成员朋友圈动态截图，支持图片、文字与点赞评论',
+    path: '/moments',
+    icon: <img className="tool-card-icon-img" src={momentsIcon} alt="" />,
+    status: 'ready',
+    load: () => import('@/tools/moments'),
+  },
+];

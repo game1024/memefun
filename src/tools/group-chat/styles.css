@@ -1,0 +1,92 @@
+.member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.member-letter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0b7a3d;
+  background: #eefaf2;
+  border-radius: 50%;
+}
+
+.member-avatar {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  overflow: hidden;
+  background: #f7f8fa;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.member-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-avatar-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #fff;
+  background: rgba(17, 24, 39, 0.45);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.member-avatar:hover .member-avatar-mask,
+.member-avatar:focus-visible .member-avatar-mask {
+  opacity: 1;
+}
+
+.member-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-trailing {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+}
+
+.member-self {
+  font-size: 11px;
+  color: #98a0aa;
+}
+
+.member-add {
+  margin-top: 12px;
+}
+
+.member-hint {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #98a0aa;
+}

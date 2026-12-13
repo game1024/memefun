@@ -1,0 +1,369 @@
+/* Moments preview */
+
+.moments-header {
+  position: relative;
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: #ededed;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.moments-back {
+  display: flex;
+  align-items: center;
+  width: 30px;
+}
+
+.moments-title {
+  position: absolute;
+  left: 50%;
+  font-size: 17px;
+  font-weight: 600;
+  color: #111;
+  transform: translateX(-50%);
+}
+
+.moments-camera {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.moments-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #ffffff;
+  scrollbar-width: none;
+}
+
+.moments-body::-webkit-scrollbar {
+  display: none;
+}
+
+.moments-inner {
+  padding-bottom: 24px;
+}
+
+.moment-post {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 14px 0;
+}
+
+.moment-avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 4px;
+  background: #d8d8d8;
+  object-fit: cover;
+}
+
+.moment-main {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ededed;
+}
+
+.moment-author {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #576b95;
+  overflow-wrap: anywhere;
+}
+
+.moment-content {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #1a1a1a;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.moment-image-single {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 210px;
+  max-height: 260px;
+  margin-top: 8px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.moment-image-grid {
+  display: grid;
+  gap: 4px;
+  width: 210px;
+  margin-top: 8px;
+}
+
+.moment-image-cell {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #f0f0f0;
+  border-radius: 3px;
+}
+
+.moment-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 18px;
+  margin-top: 8px;
+}
+
+.moment-time {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #b2b2b2;
+}
+
+.moment-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 26px;
+  height: 18px;
+  background: #f7f7f7;
+  border-radius: 3px;
+}
+
+.moment-action i {
+  width: 3px;
+  height: 3px;
+  background: #576b95;
+  border-radius: 50%;
+}
+
+.moment-interactions {
+  padding: 1px 9px;
+  margin-top: 8px;
+  background: #f7f7f7;
+  border-radius: 3px;
+}
+
+.moment-likes {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 7px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #576b95;
+}
+
+.moment-likes svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.moment-like-names {
+  overflow-wrap: anywhere;
+}
+
+.moment-divider {
+  height: 1px;
+  background: #e4e4e4;
+}
+
+.moment-comment {
+  padding: 5px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #333333;
+  overflow-wrap: anywhere;
+}
+
+.moment-name {
+  color: #576b95;
+}
+
+/* Image uploader in the settings form */
+
+.moment-image-uploader {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.moment-image-tile,
+.moment-image-add {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.moment-image-tile {
+  background: #f3f5f7;
+}
+
+.moment-image-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moment-image-index {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  min-width: 14px;
+  padding: 0 3px;
+  font-size: 9px;
+  line-height: 14px;
+  color: #ffffff;
+  text-align: center;
+  background: rgba(17, 17, 17, 0.55);
+  border-radius: 999px;
+}
+
+.moment-image-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  font-size: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  background: rgba(17, 17, 17, 0.55);
+  border: none;
+  border-radius: 50%;
+}
+
+.moment-image-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 9px;
+  color: #8a9099;
+  cursor: pointer;
+  background: #f7f8fa;
+  border: 1px dashed #d9dde3;
+}
+
+.moment-image-add .anticon {
+  font-size: 14px;
+}
+
+.moment-image-add:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.moment-image-hint {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #8a9099;
+}
+
+/* Member editor (form) */
+
+.member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.member-letter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0b7a3d;
+  background: #eefaf2;
+  border-radius: 50%;
+}
+
+.member-avatar {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  overflow: hidden;
+  background: #f7f8fa;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.member-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-avatar-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #fff;
+  background: rgba(17, 24, 39, 0.45);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.member-avatar:hover .member-avatar-mask,
+.member-avatar:focus-visible .member-avatar-mask {
+  opacity: 1;
+}
+
+.member-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-trailing {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+}
+
+.member-add {
+  margin-top: 12px;
+}
+
+.member-hint {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #98a0aa;
+}

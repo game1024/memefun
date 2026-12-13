@@ -1,0 +1,149 @@
+.avatar-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.avatar-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.avatar-row-label {
+  font-size: 12.5px;
+  color: #5c6470;
+}
+
+.avatar-row-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.avatar-presets-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.avatar-preset-thumb {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  overflow: hidden;
+  background: #f7f8fa;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.avatar-preset-thumb:hover {
+  border-color: #b9dfc8;
+}
+
+.avatar-preset-thumb.selected {
+  border-color: var(--wc-green);
+  box-shadow: 0 0 0 2px rgba(7, 193, 96, 0.16);
+}
+
+.avatar-preset-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-single {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  background: #f7f8fa;
+  border: 1px solid #e3e6eb;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.avatar-single img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-single-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(17, 24, 39, 0.5);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.avatar-single:hover .avatar-single-mask,
+.avatar-single:focus-visible .avatar-single-mask {
+  opacity: 1;
+}
+
+.avatar-file-input {
+  display: none;
+}
+
+/* Preset avatar popover */
+
+.avatar-preset-popover {
+  width: 224px;
+}
+
+.avatar-preset-title {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5c6470;
+}
+
+.avatar-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.avatar-preset-item {
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  overflow: hidden;
+  background: #f7f8fa;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.avatar-preset-item:hover {
+  border-color: var(--wc-green);
+}
+
+.avatar-preset-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-preset-upload {
+  margin-top: 8px;
+}

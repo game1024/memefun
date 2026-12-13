@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "antd": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@ant-design/cli",
+        "mcp"
+      ],
+      "env": {}
+    }
+  }
+}

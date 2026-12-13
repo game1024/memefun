@@ -1,0 +1,165 @@
+.phone-frame {
+  flex: none;
+  width: 399px;
+  padding: 12px;
+  border-radius: 54px;
+  background: linear-gradient(160deg, #2a2c30 0%, #101113 55%, #232529 100%);
+  box-shadow:
+    0 30px 70px rgba(16, 24, 40, 0.26),
+    0 8px 20px rgba(16, 24, 40, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16);
+}
+
+.phone-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 375px;
+  height: 812px;
+  overflow: hidden;
+  border-radius: 42px;
+  background: #ededed;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
+}
+
+/* Status bar */
+
+.status-bar {
+  position: relative;
+  flex: none;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 26px;
+  background: #ededed;
+  color: #111;
+}
+
+.status-time {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.2px;
+}
+
+.status-right {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  line-height: 1;
+}
+
+.signal-group {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+/* Top-left corner of the signal icon: left aligns with the first bar, top
+   aligns with the tallest bar. */
+.status-network {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  font-size: 6px;
+  font-weight: 600;
+  line-height: 6px;
+  letter-spacing: 0;
+  color: #111;
+}
+
+.status-battery-text {
+  margin-left: 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.signal-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 14px;
+}
+
+.signal-bars i {
+  width: 3px;
+  border-radius: 1px;
+  background: rgba(17, 17, 17, 0.2);
+}
+
+.signal-bars i.on {
+  background: #111;
+}
+
+.battery-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1px;
+}
+
+.battery-shell {
+  display: block;
+  width: 22px;
+  height: 11px;
+  padding: 1px;
+  border: 1.5px solid #1b1b1b;
+  border-radius: 3px;
+}
+
+.battery-shell i {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: #1b1b1b;
+}
+
+.battery-icon.low .battery-shell i {
+  background: #ff9500;
+}
+
+.battery-icon.critical .battery-shell i {
+  background: #ff3b30;
+}
+
+.battery-tip {
+  width: 2px;
+  height: 5px;
+  margin-left: 1px;
+  border-radius: 0 2px 2px 0;
+  background: #1b1b1b;
+}
+
+.dynamic-island {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  width: 102px;
+  height: 27px;
+  border-radius: 16px;
+  background: #000;
+  transform: translate(-50%, -50%);
+}
+
+/* Home indicator */
+
+.home-indicator {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 21px;
+  background: #f7f7f7;
+}
+
+.home-indicator::after {
+  width: 126px;
+  height: 5px;
+  content: '';
+  background: #111;
+  border-radius: 3px;
+  opacity: 0.85;
+}
