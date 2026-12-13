@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useLocalStorageState, useMemoizedFn } from 'ahooks';
 
 import type {
   ExportFormat,
@@ -46,38 +46,41 @@ function isResolution(value: unknown): value is ExportResolution {
   return value === 'standard' || value === 'hd' || value === 'ultra' || value === 'max';
 }
 
-function load(): ExportSettings {
+/** Normalizes both the current shape and the legacy `{ format }` shape. */
+function normalize(value: unknown): ExportSettings {
+  const parsed = (value && typeof value === 'object' ? value : {}) as Record<
+    string,
+    unknown
+  >;
+
+  let mode = isMode(parsed.mode) ? parsed.mode : DEFAULTS.mode;
+  let imageFormat = isImageFormat(parsed.imageFormat)
+    ? parsed.imageFormat
+    : DEFAULTS.imageFormat;
+  let videoFormat = isVideoFormat(parsed.videoFormat)
+    ? parsed.videoFormat
+    : DEFAULTS.videoFormat;
+
+  // Older versions stored a single `format`; map it onto the new mode model.
+  if (isImageFormat(parsed.format)) {
+    mode = 'image';
+    imageFormat = parsed.format;
+  } else if (isVideoFormat(parsed.format)) {
+    mode = 'video';
+    videoFormat = parsed.format;
+  }
+
+  return {
+    mode,
+    imageFormat,
+    videoFormat,
+    resolution: isResolution(parsed.resolution) ? parsed.resolution : DEFAULTS.resolution,
+  };
+}
+
+function deserialize(raw: string): ExportSettings {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULTS;
-    const parsed = JSON.parse(raw) as Record<string, unknown> | null;
-    if (!parsed) return DEFAULTS;
-
-    let mode = isMode(parsed.mode) ? parsed.mode : DEFAULTS.mode;
-    let imageFormat = isImageFormat(parsed.imageFormat)
-      ? parsed.imageFormat
-      : DEFAULTS.imageFormat;
-    let videoFormat = isVideoFormat(parsed.videoFormat)
-      ? parsed.videoFormat
-      : DEFAULTS.videoFormat;
-
-    // Older versions stored a single `format`; map it onto the new mode model.
-    if (isImageFormat(parsed.format)) {
-      mode = 'image';
-      imageFormat = parsed.format;
-    } else if (isVideoFormat(parsed.format)) {
-      mode = 'video';
-      videoFormat = parsed.format;
-    }
-
-    return {
-      mode,
-      imageFormat,
-      videoFormat,
-      resolution: isResolution(parsed.resolution)
-        ? parsed.resolution
-        : DEFAULTS.resolution,
-    };
+    return normalize(JSON.parse(raw));
   } catch {
     return DEFAULTS;
   }
@@ -85,36 +88,33 @@ function load(): ExportSettings {
 
 /** Export preferences are shared across all tools and persisted globally. */
 export function useExportSettings() {
-  const [settings, setSettings] = useState<ExportSettings>(load);
+  const [settings, setSettings] = useLocalStorageState<ExportSettings>(STORAGE_KEY, {
+    defaultValue: DEFAULTS,
+    deserializer: deserialize,
+  });
+  const active = settings ?? DEFAULTS;
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-    } catch {
-      // Ignore quota or serialization errors.
-    }
-  }, [settings]);
+  const setMode = useMemoizedFn((mode: ExportMode) => {
+    setSettings((prev) => ({ ...(prev ?? DEFAULTS), mode }));
+  });
 
-  const setMode = useCallback((mode: ExportMode) => {
-    setSettings((prev) => ({ ...prev, mode }));
-  }, []);
+  const setFormat = useMemoizedFn((format: ExportFormat) => {
+    setSettings((prev) => {
+      const current = prev ?? DEFAULTS;
+      return isImageFormat(format)
+        ? { ...current, imageFormat: format }
+        : { ...current, videoFormat: format };
+    });
+  });
 
-  const setFormat = useCallback((format: ExportFormat) => {
-    setSettings((prev) =>
-      isImageFormat(format)
-        ? { ...prev, imageFormat: format }
-        : { ...prev, videoFormat: format },
-    );
-  }, []);
-
-  const setResolution = useCallback((resolution: ExportResolution) => {
-    setSettings((prev) => ({ ...prev, resolution }));
-  }, []);
+  const setResolution = useMemoizedFn((resolution: ExportResolution) => {
+    setSettings((prev) => ({ ...(prev ?? DEFAULTS), resolution }));
+  });
 
   return {
-    mode: settings.mode,
-    format: settings.mode === 'image' ? settings.imageFormat : settings.videoFormat,
-    resolution: settings.resolution,
+    mode: active.mode,
+    format: active.mode === 'image' ? active.imageFormat : active.videoFormat,
+    resolution: active.resolution,
     setMode,
     setFormat,
     setResolution,

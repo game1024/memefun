@@ -90,6 +90,7 @@ function MomentPostCard({
   const postImages = post.imageIndices
     .map((index) => images[index - 1])
     .filter((image): image is MomentImage => Boolean(image));
+  const columns = postImages.length === 2 || postImages.length === 4 ? 2 : 3;
 
   return (
     <article className="moment-post">
@@ -115,12 +116,8 @@ function MomentPostCard({
           />
         ) : postImages.length > 1 ? (
           <div
-            className="moment-image-grid"
-            style={{
-              gridTemplateColumns: `repeat(${
-                postImages.length === 2 || postImages.length === 4 ? 2 : 3
-              }, 1fr)`,
-            }}
+            className={`moment-image-grid${columns === 3 ? ' is-three-column' : ''}`}
+            style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}
           >
             {postImages.slice(0, 9).map((image, index) => (
               <img

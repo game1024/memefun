@@ -69,9 +69,9 @@ export function getVideoSizeEstimateBytes(
 ): number {
   const bitrate = VIDEO_BITRATES[resolution];
 
-  // Offline MP4/MOV encoding is VBR and typically lands well below the target
-  // bitrate; MediaRecorder tracks its configured bitrate more closely.
-  const factor = format === 'webm' ? 0.8 : 0.35;
+  // All video containers now use the WebCodecs/Mediabunny VBR pipeline, which
+  // typically lands well below the configured target bitrate.
+  const factor = 0.35;
   return (bitrate * factor * durationSeconds) / 8;
 }
 

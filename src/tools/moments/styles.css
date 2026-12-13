@@ -53,6 +53,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px 14px 0;
+  border-bottom: 1px solid #ededed;
 }
 
 .moment-avatar {
@@ -68,7 +69,6 @@
   flex: 1;
   min-width: 0;
   padding-bottom: 14px;
-  border-bottom: 1px solid #ededed;
 }
 
 .moment-author {
@@ -104,6 +104,11 @@
   gap: 4px;
   width: 210px;
   margin-top: 8px;
+}
+
+/* Three-per-row layouts should use the full width of the post content. */
+.moment-image-grid.is-three-column {
+  width: 100%;
 }
 
 .moment-image-cell {
