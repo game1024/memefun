@@ -9,40 +9,13 @@
 </p>
 
 <p align="center">
-  <img src="https://api.visitorbadge.io/api/visitors?path=game1024.memefun&countColor=%234ecdc4" alt="Visitors">
-  <br/>
-
-  <a href="https://github.com/game1024/memefun/stargazers">
-    <img src="https://img.shields.io/github/stars/game1024/memefun?style=for-the-badge&color=yellow" alt="GitHub Stars">
-  </a>
-  <a href="https://github.com/game1024/memefun/forks">
-    <img src="https://img.shields.io/github/forks/game1024/memefun?style=for-the-badge&color=8a2be2" alt="GitHub Forks">
-  </a>
-  <a href="https://github.com/game1024/memefun/issues">
-    <img src="https://img.shields.io/github/issues-raw/game1024/memefun?style=for-the-badge&label=Issues&color=orange" alt="GitHub Issues">
-  </a>
-  <br/>
-
-  <a href="https://github.com/game1024/memefun/commits">
-    <img src="https://img.shields.io/github/commit-activity/m/game1024/memefun?style=for-the-badge" alt="Commit Activity">
-  </a>
-  <img src="https://img.shields.io/github/package-json/v/game1024/memefun?style=for-the-badge&color=brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/version-0.1.0-brightgreen?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/status-Beta-orange?style=for-the-badge" alt="Beta">
   <br/>
 
   <img src="https://img.shields.io/badge/Platform-Edge%20%2F%20Chrome-lightblue?style=for-the-badge" alt="Platform">
   <img src="https://img.shields.io/badge/Manifest-V3-blue?style=for-the-badge" alt="Manifest V3">
   <img src="https://img.shields.io/badge/language-TypeScript-blue?style=for-the-badge" alt="TypeScript">
-</p>
-
-<p align="center">
-  <a href="https://www.star-history.com/game1024/memefun">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=game1024/memefun&theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=game1024/memefun" />
-      <img alt="Star History Rank" src="https://api.star-history.com/badge?repo=game1024/memefun" />
-    </picture>
-  </a>
 </p>
 
 # 🚀 特性
@@ -239,9 +212,9 @@ pnpm zip          # 打包发布
 - [GitHub Issues](https://github.com/game1024/memefun/issues) — 提交 bug 或功能建议
 - 反馈时请附上浏览器版本、使用的工具、导出格式和复现步骤
 
-# 📄 开源协议
+# 📄 授权说明
 
-当前仓库尚未添加 `LICENSE` 文件；在明确开源协议之前，默认保留所有权利。
+本项目目前为私有仓库，暂未确定是否开源，也尚未添加 `LICENSE` 文件。在作者明确授权前，请勿复制、分发或用于商业用途。
 
 # 🙏 鸣谢
 
@@ -256,11 +229,3 @@ memefun 使用了以下开源项目，感谢开源社区：
 - [ahooks](https://ahooks.js.org/) — React Hooks
 
 示例头像与角色版权归原作者所有，仅用于功能演示。
-
-<p align="center">
-  <a href="https://www.star-history.com/#game1024/memefun&type=date&legend=top-left">
-    <img src="https://api.star-history.com/chart?repos=game1024/memefun&type=date&legend=top-left" alt="Star History Chart">
-  </a>
-</p>
-
-如果 memefun 对你有帮助，欢迎点一个 ⭐ Star！
