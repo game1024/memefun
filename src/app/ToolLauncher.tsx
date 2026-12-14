@@ -1,4 +1,4 @@
-import { ArrowRightOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, ExclamationCircleFilled } from '@ant-design/icons';
 import { Tag } from 'antd';
 
 import type { ToolDefinition } from './tools';
@@ -11,6 +11,16 @@ interface ToolLauncherProps {
 export default function ToolLauncher({ tools, onOpen }: ToolLauncherProps) {
   return (
     <main className="tool-launcher">
+      <div className="tool-notice" role="note">
+        <ExclamationCircleFilled className="tool-notice-icon" />
+        <div className="tool-notice-body">
+          <div className="tool-notice-title">注意事项</div>
+          <p>
+            本工具仅供娱乐、创作与学习使用，生成内容均为虚构。严禁将本工具及导出内容用于诈骗、伪造证据、冒充他人、造谣诽谤等任何违法违规用途；因滥用产生的一切后果及法律责任由使用者自行承担。
+          </p>
+        </div>
+      </div>
+
       <div className="tool-launcher-head">
         <h1>选择要制作的梗图</h1>
         <p>所有内容都在浏览器本地生成，不上传服务器。微信、B站、知乎、推特等平台的工具会陆续加入。</p>

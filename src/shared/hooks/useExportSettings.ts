@@ -114,6 +114,7 @@ export function useExportSettings() {
   return {
     mode: active.mode,
     format: active.mode === 'image' ? active.imageFormat : active.videoFormat,
+    imageFormat: active.imageFormat,
     resolution: active.resolution,
     setMode,
     setFormat,

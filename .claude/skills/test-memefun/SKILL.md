@@ -1,0 +1,62 @@
+---
+name: test-memefun
+description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经验，覆盖 WXT 开发模式、Playwright 加载开发版扩展、导出图片/视频回归、视频背景色、表情包内联富文本编辑、首次导出协议弹窗、灵动岛水印、布局与合规检查。当需要测试/验收 memefun 改动、复现导出问题或排查开发模式缓存问题时使用。
+---
+
+# test-memefun
+
+验证 memefun 改动时的总入口。**不要只看预览代码或静态检查**：至少跑 `pnpm compile`，并用 Playwright 在真实扩展页里交互，必要时解码导出文件逐像素检查。
+
+## 快速流程
+
+1. 工作目录 `E:/GitHub/memefun`，开发模式后台启动：`pnpm dev:edge`
+   - WXT dev server：`http://localhost:3000`
+   - 开发版扩展示例输出：`.output/edge-mv3-dev`
+   - WXT 用 web-ext 启动的 Edge profile 通常在 `%TEMP%/tmp-web-ext--<pid>-<随机串>/`
+2. 改完代码先跑 `pnpm compile`（tsc）。
+3. 用 Playwright 加载 `.output/edge-mv3-dev` 做端到端测试（脚本放临时目录，不要提交）。
+4. 导出类改动必须下载文件并检查像素/尺寸/格式；视频用 ffprobe/ffmpeg 抽帧。
+5. 收尾跑 `pnpm build:edge` 确认生产构建通过、资源（图片/WebP/CSS/chunk）都被打包。
+
+所有临时脚本、截图、下载文件统一放：
+`C:/Users/ROG/AppData/Local/Temp/memefun-debug/`（该目录已有 `node_modules/playwright-core`，脚本从这里运行；不要往仓库加测试依赖或产物）。
+
+## 路由与关键存储键
+
+| 工具 | Hash 路由 | 页面根选择器 |
+| --- | --- | --- |
+| 工具中心 | `#/` | `.tool-launcher` |
+| 微信私聊 | `#/private-chat` | `.phone-frame` / `.meme-canvas`（见各工具） |
+| 微信群聊 | `#/group-chat` | `.phone-frame` |
+| 微信朋友圈 | `#/moments` | `.phone-frame` |
+| 表情包 | `#/meme` | `.meme-canvas` |
+
+- 扩展页 URL：`chrome-extension://<id>/app.html#<route>`，`<id>` 从 service worker URL host 获取。
+- 首次导出协议：`memefun:app:export-agreement:v1`，同意后值为 `accepted`。
+- 表情包配置：`memefun:meme:config:v1`（结构见 `references/meme-tool.md`）。
+- 其他：导出偏好 `memefun:app:export:v1`、手机比例 `memefun:app:phone-ratio:v1`、各工具 `memefun:...:config` 本地键。
+
+## References（按需读取）
+
+- [Playwright 与开发模式环境](references/playwright-dev-harness.md)
+  - 启动脚本模板、如何拿扩展 id、下载文件、**Vite 开发服务器返回旧模块的排查与 touch 刷新**、读取/解析用户 Edge profile 里的 localStorage（LevelDB）。
+- [导出结果验证](references/export-checks.md)
+  - 图片/视频导出检查、下载命名、首次导出协议弹窗（含 checkbox）流程、表情包占位提示导出隐藏、导出文件名与格式。
+- [视频导出背景色](references/video-export-backgrounds.md)
+  - 原 `video-export-backgrounds` skill：WebM 背景发白、MediaRecorder 颜色、合成背景色取值、抽帧验证。
+- [表情包工具](references/meme-tool.md)
+  - 模板/默认文案样式/位置、`preview-area` 内左侧模板选择列、内联 contentEditable 编辑、选中文字设置字体/字号/粗体/斜体/下划线/删除线、拖拽移动、恢复默认图标按钮、占位符与导出、所有已知 DOM/React 坑。
+- [界面与合规检查](references/ui-and-compliance.md)
+  - 工具中心顶部注意事项、GPL-3.0 LICENSE/README/免责声明、无 BETA/限时免费、灵动岛水印 `memefun·虚构`、导出面板 Segmented 尺寸、布局对齐检查。
+
+## 最小回归清单
+
+- [ ] `pnpm compile` 通过；`pnpm build:edge` 通过且新资源进入 `.output/edge-mv3/assets`
+- [ ] 工具中心 4 个卡片（微信私聊 / 微信群聊 / 微信朋友圈 / 表情包）可进入
+- [ ] 顶部「注意事项」提示条在主界面最上方可见
+- [ ] 三个手机工具：灵动岛显示 `memefun·虚构`，加粗 11px、不溢出；导出图片包含水印
+- [ ] 导出面板：格式/清晰度 `Segmented` 为 middle 尺寸；无「限时免费」标签；图标/文字不截断
+- [ ] 首次导出：弹协议 → 未勾选时「同意并导出」禁用 → 取消不导出/不写存储 → 勾选并同意后导出且记住；刷新/换工具不再弹
+- [ ] 表情包：默认文案/位置/样式正确；点击文字内联编辑；拖选文字可设字体/字号/B/I/U/S；拖动移动；空白占位可点；导出无占位框；右上角还原图标按钮置灰/生效正确；刷新持久化
+- [ ] 微信私聊/群聊/朋友圈：背景色、气泡、视频导出按 `references/video-export-backgrounds.md` 抽帧检查
+- [ ] 改动尚未明确要求提交时不要 commit/push（用户偏好仅在要求时直接推 master）

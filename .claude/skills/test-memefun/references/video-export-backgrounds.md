@@ -1,9 +1,4 @@
----
-name: video-export-backgrounds
-description: 排查并修复 memefun 导出视频中的背景色问题（聊天/朋友圈气泡与背景混色、不同格式颜色不一致）。当导出的 MP4/MOV/MKV/WebM/GIF 与预览颜色不同，或只有 WebM 背景发白时使用。
----
-
-# 视频导出背景色排查
+# 视频导出背景色排查（原 video-export-backgrounds skill）
 
 ## 症状
 
@@ -21,7 +16,7 @@ description: 排查并修复 memefun 导出视频中的背景色问题（聊天/
 
 滚动容器带有 `data-export-scroll`，内容层带有 `data-export-inner`。
 
-## 已确认的两个坑
+## 已确认的坑
 
 ### 1. 填充色必须取滚动容器的有效背景
 
@@ -75,9 +70,9 @@ const ctx = videoCanvas.getContext('2d', { alpha: false });
 
 ### 4. 区分“代码修了”和“运行的是旧代码”
 
-WXT 开发模式下，修改 `exportVideo.ts` 后要刷新扩展页面；懒加载的 chunk 可能不会立即热更新。用户反馈“还是有问题”时：
+WXT 开发模式下，修改 `exportVideo.ts` 后要刷新扩展页面；懒加载的 chunk 可能不会立即热更新（Vite dev server 也可能返回旧模块，见 `references/playwright-dev-harness.md` 第 4 节）。用户反馈“还是有问题”时：
 
-1. 先用生产构建抽帧验证代码本身。
+1. 先用生产构建（`pnpm build:edge`）抽帧验证代码本身。
 2. 再重启 `pnpm dev:edge`，或让用户刷新页面 / 在 `edge://extensions` 重新加载扩展。
 3. 确认新导出的文件不是旧下载文件。
 

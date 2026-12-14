@@ -110,7 +110,7 @@ export function useExportAgreement() {
       width={560}
       centered
       closable={false}
-      maskClosable={false}
+      mask={{ closable: false }}
       okText="同意并导出"
       cancelText="不同意"
       okButtonProps={{ disabled: !checked }}

@@ -55,36 +55,42 @@ const RESOLUTION_OPTIONS = [
 ];
 
 interface ExportSettingsProps {
-  mode: ExportMode;
+  mode?: ExportMode;
+  /** Show image formats only and hide the image/video mode switch. */
+  imageOnly?: boolean;
   format: ExportFormat;
   resolution: ExportResolution;
-  onModeChange: (mode: ExportMode) => void;
+  onModeChange?: (mode: ExportMode) => void;
   onFormatChange: (format: ExportFormat) => void;
   onResolutionChange: (resolution: ExportResolution) => void;
 }
 
 export default function ExportSettings({
   mode,
+  imageOnly = false,
   format,
   resolution,
   onModeChange,
   onFormatChange,
   onResolutionChange,
 }: ExportSettingsProps) {
-  const formatOptions = mode === 'image' ? IMAGE_FORMAT_OPTIONS : VIDEO_FORMAT_OPTIONS;
+  const formatOptions =
+    imageOnly || mode === 'image' ? IMAGE_FORMAT_OPTIONS : VIDEO_FORMAT_OPTIONS;
 
   return (
     <div className="export-settings">
-      <div className="export-setting-field export-mode-field">
-        <span className="export-setting-label">导出类型</span>
-        <Segmented
-          block
-          size="large"
-          options={MODE_OPTIONS}
-          value={mode}
-          onChange={(value) => onModeChange(value as ExportMode)}
-        />
-      </div>
+      {!imageOnly && (
+        <div className="export-setting-field export-mode-field">
+          <span className="export-setting-label">导出类型</span>
+          <Segmented
+            block
+            size="large"
+            options={MODE_OPTIONS}
+            value={mode}
+            onChange={(value) => onModeChange?.(value as ExportMode)}
+          />
+        </div>
+      )}
       <div className="export-setting-field">
         <span className="export-setting-label">格式</span>
         <Segmented

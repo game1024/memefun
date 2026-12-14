@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { MessageOutlined, TeamOutlined } from '@ant-design/icons';
+import { MessageOutlined, SmileOutlined, TeamOutlined } from '@ant-design/icons';
 
 import momentsIcon from '@/assets/朋友圈.svg';
 
@@ -44,5 +44,14 @@ export const TOOLS: ToolDefinition[] = [
     icon: <img className="tool-card-icon-img" src={momentsIcon} alt="" />,
     status: 'ready',
     load: () => import('@/tools/moments'),
+  },
+  {
+    id: 'meme',
+    title: '表情包',
+    description: '选择表情包模板，自定义文字生成专属表情包',
+    path: '/meme',
+    icon: <SmileOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/meme'),
   },
 ];
