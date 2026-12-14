@@ -10,7 +10,6 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-brightgreen?style=for-the-badge" alt="Version">
-  <img src="https://img.shields.io/badge/status-Beta-orange?style=for-the-badge" alt="Beta">
   <br/>
 
   <img src="https://img.shields.io/badge/Platform-Edge%20%2F%20Chrome-lightblue?style=for-the-badge" alt="Platform">
@@ -47,7 +46,7 @@
 
 # 💾 安装
 
-📦 **方式 1：Edge 加载项商店（Beta）**
+📦 **方式 1：Edge 加载项商店**
 
 商店版本正在准备中，上架后可直接从 Edge 加载项商店安装。
 
@@ -208,7 +207,6 @@ pnpm zip          # 打包发布
 - 本工具仅用于娱乐、创作和学习，生成的对话、朋友圈等均为虚构内容
 - 请勿用于伪造证据、诈骗、冒充他人或侵犯他人合法权益
 - 头像、图片等素材请确保拥有合法使用权；默认示例仅用于功能演示
-- 当前为 Beta 版，功能和界面可能继续调整
 - 视频导出速度与体积受浏览器、设备和清晰度影响
 
 # 🔄 反馈

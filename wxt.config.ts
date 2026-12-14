@@ -13,8 +13,8 @@ export default defineConfig({
   srcDir: 'src',
   modules: ['@wxt-dev/module-react'],
   manifest: {
-    name: 'memefun BETA',
-    description: '向世界分享有趣的梗。此扩展程序目前处于 Beta 版测试阶段。',
+    name: 'memefun',
+    description: '向世界分享有趣的梗',
     action: {
       default_title: '打开 memefun',
     },
