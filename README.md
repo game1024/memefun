@@ -10,6 +10,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-brightgreen?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge" alt="License">
   <br/>
 
   <img src="https://img.shields.io/badge/Platform-Edge%20%2F%20Chrome-lightblue?style=for-the-badge" alt="Platform">
@@ -202,12 +203,16 @@ pnpm build:edge   # 构建到 .output/edge-mv3
 pnpm zip          # 打包发布
 ```
 
-# ⚠️ 注意事项
+# ⚠️ 免责声明
 
-- 本工具仅用于娱乐、创作和学习，生成的对话、朋友圈等均为虚构内容
-- 请勿用于伪造证据、诈骗、冒充他人或侵犯他人合法权益
-- 头像、图片等素材请确保拥有合法使用权；默认示例仅用于功能演示
-- 视频导出速度与体积受浏览器、设备和清晰度影响
+本工具仅供学习、娱乐与创作使用。
+
+- 生成的对话、朋友圈等内容均为虚构内容，不代表任何真实人物或平台的立场与言论。
+- 严禁将本工具用于伪造证据、诈骗、冒充他人、散布谣言、侵犯他人隐私、损害他人名誉或其他违法违规用途。因使用或滥用本工具产生的一切后果和法律责任由使用者自行承担，开发者不承担任何责任。
+- 本工具与腾讯公司及微信、Bilibili、知乎、X（原 Twitter）等任何平台均无关联，也未获得其授权或认可；文中提及的平台名称、商标、角色头像及示例素材版权归各自权利人所有，仅用于功能演示。
+- 头像、图片等素材请确保拥有合法使用权。
+- 视频导出速度与体积受浏览器、设备和清晰度影响。
+- 本软件按「现状」提供，不附带任何明示或暗示的担保，包括但不限于适销性、特定用途适用性及不侵权。在任何情况下，开发者均不对因使用或无法使用本软件而产生的任何直接、间接、附带、特殊或后果性损失承担责任。完整条款以 [LICENSE](LICENSE) 中的 GPL-3.0 协议为准。
 
 # 🔄 反馈
 
@@ -216,9 +221,9 @@ pnpm zip          # 打包发布
 - [GitHub Issues](https://github.com/game1024/memefun/issues) — 提交 bug 或功能建议
 - 反馈时请附上浏览器版本、使用的工具、导出格式和复现步骤
 
-# 📄 授权说明
+# 📄 开源协议
 
-本项目目前为私有仓库，暂未确定是否开源，也尚未添加 `LICENSE` 文件。在作者明确授权前，请勿复制、分发或用于商业用途。
+本项目基于 [GNU General Public License v3.0](LICENSE)（GPL-3.0）开源发布。你可以自由使用、修改和分发本软件，但须遵守 GPL-3.0 的全部条款：衍生作品同样需要以 GPL-3.0 协议开源，并保留原作者的版权声明与署名。本软件不提供任何担保，详见 [LICENSE](LICENSE) 文件。
 
 # 🙏 鸣谢
 

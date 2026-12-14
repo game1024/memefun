@@ -16,7 +16,7 @@ export default function StatusBar({ status }: { status: PhoneStatus }) {
         <span className="status-battery-text">{status.battery}%</span>
         <BatteryIcon percent={status.battery} />
       </span>
-      <span className="dynamic-island" />
+      <span className="dynamic-island">memefun·虚构</span>
     </div>
   );
 }

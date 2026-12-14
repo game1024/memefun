@@ -77,22 +77,19 @@ export default function ExportSettings({
     <div className="export-settings">
       <div className="export-setting-field export-mode-field">
         <span className="export-setting-label">导出类型</span>
-        <div className="export-mode-control">
-          <Segmented
-            block
-            size="large"
-            options={MODE_OPTIONS}
-            value={mode}
-            onChange={(value) => onModeChange(value as ExportMode)}
-          />
-          <span className="export-promo-tag export-promo-tag--corner">限时免费</span>
-        </div>
+        <Segmented
+          block
+          size="large"
+          options={MODE_OPTIONS}
+          value={mode}
+          onChange={(value) => onModeChange(value as ExportMode)}
+        />
       </div>
       <div className="export-setting-field">
         <span className="export-setting-label">格式</span>
         <Segmented
           block
-          size="small"
+          size="middle"
           options={formatOptions}
           value={format}
           onChange={(value) =>
@@ -104,7 +101,7 @@ export default function ExportSettings({
         <span className="export-setting-label">清晰度</span>
         <Segmented
           block
-          size="small"
+          size="middle"
           options={RESOLUTION_OPTIONS}
           value={resolution}
           onChange={(value) => onResolutionChange(value as ExportResolution)}

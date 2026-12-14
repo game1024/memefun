@@ -2,6 +2,7 @@
   "name": "memefun",
   "version": "0.1.0",
   "private": true,
+  "license": "GPL-3.0-only",
   "description": "向世界分享有趣的梗",
   "type": "module",
   "scripts": {

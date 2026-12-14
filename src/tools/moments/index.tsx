@@ -3,6 +3,7 @@ import { App as AntdApp } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
+import { useExportAgreement } from '@/shared/hooks/useExportAgreement';
 import { useExportSettings } from '@/shared/hooks/useExportSettings';
 import { usePersistConfig } from '@/shared/hooks/usePersistConfig';
 import { useScrollRange } from '@/shared/hooks/useScrollRange';
@@ -112,6 +113,7 @@ export default function MomentsTool() {
   const [exportProgress, setExportProgress] = useState<number | null>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
   const exportSettings = useExportSettings();
+  const { ensureExportAgreed, agreementModal } = useExportAgreement();
   const scrollRange = useScrollRange(phoneRef);
   const { message } = AntdApp.useApp();
 
@@ -132,6 +134,7 @@ export default function MomentsTool() {
   const handleExport = useMemoizedFn(async () => {
     const node = phoneRef.current;
     if (!node) return;
+    if (!(await ensureExportAgreed())) return;
 
     const isVideo = exportSettings.mode === 'video';
     setExporting(true);
@@ -166,27 +169,30 @@ export default function MomentsTool() {
   });
 
   return (
-    <ToolWorkspace
-      guide={<GuidePanel />}
-      preview={<MomentsPreview ref={phoneRef} config={config} />}
-      settings={
-        <SettingsPanel
-          config={config}
-          onChange={updateConfig}
-          onExport={handleExport}
-          exporting={exporting}
-          exportProgress={exportProgress}
-          onFillSample={fillSample}
-          onClearText={clearText}
-          exportMode={exportSettings.mode}
-          exportFormat={exportSettings.format}
-          exportResolution={exportSettings.resolution}
-          scrollRange={scrollRange}
-          onExportModeChange={exportSettings.setMode}
-          onExportFormatChange={exportSettings.setFormat}
-          onExportResolutionChange={exportSettings.setResolution}
-        />
-      }
-    />
+    <>
+      <ToolWorkspace
+        guide={<GuidePanel />}
+        preview={<MomentsPreview ref={phoneRef} config={config} />}
+        settings={
+          <SettingsPanel
+            config={config}
+            onChange={updateConfig}
+            onExport={handleExport}
+            exporting={exporting}
+            exportProgress={exportProgress}
+            onFillSample={fillSample}
+            onClearText={clearText}
+            exportMode={exportSettings.mode}
+            exportFormat={exportSettings.format}
+            exportResolution={exportSettings.resolution}
+            scrollRange={scrollRange}
+            onExportModeChange={exportSettings.setMode}
+            onExportFormatChange={exportSettings.setFormat}
+            onExportResolutionChange={exportSettings.setResolution}
+          />
+        }
+      />
+      {agreementModal}
+    </>
   );
 }

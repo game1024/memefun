@@ -27,29 +27,6 @@
   font-size: 13px;
 }
 
-.export-mode-control {
-  position: relative;
-}
-
-.export-promo-tag {
-  padding: 1px 5px;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: #fff;
-  white-space: nowrap;
-  background: linear-gradient(135deg, #ff8a4c, #ff4d4f);
-  border-radius: 999px;
-}
-
-.export-promo-tag--corner {
-  position: absolute;
-  top: 3px;
-  right: 7px;
-  padding: 1px 6px;
-  pointer-events: none;
-}
-
 .export-estimate {
   display: flex;
   align-items: center;
@@ -85,4 +62,49 @@
   font-size: 11.5px;
   line-height: 1.4;
   color: #8a9099;
+}
+
+/* First-export usage agreement modal */
+
+.export-agreement {
+  max-height: 56vh;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #5c6470;
+}
+
+.export-agreement p {
+  margin: 0;
+}
+
+.export-agreement ol {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+.export-agreement li + li {
+  margin-top: 6px;
+}
+
+.export-agreement strong {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.export-agreement-lead {
+  color: #374151;
+}
+
+.export-agreement-checkbox {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eef0f3;
+}
+
+.export-agreement-checkbox .ant-checkbox-wrapper {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #1f2937;
 }
