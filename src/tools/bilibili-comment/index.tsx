@@ -15,7 +15,12 @@ import type { PhoneStatus } from '@/shared/types/phone';
 import BilibiliPreview from './components/BilibiliPreview';
 import GuidePanel from './components/GuidePanel';
 import SettingsPanel from './components/SettingsPanel';
-import { DEFAULT_CONFIG, SAMPLE_TEXT, STORAGE_KEY } from './defaults';
+import {
+  DEFAULT_CONFIG,
+  isLegacyDefaultMembers,
+  SAMPLE_TEXT,
+  STORAGE_KEY,
+} from './defaults';
 import type { BiliConfig, BiliMember } from './types';
 
 function clamp(value: number, min: number, max: number): number {
@@ -86,8 +91,10 @@ function loadConfig(): BiliConfig {
     const parsed = JSON.parse(raw) as Record<string, unknown> | null;
     if (!parsed || typeof parsed !== 'object') return DEFAULT_CONFIG;
 
+    const members = readMembers(parsed.members);
+
     return {
-      members: readMembers(parsed.members),
+      members: isLegacyDefaultMembers(members) ? DEFAULT_CONFIG.members : members,
       status: readStatus(parsed.status),
       text: readText(parsed.text, DEFAULT_CONFIG.text),
       title: readText(parsed.title, DEFAULT_CONFIG.title),

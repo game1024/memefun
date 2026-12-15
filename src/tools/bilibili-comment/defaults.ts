@@ -1,6 +1,6 @@
 import { getAvatarPreset } from '@/shared/lib/avatarPresets';
 
-import type { BiliConfig } from './types';
+import type { BiliConfig, BiliMember } from './types';
 
 export const STORAGE_KEY = 'memefun:tool:bilibili-comment:v1';
 
@@ -22,37 +22,62 @@ D地区：广东`;
 export const DEFAULT_MEMBERS = [
   {
     letter: 'A',
-    name: '最好的喷口水十三世',
-    avatar: getAvatarPreset('黄濑'),
+    name: '黑子',
+    avatar: getAvatarPreset('黑子'),
     level: 4,
     up: false,
     vip: false,
   },
   {
     letter: 'B',
-    name: '杨枝甘露呀12138',
-    avatar: getAvatarPreset('绿间'),
+    name: '火神',
+    avatar: getAvatarPreset('火神'),
     level: 2,
     up: false,
     vip: false,
   },
   {
     letter: 'C',
-    name: '我的养生故事',
-    avatar: getAvatarPreset('赤司'),
+    name: '黄濑',
+    avatar: getAvatarPreset('黄濑'),
     level: 3,
     up: true,
     vip: false,
   },
   {
     letter: 'D',
-    name: '我-新鲜萝卜皮',
-    avatar: getAvatarPreset('青峰'),
+    name: '绿间',
+    avatar: getAvatarPreset('绿间'),
     level: 6,
     up: false,
     vip: true,
   },
 ];
+
+/** Previous built-in members (design-reference nicknames), swapped for DEFAULT_MEMBERS on load. */
+const LEGACY_MEMBER_KEYS: Pick<BiliMember, 'letter' | 'name' | 'level' | 'up' | 'vip'>[] = [
+  { letter: 'A', name: '最好的喷口水十三世', level: 4, up: false, vip: false },
+  { letter: 'B', name: '杨枝甘露呀12138', level: 2, up: false, vip: false },
+  { letter: 'C', name: '我的养生故事', level: 3, up: true, vip: false },
+  { letter: 'D', name: '我-新鲜萝卜皮', level: 6, up: false, vip: true },
+];
+
+export function isLegacyDefaultMembers(members: BiliMember[]): boolean {
+  return (
+    members.length === LEGACY_MEMBER_KEYS.length &&
+    members.every((member, index) => {
+      const legacy = LEGACY_MEMBER_KEYS[index];
+      return (
+        legacy !== undefined &&
+        member.letter === legacy.letter &&
+        member.name === legacy.name &&
+        member.level === legacy.level &&
+        member.up === legacy.up &&
+        member.vip === legacy.vip
+      );
+    })
+  );
+}
 
 export const DEFAULT_CONFIG: BiliConfig = {
   members: DEFAULT_MEMBERS,
