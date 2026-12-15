@@ -14,6 +14,7 @@ import {
 
 import type { ExportResolution, ExportVideoFormat } from '../types/export';
 
+import { getCaptureStyle } from './captureStyle';
 import {
   GIF_FPS,
   GIF_WIDTHS,
@@ -134,7 +135,11 @@ export async function exportChatVideo(
     Math.max(1, 16000 / Math.max(node.offsetHeight, 1)),
   );
 
-  const phoneCanvas = await toCanvas(node, { pixelRatio: ratio, cacheBust: true });
+  const phoneCanvas = await toCanvas(node, {
+    pixelRatio: ratio,
+    cacheBust: true,
+    style: getCaptureStyle(node),
+  });
   reportProgress(5);
   const contentRatio = Math.min(
     ratio,

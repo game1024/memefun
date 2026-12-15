@@ -3,6 +3,7 @@ import { toCanvas } from 'html-to-image';
 import type { ExportFormat, ExportImageFormat, ExportResolution } from '../types/export';
 
 import { canvasToBmpBlob } from './bmp';
+import { getCaptureStyle } from './captureStyle';
 import { exportChatVideo } from './exportVideo';
 
 const FORMATS: Record<Exclude<ExportImageFormat, 'bmp'>, { mime: string; quality: number }> = {
@@ -82,6 +83,7 @@ export async function exportElement(
       pixelRatio,
       cacheBust: true,
       backgroundColor: options.format === 'jpeg' ? '#ffffff' : undefined,
+      style: getCaptureStyle(node),
     });
 
     if (options.format === 'bmp') {
