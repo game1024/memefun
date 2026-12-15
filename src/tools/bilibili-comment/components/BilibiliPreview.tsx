@@ -170,7 +170,13 @@ function CommentContent({
   const segments = parseContentSegments(content);
   return (
     <div className="bili-content">
-      {replyTo && <span className="bili-reply-to">回复 @{replyTo} :</span>}
+      {replyTo && (
+        <span className="bili-reply-to">
+          {'回复 '}
+          <span className="bili-reply-target">{replyTo}</span>
+          {': '}
+        </span>
+      )}
       {segments.map((segment, index) =>
         segment.type === 'search' ? (
           <span className="bili-search-word" key={index}>

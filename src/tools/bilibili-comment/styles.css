@@ -294,9 +294,16 @@
   white-space: pre-wrap;
 }
 
-.bili-search-word,
-.bili-reply-to {
+.bili-search-word {
   color: #2e6695;
+}
+
+.bili-reply-to {
+  color: inherit;
+}
+
+.bili-reply-target {
+  color: #94989c;
 }
 
 .bili-search-word svg {

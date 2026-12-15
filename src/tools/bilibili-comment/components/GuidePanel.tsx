@@ -25,7 +25,7 @@ export default function GuidePanel() {
           <div className="syntax-item">
             <code className="syntax-code">C回复[黑子]：文本内容</code>
             <div className="syntax-note">
-              指定回复某位用户，显示为蓝色「回复 @黑子 :内容」；方括号里可写昵称或成员字母（如 [A]）
+              指定回复某位用户，显示为「回复 黑子: 内容」（被回复人昵称灰显）；方括号里可写昵称或成员字母（如 [A]）
             </div>
           </div>
           <div className="syntax-item">
