@@ -1,6 +1,8 @@
 export interface ParsedComment {
   /** Member letter (uppercased) */
   letter: string;
+  /** Nickname (or member letter) this comment replies to, from `C回复[昵称]：` */
+  replyTo: string;
   content: string;
   time: string;
   region: string;
@@ -13,7 +15,8 @@ export interface ParsedThread {
   replies: ParsedComment[];
 }
 
-const COMMENT_RE = /^([A-Za-z])\s*(评论|回复)\s*[:：]\s*(.*)$/;
+const COMMENT_RE =
+  /^([A-Za-z])\s*(评论|回复)(?:\s*[\[【]\s*([^\]】]*?)\s*[\]】])?\s*[:：]\s*(.*)$/;
 const ATTR_RE = /^(?:[A-Za-z]\s*)?(时间|地区|点赞|点踩)\s*[:：]\s*(.*)$/;
 
 function parseCount(raw: string): number {
@@ -27,6 +30,8 @@ function parseCount(raw: string): number {
  * - `A评论：内容` starts the main comment (the first one; any later 评论 line
  *   is treated as a reply so no content is silently dropped).
  * - `B回复：内容` starts a reply under the main comment.
+ * - `B回复[昵称]：内容` (or `B回复[成员字母]：内容`) marks the reply as aimed
+ *   at another user, rendered as `回复 @昵称 :内容`.
  * - `时间：` / `地区：` / `点赞：` / `点踩：` (letter prefix optional) configure
  *   the most recent comment.
  */
@@ -42,7 +47,8 @@ export function parseThread(text: string): ParsedThread {
     if (commentMatch) {
       const comment: ParsedComment = {
         letter: (commentMatch[1] ?? 'A').toUpperCase(),
-        content: (commentMatch[3] ?? '').trim(),
+        replyTo: (commentMatch[3] ?? '').trim().replace(/^@/, ''),
+        content: (commentMatch[4] ?? '').trim(),
         time: '',
         region: '',
         likes: 0,

@@ -294,7 +294,8 @@
   white-space: pre-wrap;
 }
 
-.bili-search-word {
+.bili-search-word,
+.bili-reply-to {
   color: #2e6695;
 }
 

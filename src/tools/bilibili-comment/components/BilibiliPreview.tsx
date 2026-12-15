@@ -35,6 +35,17 @@ function clampLevel(level: number): number {
   return Math.min(6, Math.max(1, Math.round(level) || 1));
 }
 
+/** Resolve `[B]` to member B's nickname; otherwise show the typed nickname as-is. */
+function resolveReplyTarget(target: string, members: Map<string, BiliMember>): string {
+  const trimmed = target.trim();
+  if (/^[A-Za-z]$/.test(trimmed)) {
+    const member = members.get(trimmed.toUpperCase());
+    const name = member?.name.trim();
+    if (name) return name;
+  }
+  return trimmed;
+}
+
 export default function BilibiliPreview({ config, ref }: BilibiliPreviewProps) {
   const thread = parseThread(config.text);
   const members = new Map(config.members.map((member) => [member.letter, member]));
@@ -73,6 +84,7 @@ export default function BilibiliPreview({ config, ref }: BilibiliPreviewProps) {
               <RootComment
                 comment={thread.root}
                 member={resolveMember(members, thread.root.letter, 0)}
+                replyTo={resolveReplyTarget(thread.root.replyTo, members)}
               />
             ) : (
               <div className="bili-empty">暂无评论内容</div>
@@ -94,6 +106,7 @@ export default function BilibiliPreview({ config, ref }: BilibiliPreviewProps) {
                       key={index}
                       comment={reply}
                       member={resolveMember(members, reply.letter, index + 1)}
+                      replyTo={resolveReplyTarget(reply.replyTo, members)}
                     />
                   ))}
                 </div>
@@ -146,11 +159,18 @@ function MemberAvatar({ member }: { member: BiliMember }) {
   );
 }
 
-function CommentContent({ content }: { content: string }) {
-  if (!content) return null;
+function CommentContent({
+  content,
+  replyTo,
+}: {
+  content: string;
+  replyTo?: string;
+}) {
+  if (!content && !replyTo) return null;
   const segments = parseContentSegments(content);
   return (
     <div className="bili-content">
+      {replyTo && <span className="bili-reply-to">回复 @{replyTo} :</span>}
       {segments.map((segment, index) =>
         segment.type === 'search' ? (
           <span className="bili-search-word" key={index}>
@@ -195,16 +215,18 @@ function CommentMeta({ comment }: { comment: ParsedComment }) {
 function RootComment({
   comment,
   member,
+  replyTo,
 }: {
   comment: ParsedComment;
   member: BiliMember;
+  replyTo?: string;
 }) {
   return (
     <article className="bili-root">
       <MemberAvatar member={member} />
       <div className="bili-root-main">
         <CommentAuthor member={member} />
-        <CommentContent content={comment.content} />
+        <CommentContent content={comment.content} replyTo={replyTo} />
         <CommentMeta comment={comment} />
       </div>
     </article>
@@ -214,16 +236,18 @@ function RootComment({
 function ReplyItem({
   comment,
   member,
+  replyTo,
 }: {
   comment: ParsedComment;
   member: BiliMember;
+  replyTo?: string;
 }) {
   return (
     <article className="bili-reply">
       <MemberAvatar member={member} />
       <div className="bili-reply-main">
         <CommentAuthor member={member} />
-        <CommentContent content={comment.content} />
+        <CommentContent content={comment.content} replyTo={replyTo} />
         <CommentMeta comment={comment} />
       </div>
     </article>
