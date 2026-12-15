@@ -1,6 +1,6 @@
 ---
 name: test-memefun
-description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经验，覆盖 WXT 开发模式、Playwright 加载开发版扩展、导出图片/视频回归、视频背景色、表情包内联富文本编辑、首次导出协议弹窗、灵动岛水印、布局与合规检查。当需要测试/验收 memefun 改动、复现导出问题或排查开发模式缓存问题时使用。
+description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经验，覆盖 WXT 开发模式、Playwright 加载开发版扩展、导出图片/视频回归、视频背景色、B站评论工具、表情包内联富文本编辑、首次导出协议弹窗、灵动岛水印、布局与合规检查。当需要测试/验收 memefun 改动、复现导出问题或排查开发模式缓存问题时使用。
 ---
 
 # test-memefun
@@ -29,11 +29,13 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 | 微信私聊 | `#/private-chat` | `.phone-frame` / `.meme-canvas`（见各工具） |
 | 微信群聊 | `#/group-chat` | `.phone-frame` |
 | 微信朋友圈 | `#/moments` | `.phone-frame` |
+| B站评论 | `#/bilibili-comment` | `.phone-frame` / `.bili-page`（见 `references/bilibili-comment.md`） |
 | 表情包 | `#/meme` | `.meme-canvas` |
 
 - 扩展页 URL：`chrome-extension://<id>/app.html#<route>`，`<id>` 从 service worker URL host 获取。
 - 首次导出协议：`memefun:app:export-agreement:v1`，同意后值为 `accepted`。
 - 表情包配置：`memefun:meme:config:v1`（结构见 `references/meme-tool.md`）。
+- B站评论配置：`memefun:tool:bilibili-comment:v1`（结构见 `references/bilibili-comment.md`）。
 - 其他：导出偏好 `memefun:app:export:v1`、手机比例 `memefun:app:phone-ratio:v1`、各工具 `memefun:...:config` 本地键。
 
 ## References（按需读取）
@@ -46,18 +48,21 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
   - 原 `video-export-backgrounds` skill：WebM 背景发白、MediaRecorder 颜色、合成背景色取值、抽帧验证。
 - [表情包工具](references/meme-tool.md)
   - 模板/默认文案样式/位置、`preview-area` 内左侧模板选择列、内联 contentEditable 编辑、选中文字设置字体/字号/粗体/斜体/下划线/删除线、拖拽移动、恢复默认图标按钮、占位符与导出、所有已知 DOM/React 坑。
+- [B站评论工具](references/bilibili-comment.md)
+  - 评论详情页视觉规范（粉色顶栏、黑色状态栏、等级/UP/大会员徽标、蓝色搜索词）、脚本语法与解析、圆形头像与预置头像缩放坑、状态栏配色覆盖、导出与验收要点。
 - [界面与合规检查](references/ui-and-compliance.md)
   - 工具中心顶部注意事项、GPL-3.0 LICENSE/README/免责声明、无 BETA/限时免费、灵动岛水印 `memefun·虚构`、导出面板 Segmented 尺寸、布局对齐检查、**小字号必须用 `transform: scale()` 控制（Mac 最小字号踩坑）**。
 
 ## 最小回归清单
 
 - [ ] `pnpm compile` 通过；`pnpm build:edge` 通过且新资源进入 `.output/edge-mv3/assets`
-- [ ] 工具中心 4 个卡片（微信私聊 / 微信群聊 / 微信朋友圈 / 表情包）可进入
+- [ ] 工具中心 5 个卡片（微信私聊 / 微信群聊 / 微信朋友圈 / B站评论 / 表情包）可进入
 - [ ] 顶部「注意事项」提示条在主界面最上方可见
 - [ ] 三个手机工具：灵动岛显示 `memefun·虚构`，加粗 11px、不溢出；导出图片包含水印
 - [ ] 导出面板：格式/清晰度 `Segmented` 为 middle 尺寸；无「限时免费」标签；图标/文字不截断
 - [ ] 首次导出：弹协议 → 未勾选时「同意并导出」禁用 → 取消不导出/不写存储 → 勾选并同意后导出且记住；刷新/换工具不再弹
 - [ ] 表情包：默认文案/位置/样式正确；点击文字内联编辑；拖选文字可设字体/字号/B/I/U/S；拖动移动；空白占位可点；导出无占位框；右上角还原图标按钮置灰/生效正确；刷新持久化
+- [ ] B站评论：默认主评论/3 条回复/等级/UP/大会员/搜索词正确；成员昵称等级标识与脚本编辑实时生效；清空与填入示例正常；PNG 四角 alpha=0、MP4 滚动到末条（见 `references/bilibili-comment.md`）
 - [ ] 小字号（最小字号 12px / Mac 环境）：过小字号用 `transform: scale()` 控制，预览与导出一致且真的变小（见 `references/ui-and-compliance.md` 第 6 节）
 - [ ] 微信私聊/群聊/朋友圈：背景色、气泡、视频导出按 `references/video-export-backgrounds.md` 抽帧检查
 - [ ] 改动尚未明确要求提交时不要 commit/push（用户偏好仅在要求时直接推 master）

@@ -1,0 +1,627 @@
+/* Bilibili comment-detail preview */
+
+/* Phone chrome takes on the dark status bar / white home indicator of the page. */
+.phone-screen:has(.bili-page) {
+  background: #ffffff;
+}
+
+.phone-screen:has(.bili-page) .status-bar {
+  color: #ffffff;
+  background: #000000;
+}
+
+.phone-screen:has(.bili-page) .status-network {
+  color: #ffffff;
+}
+
+.phone-screen:has(.bili-page) .signal-bars i {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.phone-screen:has(.bili-page) .signal-bars i.on {
+  background: #ffffff;
+}
+
+.phone-screen:has(.bili-page) .battery-icon .battery-shell {
+  border-color: #ffffff;
+}
+
+.phone-screen:has(.bili-page) .battery-icon .battery-shell i {
+  background: #ffffff;
+}
+
+.phone-screen:has(.bili-page) .battery-icon .battery-tip {
+  background: #ffffff;
+}
+
+.phone-screen:has(.bili-page) .dynamic-island {
+  background: #2b2b2e;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.phone-screen:has(.bili-page) .home-indicator {
+  background: #ffffff;
+}
+
+.phone-screen:has(.bili-page) .home-indicator::after {
+  background: #b5b5b7;
+  opacity: 1;
+}
+
+.bili-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: #18191c;
+  background: #ffffff;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
+}
+
+/* Pink app bar */
+.bili-appbar {
+  position: relative;
+  flex: none;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  color: #ffffff;
+  background: #ed7098;
+}
+
+.bili-appbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bili-appbar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.bili-appbar-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* Page title row */
+.bili-titlebar {
+  flex: none;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 14px;
+  background: #ffffff;
+  border-bottom: 1px solid #e9eaec;
+}
+
+.bili-title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #18191c;
+}
+
+.bili-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8d9199;
+}
+
+/* Scrollable comment thread */
+.bili-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #ffffff;
+  scrollbar-width: none;
+}
+
+.bili-body::-webkit-scrollbar {
+  display: none;
+}
+
+.bili-body-inner {
+  padding-bottom: 2px;
+}
+
+.bili-root {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 12px 12px;
+}
+
+.bili-root-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.bili-avatar-wrap {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.bili-avatar-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #e8eaed;
+  border-radius: 50%;
+}
+
+.bili-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bili-avatar-frame.is-preset .bili-avatar {
+  transform: scale(1.18);
+}
+
+.bili-avatar-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+  border-radius: 50%;
+}
+
+.bili-avatar-badge.is-up {
+  background: #68c0ec;
+}
+
+.bili-avatar-badge.is-left {
+  right: auto;
+  left: -2px;
+}
+
+.bili-avatar-badge.is-vip {
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  background: #ed7098;
+}
+
+.bili-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bili-name {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #94989c;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bili-name.is-pink {
+  color: #e47c99;
+}
+
+.bili-level {
+  flex: none;
+  padding: 1px 3px;
+  font-family: Arial, 'Segoe UI', sans-serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 11px;
+  color: #ffffff;
+  letter-spacing: 0.1px;
+  border-radius: 3px;
+}
+
+.bili-level.lv-1 {
+  background: #bfc4cc;
+}
+
+.bili-level.lv-2 {
+  background: #93c9a4;
+}
+
+.bili-level.lv-3 {
+  background: #7fcbe6;
+}
+
+.bili-level.lv-4 {
+  background: #ecb98d;
+}
+
+.bili-level.lv-5 {
+  background: #f09b57;
+}
+
+.bili-level.lv-6 {
+  background: #e2655e;
+}
+
+.bili-up-badge {
+  flex: none;
+  padding: 1px 3.5px;
+  font-family: Arial, 'Segoe UI', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 11px;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+  background: #ed7098;
+  border-radius: 3px;
+}
+
+.bili-content {
+  margin-top: 5px;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: #18191c;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.bili-search-word {
+  color: #2e6695;
+}
+
+.bili-search-word svg {
+  display: inline-block;
+  margin-left: 1px;
+  vertical-align: -1px;
+}
+
+.bili-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #94989c;
+}
+
+.bili-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.bili-meta-place {
+  overflow: hidden;
+  color: #b0b4ba;
+  text-overflow: ellipsis;
+}
+
+.bili-meta-reply {
+  color: #4a4d53;
+  font-weight: 500;
+}
+
+.bili-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: #94989c;
+}
+
+.bili-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 1;
+  color: #94989c;
+}
+
+.bili-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bili-action-count {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bili-band {
+  height: 8px;
+  background: #f1f2f4;
+}
+
+.bili-replies-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 12px 11px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #94989c;
+}
+
+.bili-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bili-replies {
+  display: flex;
+  flex-direction: column;
+}
+
+.bili-reply {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 0 12px;
+}
+
+.bili-reply .bili-avatar-wrap {
+  width: 32px;
+  height: 32px;
+}
+
+.bili-reply .bili-avatar-badge {
+  right: -3px;
+  bottom: -3px;
+  width: 14px;
+  height: 14px;
+  font-size: 7.5px;
+}
+
+.bili-reply .bili-avatar-badge.is-left {
+  right: auto;
+  left: -3px;
+}
+
+.bili-reply-main {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0 14px;
+  border-bottom: 1px solid #e8e9eb;
+}
+
+.bili-reply:first-child .bili-reply-main {
+  padding-top: 4px;
+}
+
+.bili-reply .bili-content {
+  margin-top: 4px;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.bili-end {
+  padding: 26px 16px 22px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a2a6ac;
+  text-align: center;
+  letter-spacing: 0.2px;
+}
+
+.bili-empty {
+  padding: 80px 0;
+  font-size: 14px;
+  color: #a2a6ac;
+  text-align: center;
+}
+
+/* Bottom comment input bar */
+.bili-inputbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-top: 1px solid #e6e7e9;
+}
+
+.bili-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  overflow: hidden;
+  font-size: 15px;
+  color: #94989c;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: #f1f2f4;
+  border-radius: 18px;
+}
+
+.bili-emoji-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #8a8d94;
+}
+
+/* Member editor (form panel) */
+
+.bili-member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bili-member {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bili-member-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bili-member-letter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #c2456e;
+  background: #fff0f5;
+  border-radius: 50%;
+}
+
+.bili-member-avatar {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  overflow: hidden;
+  background: #f7f8fa;
+  border: 1px solid #eadfe3;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.bili-member-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bili-member-avatar img.is-preset {
+  transform: scale(1.18);
+}
+
+.bili-member-avatar-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #ffffff;
+  background: rgba(17, 24, 39, 0.45);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.bili-member-avatar:hover .bili-member-avatar-mask,
+.bili-member-avatar:focus-visible .bili-member-avatar-mask {
+  opacity: 1;
+}
+
+.bili-member-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.bili-member-trailing {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+}
+
+.bili-member-opts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 30px;
+}
+
+.bili-level-select {
+  flex: none;
+  width: 80px;
+}
+
+.bili-flag {
+  flex: none;
+  height: 24px;
+  padding: 0 9px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 22px;
+  color: #6b7280;
+  background: #ffffff;
+  border: 1px solid #e3e6eb;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.bili-flag:hover {
+  color: #c2456e;
+  border-color: #f0b9cb;
+}
+
+.bili-flag.is-active {
+  color: #ffffff;
+  background: #ed7098;
+  border-color: #ed7098;
+}
+
+.bili-member-add {
+  margin-top: 12px;
+}
+
+.bili-member-hint {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #98a0aa;
+}

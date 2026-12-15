@@ -1,5 +1,10 @@
 import type { ComponentType, ReactNode } from 'react';
-import { MessageOutlined, SmileOutlined, TeamOutlined } from '@ant-design/icons';
+import {
+  CommentOutlined,
+  MessageOutlined,
+  SmileOutlined,
+  TeamOutlined,
+} from '@ant-design/icons';
 
 import momentsIcon from '@/assets/朋友圈.svg';
 
@@ -44,6 +49,15 @@ export const TOOLS: ToolDefinition[] = [
     icon: <img className="tool-card-icon-img" src={momentsIcon} alt="" />,
     status: 'ready',
     load: () => import('@/tools/moments'),
+  },
+  {
+    id: 'bilibili-comment',
+    title: 'B站评论',
+    description: '生成B站评论详情截图，支持等级、UP 标识、点赞点踩与相关回复',
+    path: '/bilibili-comment',
+    icon: <CommentOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/bilibili-comment'),
   },
   {
     id: 'meme',

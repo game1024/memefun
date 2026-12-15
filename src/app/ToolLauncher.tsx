@@ -23,7 +23,7 @@ export default function ToolLauncher({ tools, onOpen }: ToolLauncherProps) {
 
       <div className="tool-launcher-head">
         <h1>选择要制作的梗图</h1>
-        <p>所有内容都在浏览器本地生成，不上传服务器。微信、B站、知乎、推特等平台的工具会陆续加入。</p>
+        <p>所有内容都在浏览器本地生成，不上传服务器。支持微信与 B 站风格，更多平台的工具会陆续加入。</p>
       </div>
 
       <div className="tool-grid">
@@ -38,7 +38,13 @@ export default function ToolLauncher({ tools, onOpen }: ToolLauncherProps) {
               onClick={() => onOpen(tool.path)}
             >
               <span
-                className={`tool-card-icon${tool.id === 'moments' ? ' is-wechat' : ''}`}
+                className={`tool-card-icon${
+                  tool.id === 'moments'
+                    ? ' is-wechat'
+                    : tool.id === 'bilibili-comment'
+                      ? ' is-bilibili'
+                      : ''
+                }`}
               >
                 {tool.icon}
               </span>

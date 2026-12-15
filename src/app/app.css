@@ -240,6 +240,11 @@ body {
   background: #f3f4f6;
 }
 
+.tool-card-icon.is-bilibili {
+  color: #ed7098;
+  background: #fff0f5;
+}
+
 .tool-card-icon-img {
   display: block;
   width: 26px;
