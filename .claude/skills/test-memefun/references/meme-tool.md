@@ -84,6 +84,7 @@ interface MemeConfig {
     2. `readRunsFromElement(el)` → `normalizeRichText` → `applyStyleToRange(runs, start, end, updater)`；
     3. `el.replaceChildren(buildEditorFragment(nextRuns))` 重建编辑 DOM；`setSelectionByOffsets(el,start,end)` 恢复选区；更新 `activeStyle`。
   - 字体 chips、`A-`/`A+`（步进 0.1，范围 0.5–3，`fontSize===1` 省略）、B/I/U/S 都复用 `applyStyleChange`。
+  - **小字号与 Mac 最小字号**：run 的 `fontSize` 是 `em` 相对字段基础字号，而字段基础字号已是 `field.fontSize * scale`（预览 scale≈0.5x），0.5em 时很容易跌破浏览器最小字号（Mac/中文环境常见 12px），Chrome 会把文字强行放大渲染，且 `getComputedStyle().fontSize` 看不出来。以后凡是设置可能过小的字体大小，不要直接把 `font-size` 设得很小，要用 `transform: scale()` 控制视觉大小（基准字号 ≥ 最小字号，按「目标字号 ÷ k」反推）。详见 `references/ui-and-compliance.md` 第 6 节。
   - `selectionchange` 监听（仅当选区在编辑元素内）：保存 `savedRangeRef`、根据光标起点所在 run 计算 `activeStyle`（`getRunStyleAtOffset`），并 `hasSelection = !range.collapsed`。**没有非折叠选区时工具栏按钮全部 disabled**（`controlsDisabled`），提示文案「先拖选文字再设置样式」。
   - 工具栏按钮必须 `onMouseDown={(e) => e.preventDefault()}`（`keepSelection`），否则点击按钮会抢焦点/清选区并触发 blur 提前提交；onClick 里 `el.focus({ preventScroll: true })` 后用 `savedRangeRef` 或当前选区应用。
   - `activeStyle.bold` 默认 `true`（基础字重 800 ≥ 600；`getBaseBold`）；点击 B 会把该范围设为 `bold:false`（font-weight 400），再点设回 `true`（800）。underline+strike 同时存在时合并成 `textDecorationLine: 'underline line-through'`。

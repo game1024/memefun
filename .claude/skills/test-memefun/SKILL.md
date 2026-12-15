@@ -47,7 +47,7 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 - [表情包工具](references/meme-tool.md)
   - 模板/默认文案样式/位置、`preview-area` 内左侧模板选择列、内联 contentEditable 编辑、选中文字设置字体/字号/粗体/斜体/下划线/删除线、拖拽移动、恢复默认图标按钮、占位符与导出、所有已知 DOM/React 坑。
 - [界面与合规检查](references/ui-and-compliance.md)
-  - 工具中心顶部注意事项、GPL-3.0 LICENSE/README/免责声明、无 BETA/限时免费、灵动岛水印 `memefun·虚构`、导出面板 Segmented 尺寸、布局对齐检查。
+  - 工具中心顶部注意事项、GPL-3.0 LICENSE/README/免责声明、无 BETA/限时免费、灵动岛水印 `memefun·虚构`、导出面板 Segmented 尺寸、布局对齐检查、**小字号必须用 `transform: scale()` 控制（Mac 最小字号踩坑）**。
 
 ## 最小回归清单
 
@@ -58,5 +58,6 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 - [ ] 导出面板：格式/清晰度 `Segmented` 为 middle 尺寸；无「限时免费」标签；图标/文字不截断
 - [ ] 首次导出：弹协议 → 未勾选时「同意并导出」禁用 → 取消不导出/不写存储 → 勾选并同意后导出且记住；刷新/换工具不再弹
 - [ ] 表情包：默认文案/位置/样式正确；点击文字内联编辑；拖选文字可设字体/字号/B/I/U/S；拖动移动；空白占位可点；导出无占位框；右上角还原图标按钮置灰/生效正确；刷新持久化
+- [ ] 小字号（最小字号 12px / Mac 环境）：过小字号用 `transform: scale()` 控制，预览与导出一致且真的变小（见 `references/ui-and-compliance.md` 第 6 节）
 - [ ] 微信私聊/群聊/朋友圈：背景色、气泡、视频导出按 `references/video-export-backgrounds.md` 抽帧检查
 - [ ] 改动尚未明确要求提交时不要 commit/push（用户偏好仅在要求时直接推 master）

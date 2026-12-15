@@ -52,3 +52,14 @@ const info = await page.locator('.dynamic-island').evaluate(el => ({
 - 表情包还原按钮：图标按钮（Undo 图标）放在预览图右侧、与预览图顶部对齐；不使用文字按钮。
 - 表情包右侧没有文字表单，只有导出设置；修改文案全部在预览里点击完成。
 - 图片/视频导出结果用 Read/PIL 目视复核一遍，不能只信 DOM 断言。
+
+## 6. 小字号必须用 scale 控制（Mac 最小字体踩坑）
+
+- 现象：在 macOS 的 Chrome/Edge 上（中文环境或用户设置过「最小字号」，常见 12px），CSS `font-size` 低于浏览器最小字号的文字会被强行放大到最小值渲染。表现：字号调到很小时预览不再变小 / 与设计值不符 / 预览与导出不一致（表情包字号 `field.fontSize * scale` 再叠加 run 的 `em` 相对字号时尤其容易出现）。
+- 注意：`getComputedStyle(el).fontSize` 仍返回设定的值，看不出被 clamp；必须量实际渲染尺寸或看截图/导出图。
+- 规则：以后设置字体大小时，凡是目标字号可能低于最小字号的，**不要把 `font-size` 直接设得很小**，而是用 `transform: scale()` 控制视觉大小：
+  1. 基准 `font-size` 取不小于最小字号的值（按「目标字号 ÷ k」反推，保证 ≥ 12px）；
+  2. 用 `transform: scale(k)`（按需 `display: inline-block` 并设置 `transform-origin`）缩到目标视觉大小；
+  3. `transform` 不改变布局尺寸：需要换行、占位或点击区域时相应调整容器宽高；
+  4. 导出（html-to-image / canvas）走同一套渲染，避免预览与导出不一致。
+- 复现/验证：Windows/Linux 上可在 Chrome/Edge「设置 → 外观 → 自定义字体 → 最小字号」临时设为 12px 复现（Mac 默认环境可能已触发）。用 `Range.getBoundingClientRect()` 量文字实际宽高，或截图/导出后目视对比（如 50% 行确实约为 100% 行的一半）。涉及字号设置、小号标签、表情包 `A-`/`A+` 与 run `em` 字号时，在最小字号 12px 下回归预览与导出。
