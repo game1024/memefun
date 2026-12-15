@@ -5,6 +5,7 @@ import { useMemoizedFn } from 'ahooks';
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { useExportAgreement } from '@/shared/hooks/useExportAgreement';
 import { useExportSettings } from '@/shared/hooks/useExportSettings';
+import { useConfigHistory } from '@/shared/hooks/useConfigHistory';
 import { usePersistConfig } from '@/shared/hooks/usePersistConfig';
 import { useScrollRange } from '@/shared/hooks/useScrollRange';
 import { makePaletteAvatar } from '@/shared/lib/avatar';
@@ -110,7 +111,7 @@ function loadConfig(): BiliConfig {
 }
 
 export default function BilibiliCommentTool() {
-  const [config, setConfig] = useState<BiliConfig>(loadConfig);
+  const { state: config, setState: setConfig } = useConfigHistory<BiliConfig>(loadConfig);
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<number | null>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
@@ -126,11 +127,17 @@ export default function BilibiliCommentTool() {
   });
 
   const fillSample = useMemoizedFn(() => {
-    setConfig((prev) => ({ ...prev, text: SAMPLE_TEXT }));
+    setConfig((prev) => ({ ...prev, text: SAMPLE_TEXT }), {
+      coalesce: false,
+      label: '填入示例',
+    });
   });
 
   const clearText = useMemoizedFn(() => {
-    setConfig((prev) => ({ ...prev, text: '' }));
+    setConfig((prev) => ({ ...prev, text: '' }), {
+      coalesce: false,
+      label: '清空内容',
+    });
   });
 
   const handleExport = useMemoizedFn(async () => {

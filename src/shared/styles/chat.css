@@ -128,7 +128,7 @@
 
 .msg-sender {
   margin-bottom: -4px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
   color: #9a9a9a;
 }
@@ -136,9 +136,9 @@
 .text-bubble {
   position: relative;
   max-width: 252px;
-  padding: 9px 11px;
-  font-size: 15px;
-  line-height: 1.45;
+  padding: 10px 12px;
+  font-size: 16px;
+  line-height: 1.4;
   color: #111;
   text-align: left;
   white-space: pre-wrap;
@@ -228,7 +228,7 @@
 }
 
 .rp-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.35;
   color: #ffffff;
@@ -237,7 +237,7 @@
 
 .rp-bottom {
   padding: 7px 12px 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(255, 255, 255, 0.78);
   border-top: 1px solid rgba(255, 255, 255, 0.22);
 }
@@ -285,8 +285,8 @@
 }
 
 .transfer-amount {
-  font-size: 17px;
-  font-weight: 400;
+  font-size: 20px;
+  font-weight: 500;
   line-height: 1.2;
   color: #ffffff;
   word-break: break-all;
@@ -300,7 +300,7 @@
 
 .transfer-kind {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
   color: rgba(255, 255, 255, 0.85);
 }
@@ -331,9 +331,9 @@
   display: flex;
   align-items: center;
   height: 37px;
-  padding: 0 10px;
-  font-size: 14px;
-  color: #a2a2a2;
+  padding: 0 11px;
+  font-size: 16px;
+  color: #b2b2b2;
   background: #ffffff;
   border-radius: 5px;
 }

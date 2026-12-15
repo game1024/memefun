@@ -2,8 +2,11 @@ import type { ComponentType, ReactNode } from 'react';
 import {
   CommentOutlined,
   MessageOutlined,
+  SendOutlined,
   SmileOutlined,
   TeamOutlined,
+  UsergroupAddOutlined,
+  WalletOutlined,
 } from '@ant-design/icons';
 
 import momentsIcon from '@/assets/朋友圈.svg';
@@ -49,6 +52,33 @@ export const TOOLS: ToolDefinition[] = [
     icon: <img className="tool-card-icon-img" src={momentsIcon} alt="" />,
     status: 'ready',
     load: () => import('@/tools/moments'),
+  },
+  {
+    id: 'wechat-balance',
+    title: '微信零钱',
+    description: '设置零钱余额，生成微信「我的零钱」页面截图',
+    path: '/wechat-balance',
+    icon: <WalletOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/wechat-balance'),
+  },
+  {
+    id: 'feishu-chat',
+    title: '飞书私聊',
+    description: '生成飞书风格私聊截图，支持个性签名、连续气泡与表情回复',
+    path: '/feishu-chat',
+    icon: <SendOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/feishu-chat'),
+  },
+  {
+    id: 'feishu-group-chat',
+    title: '飞书群聊',
+    description: '生成飞书风格群聊截图，支持 @ 成员、加急、引用、入群提示与群置顶消息',
+    path: '/feishu-group-chat',
+    icon: <UsergroupAddOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/feishu-group-chat'),
   },
   {
     id: 'bilibili-comment',

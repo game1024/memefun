@@ -37,6 +37,8 @@ await dl.saveAs(`${outDir}/export-check.png`);
 
 - 表情包：`表情包-<模板名>-<YYYYMMDD-HHMMSS>.png`（如 `表情包-你们立字据-20261214-223828.png`）
 - 私聊：`微信对话-<时间戳>.png`
+- 飞书私聊：`飞书对话-<时间戳>.png`
+- 飞书群聊：`飞书群聊-<时间戳>.png`
 - 群聊：`微信群聊-<时间戳>.png`
 - 朋友圈：`朋友圈-<时间戳>.png`
 - 格式选择会反映在扩展名上；浏览器不支持所选格式时会回退 PNG 并 `message.warning`。表情包仅提供 PNG / JPG / WebP / BMP（`imageOnly`，无视频模式/无「导出类型」栏）。

@@ -27,8 +27,20 @@
   background: #ededed;
   transition: height 220ms ease;
   font-family:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'HarmonyOS Sans',
+    'MiSans', 'Noto Sans SC', 'Source Han Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     sans-serif;
+}
+
+/* WeChat previews: use WeChat's own Latin/number face when installed; Chinese
+   glyphs fall through to the mobile system stack above. */
+.phone-screen:has(.chat-header),
+.phone-screen:has(.moments-header),
+.phone-screen:has(.wcb-page) {
+  font-family:
+    'WeChat Sans Std', 'WeChat Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'HarmonyOS Sans SC', 'HarmonyOS Sans', 'MiSans', 'Noto Sans SC', 'Source Han Sans SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 /* Floating screen-ratio switcher beside the phone */

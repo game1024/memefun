@@ -35,7 +35,7 @@ const info = await page.locator('.dynamic-island').evaluate(el => ({
 // { text: 'memefun·虚构', fontWeight: '700', fontSize: '11px', overflow: false }
 ```
 
-在 `/private-chat`、`/group-chat`、`/moments` 三个路由都要验证；水印属于 `PhoneFrame` → `StatusBar`，预览、图片导出、视频/GIF 导出共用同一 DOM，因此导出也应包含。
+在 `/private-chat`、`/group-chat`、`/moments`、`/wechat-balance` 四个路由都要验证；水印属于 `PhoneFrame` → `StatusBar`，预览、图片导出、视频/GIF 导出共用同一 DOM，因此导出也应包含。
 
 ## 4. 导出面板尺寸与样式
 
@@ -45,7 +45,7 @@ const info = await page.locator('.dynamic-island').evaluate(el => ({
 
 ## 5. 布局检查清单（历史反馈）
 
-- 工具中心 5 个工具卡片：微信私聊 / 微信群聊 / 微信朋友圈 / B站评论 / 表情包。
+- 工具中心 8 个工具卡片：微信私聊 / 微信群聊 / 微信朋友圈 / 微信零钱 / 飞书私聊 / 飞书群聊 / B站评论 / 表情包。
 - 表情包模板选择器必须位于 `.preview-area` **内部左侧**（不是顶部横条、不是最左 GuidePanel、不是靠右贴预览图），纵向排列缩略图 + 下方名称，选中项绿色边框/浅绿底；超过一屏可滚动（由 sidebar/页面滚动承接）。
 - 左侧原有 GuidePanel（表情包快速上手 + 使用技巧 + 提示）保留，不要删改其结构；<1180px 按现有响应式隐藏 GuidePanel，但模板选择仍在预览区可见。
 - 预览区 `.meme-workbench` 不设 max-width 居中，保证宽屏（1920）下模板列靠预览区最左、预览图在剩余空间居中。

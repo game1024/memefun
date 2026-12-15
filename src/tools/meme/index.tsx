@@ -5,6 +5,7 @@ import { useMemoizedFn } from 'ahooks';
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { useExportAgreement } from '@/shared/hooks/useExportAgreement';
 import { useExportSettings } from '@/shared/hooks/useExportSettings';
+import { useConfigHistory } from '@/shared/hooks/useConfigHistory';
 import { usePersistConfig } from '@/shared/hooks/usePersistConfig';
 import { exportElement } from '@/shared/lib/exportElement';
 import { formatTimestamp } from '@/shared/lib/format';
@@ -27,7 +28,7 @@ import type { MemeConfig, MemeRichText } from './types';
 import './styles.css';
 
 export default function MemeTool() {
-  const [config, setConfig] = useState<MemeConfig>(loadMemeConfig);
+  const { state: config, setState: setConfig } = useConfigHistory<MemeConfig>(loadMemeConfig);
   const [exporting, setExporting] = useState(false);
   const memeRef = useRef<HTMLDivElement>(null);
   const exportSettings = useExportSettings();
@@ -49,16 +50,19 @@ export default function MemeTool() {
   });
 
   const updateText = useMemoizedFn((fieldId: string, runs: MemeRichText) => {
-    setConfig((prev) => ({
-      ...prev,
-      texts: {
-        ...prev.texts,
-        [prev.templateId]: {
-          ...(prev.texts[prev.templateId] ?? {}),
-          [fieldId]: runs,
+    setConfig(
+      (prev) => ({
+        ...prev,
+        texts: {
+          ...prev.texts,
+          [prev.templateId]: {
+            ...(prev.texts[prev.templateId] ?? {}),
+            [fieldId]: runs,
+          },
         },
-      },
-    }));
+      }),
+      { coalesce: false, label: '编辑文字' },
+    );
   });
 
   const moveText = useMemoizedFn((fieldId: string, x: number, y: number) => {
@@ -75,38 +79,44 @@ export default function MemeTool() {
   });
 
   const changeTemplate = useMemoizedFn((templateId: string) => {
-    setConfig((prev) => ({
-      ...prev,
-      templateId,
-      texts: {
-        ...prev.texts,
-        [templateId]: {
-          ...getDefaultTexts(templateId),
-          ...(prev.texts[templateId] ?? {}),
+    setConfig(
+      (prev) => ({
+        ...prev,
+        templateId,
+        texts: {
+          ...prev.texts,
+          [templateId]: {
+            ...getDefaultTexts(templateId),
+            ...(prev.texts[templateId] ?? {}),
+          },
         },
-      },
-      positions: {
-        ...prev.positions,
-        [templateId]: {
-          ...getDefaultPositions(templateId),
-          ...(prev.positions[templateId] ?? {}),
+        positions: {
+          ...prev.positions,
+          [templateId]: {
+            ...getDefaultPositions(templateId),
+            ...(prev.positions[templateId] ?? {}),
+          },
         },
-      },
-    }));
+      }),
+      { coalesce: false, label: '切换模板' },
+    );
   });
 
   const resetTemplate = useMemoizedFn(() => {
-    setConfig((prev) => ({
-      ...prev,
-      texts: {
-        ...prev.texts,
-        [prev.templateId]: getDefaultTexts(prev.templateId),
-      },
-      positions: {
-        ...prev.positions,
-        [prev.templateId]: getDefaultPositions(prev.templateId),
-      },
-    }));
+    setConfig(
+      (prev) => ({
+        ...prev,
+        texts: {
+          ...prev.texts,
+          [prev.templateId]: getDefaultTexts(prev.templateId),
+        },
+        positions: {
+          ...prev.positions,
+          [prev.templateId]: getDefaultPositions(prev.templateId),
+        },
+      }),
+      { coalesce: false, label: '恢复默认' },
+    );
   });
 
   const handleExport = useMemoizedFn(async () => {

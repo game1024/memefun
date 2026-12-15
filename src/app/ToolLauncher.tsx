@@ -41,9 +41,13 @@ export default function ToolLauncher({ tools, onOpen }: ToolLauncherProps) {
                 className={`tool-card-icon${
                   tool.id === 'moments'
                     ? ' is-wechat'
-                    : tool.id === 'bilibili-comment'
-                      ? ' is-bilibili'
-                      : ''
+                    : tool.id === 'wechat-balance'
+                      ? ' is-wechat-balance'
+                      : tool.id === 'feishu-chat' || tool.id === 'feishu-group-chat'
+                        ? ' is-feishu'
+                        : tool.id === 'bilibili-comment'
+                          ? ' is-bilibili'
+                          : ''
                 }`}
               >
                 {tool.icon}

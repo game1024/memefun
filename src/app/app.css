@@ -245,6 +245,16 @@ body {
   background: #fff0f5;
 }
 
+.tool-card-icon.is-wechat-balance {
+  color: #e0a800;
+  background: #fff6dc;
+}
+
+.tool-card-icon.is-feishu {
+  color: #3370ff;
+  background: #eef3ff;
+}
+
 .tool-card-icon-img {
   display: block;
   width: 26px;
