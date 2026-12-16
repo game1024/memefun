@@ -45,6 +45,7 @@ await dl.saveAs(`${outDir}/export-check.png`);
 - 微信聊天列表：`微信聊天列表-<时间戳>.png` / `.mp4` 等
 - 微信好友列表：`微信好友列表-<时间戳>.png` / `.mp4` 等
 - 知乎提问：`知乎提问-<时间戳>.png` / `.mp4` 等
+- X 帖子：`X帖子-<时间戳>.png` / `.mp4` 等
 - 格式选择会反映在扩展名上；浏览器不支持所选格式时会回退 PNG 并 `message.warning`。表情包仅提供 PNG / JPG / WebP / BMP（`imageOnly`，无视频模式/无「导出类型」栏）。
 - `ImageEstimate` 显示预计体积；不要依赖它做正确性判断，以真实下载文件为准。
 

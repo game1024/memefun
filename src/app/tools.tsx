@@ -10,6 +10,7 @@ import {
   UnorderedListOutlined,
   UsergroupAddOutlined,
   WalletOutlined,
+  XOutlined,
 } from '@ant-design/icons';
 
 import momentsIcon from '@/assets/朋友圈.svg';
@@ -118,6 +119,15 @@ export const TOOLS: ToolDefinition[] = [
     icon: <QuestionCircleOutlined />,
     status: 'ready',
     load: () => import('@/tools/zhihu-question'),
+  },
+  {
+    id: 'x-post',
+    title: 'X 帖子',
+    description: '生成 X 帖子详情页截图，支持媒体图片、线程回复、引用与广告回复',
+    path: '/x-post',
+    icon: <XOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/x-post'),
   },
   {
     id: 'meme',

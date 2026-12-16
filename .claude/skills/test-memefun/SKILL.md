@@ -36,6 +36,7 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 | 飞书群聊 | `#/feishu-group-chat` | `.phone-frame` / `.fg-page`（见 `references/feishu-group-chat.md`） |
 | B站评论 | `#/bilibili-comment` | `.phone-frame` / `.bili-page`（见 `references/bilibili-comment.md`） |
 | 知乎提问 | `#/zhihu-question` | `.phone-frame` / `.zh-page`（见 `references/zhihu-question.md`） |
+| X 帖子 | `#/x-post` | `.phone-frame` / `.x-page`（见 `references/x-post.md`） |
 | 表情包 | `#/meme` | `.meme-canvas` |
 
 - 扩展页 URL：`chrome-extension://<id>/app.html#<route>`，`<id>` 从 service worker URL host 获取。
@@ -64,6 +65,8 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
   - 微信「通讯录」页面视觉规范（52.4px 好友行、30px 分组条、右侧 ↑/☆/A–Z/# 索引条、底部通讯录高亮标签栏）、7 个官方入口 SVG 图标、**首字拼音首字母自动归类算法**（ICU zh-CN collator + 边界字 + 多音姓氏覆盖 + 跳过前导标点/表情）、底部微信未读角标、增删改好友与导出验收要点。
 - [知乎提问工具](references/zhihu-question.md)
   - 知乎问题详情页视觉规范（白色状态栏、蓝色顶栏操作、19.5px 问题标题、38px 回答头像、三色徽章、17.3px/26.8px 正文、两列搜索胶囊、34px 评论头像与 37px 输入胶囊、固定底部操作栏不含 + 关注）、结构化配置、`[[文字]]` 虚线下划线、`评论输入框` 位于回答上方、默认《黑子的篮球》示例（1 条回答 + 2 条评论）、导出与验收要点。
+- [X 帖子工具](references/x-post.md)
+  - X 暗色帖子详情页视觉规范（纯黑底、白色状态栏、48px 顶栏、38px 圆角方形头像、金标扇贝认证 / 蓝标认证、Follow 胶囊、17px/22.7px 主帖正文、16:9 与双列方形媒体、两列动作栏、Relevant / View quotes、15px/19.5px 回复、线程线、引用卡片、广告回复、右下悬浮圆形按钮）、`@/#/链接` 自动变蓝、结构化配置、默认《黑子的篮球》5 条回复示例、dnd-kit 回复拖动排序、导出与验收要点。
 - [飞书私聊工具](references/feishu-chat.md)
   - 飞书风格私聊页面视觉规范（昵称+签名顶栏、标签栏、日期/时间分隔、底部输入区）、连续气泡圆角分组规则、已读勾选、气泡底部表情回复与飞书表情雪碧图（`src/assets/feishu/emoji-sprite.png` + `src/shared/lib/feishuEmoji.ts`）、脚本语法、导出与验收要点。
 - [飞书群聊工具](references/feishu-group-chat.md)
@@ -76,7 +79,7 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 ## 最小回归清单
 
 - [ ] `pnpm compile` 通过；`pnpm build:edge` 通过且新资源进入 `.output/edge-mv3/assets`
-- [ ] 工具中心 11 个卡片（微信私聊 / 微信群聊 / 微信朋友圈 / 微信零钱 / 微信聊天列表 / 微信好友列表 / 飞书私聊 / 飞书群聊 / B站评论 / 知乎提问 / 表情包）可进入
+- [ ] 工具中心 12 个卡片（微信私聊 / 微信群聊 / 微信朋友圈 / 微信零钱 / 微信聊天列表 / 微信好友列表 / 飞书私聊 / 飞书群聊 / B站评论 / 知乎提问 / X 帖子 / 表情包）可进入
 - [ ] 顶部「注意事项」提示条在主界面最上方可见
 - [ ] 三个手机工具：灵动岛显示 `memefun·虚构`，加粗 11px、不溢出；导出图片包含水印
 - [ ] 导出面板：格式/清晰度 `Segmented` 为 middle 尺寸；无「限时免费」标签；图标/文字不截断
@@ -86,10 +89,11 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 - [ ] 微信零钱：默认余额 ¥100.00、黄色 ¥ 图标/零钱通/充值提现/常见问题完整；修改余额实时更新（两位小数、千分位、留空 ¥0.00）；刷新后保留；仅图片导出且 PNG 四角 alpha=0（见 `references/wechat-balance.md`）
 - [ ] 微信聊天列表：默认 5 行 + 标题「微信(2)」+ 角标 2；8 个官方预置头像（含服务号 / 客服消息 / 折叠的聊天 / 微信支付）/ 角色头像 / 上传可切换；未读数联动标题与底部角标（>99 显示 99+）；增删会话、清空/填入示例、撤销重做与刷新持久化正常；拖动手柄排序（含键盘 Space/方向键）预览同步且一步撤销、刷新保留，卡片表单为 small 尺寸（约 110px 高）；PNG 四角 alpha=0、多行列表 MP4 可滚动到底部（见 `references/wechat-chat-list.md`）
 - [ ] 知乎提问：默认《黑子的篮球》1 条回答（黑子哲也，金 + 紫徽章，6 段正文含 `[[所以谁才是真正的第一？]]` 虚线下划线，6 个两列搜索胶囊不截断）+ 2 条评论（火神大我带红标 / 黄濑凉太，均带热评）；评论输入框在评论区上方且笑脸与 @ 垂直居中；底部操作栏为作者头像 + 昵称（无「+ 关注」）+ 1233 / 149 / 341；面板顺序为 手机信息 / 问题 / 评论输入框 / 回答；无相关圈子与广告；增删回答评论、徽章、头像、撤销重做、清空/填入示例、刷新持久化、PNG 1197×2508 四角 alpha=0 与 MP4 滚动均正常（见 `references/zhihu-question.md`）
+- [ ] X 帖子：默认《黑子的篮球》主帖（黑子哲也 + 金标认证 + 置顶 + 17px 正文 + 16:9 青蓝海报 0:17 + Made with AI + `2:00 PM · Nov 25, 2026 · 128.6K Views` + 158/226/824/67）+ 5 条回复（黑子长文列表+海报 → 黑子链接+双图 → TactiBoard 广告回复 → 黄濑凉太 → 黑子哲也引用回复；2 条线程线 / 2 条分割线 / 3 个 Made with AI / 1 个 Ad from tactiboard.example / 1 个引用帖子 / 7 张媒体 / 5 个时长角标 / 4 条带 Grok 回复）；@ 提及与链接变蓝；蓝标/金标切换（蓝标按钮 `.is-blue.is-active` 高亮）正常；回复卡片折叠编辑、添加/移除、线程线/广告/引用切换、主帖头像/认证/置顶/媒体上传双列/计数/撤销重做/清空填入示例/刷新持久化正常；回复卡片左侧手柄 dnd-kit 拖动排序（预览同步、一步撤销重做、键盘 Space/方向键、刷新保留、拖动后输入/头像/添加回复正常）；PNG 1197×2508 四角 alpha=0、MP4 43s 滚动到底部（见 `references/x-post.md`）
 - [ ] 微信好友列表：默认 25 位示例 + 6 个官方入口 + 企业微信联系人 + 右侧索引条 + 底部「微信」角标 36；改好友名实时按首字拼音首字母归组（含曾→Z、单→S、解→X、仇→Q、翟→Z、覃→Q、(雅迪…)→Y、alice→A、123→#、emoji 跳过）；副标题、头像、未读角标、增删/清空/填入示例、撤销重做与刷新持久化正常；PNG 四角 alpha=0、MP4 可滚动到底部（见 `references/wechat-friends.md`）
 - [ ] 飞书私聊：默认 Kuroko 对话、顶栏昵称+签名（URL 蓝色）、连续气泡圆角分组（首条左下 4px / 后续左上 4px）、仅首条头像、我的消息蓝色气泡+已读勾选；`表情回复：OK` 在气泡底部渲染雪碧图表情与回复人昵称；图片/视频导出中表情正常显示（见 `references/feishu-chat.md`）
 - [ ] 飞书群聊：群名+成员数副标题、群置顶消息卡片（置顶人蓝色）、@我 蓝底胶囊 / @其他人 蓝色文字、红色闪电加急角标与「加急给 昵称」、引用回复块、入群提示蓝名、N 条回复、已读对勾/部分已读圆形进度条（`已读：7`）、长消息表情回复；导出 PNG 1197×2508 四角 alpha=0、表情雪碧图正常（见 `references/feishu-group-chat.md`）
 - [ ] 小字号（最小字号 12px / Mac 环境）：过小字号用 `transform: scale()` 控制，预览与导出一致且真的变小（见 `references/ui-and-compliance.md` 第 6 节）
-- [ ] 撤销/重做：所有 11 个工具表单中 `Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z` 与 `Ctrl+Y` 重做；同一字段连续输入/拖动 Slider 合并为一步；清空/填入示例/增删成员/头像选择/表情包文字编辑可撤销；弹窗打开或表情包 contentEditable 编辑中不拦截；撤销后刷新仍保持（见 `references/undo-history.md`）
+- [ ] 撤销/重做：所有 12 个工具表单中 `Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z` 与 `Ctrl+Y` 重做；同一字段连续输入/拖动 Slider 合并为一步；清空/填入示例/增删成员/头像选择/表情包文字编辑可撤销；弹窗打开或表情包 contentEditable 编辑中不拦截；撤销后刷新仍保持（见 `references/undo-history.md`）
 - [ ] 微信私聊/群聊/朋友圈：背景色、气泡、视频导出按 `references/video-export-backgrounds.md` 抽帧检查
 - [ ] 改动尚未明确要求提交时不要 commit/push（用户偏好仅在要求时直接推 master）

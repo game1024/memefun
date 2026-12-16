@@ -1,0 +1,935 @@
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { App as AntdApp, Button, Input, Popconfirm, Progress } from 'antd';
+import {
+  CloseOutlined,
+  DownloadOutlined,
+  HolderOutlined,
+  PlusOutlined,
+  UploadOutlined,
+} from '@ant-design/icons';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type UniqueIdentifier,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+import AvatarPresetPopover from '@/shared/components/AvatarPresetPopover';
+import ExportSettings from '@/shared/components/ExportSettings';
+import ImageEstimate from '@/shared/components/ImageEstimate';
+import PhoneStatusFields from '@/shared/components/PhoneStatusFields';
+import VideoEstimate from '@/shared/components/VideoEstimate';
+import { readAvatarFile } from '@/shared/lib/image';
+import type { ExportFormat, ExportMode, ExportResolution } from '@/shared/types/export';
+
+import { isPresetAvatar } from '../avatar';
+import {
+  MAX_MEDIA,
+  MAX_REPLIES,
+  isSampleReplies,
+  makeNewReply,
+} from '../defaults';
+import { readMediaFile } from '../media';
+import type {
+  XCounts,
+  XMainPost,
+  XMediaItem,
+  XPostConfig,
+  XQuote,
+  XReply,
+  XVerified,
+} from '../types';
+import {
+  BookmarkIcon,
+  ChevronDownIcon,
+  LikeIcon,
+  ReplyIcon,
+  RepostIcon,
+  VerifiedBadge,
+} from './XIcons';
+
+interface SettingsPanelProps {
+  config: XPostConfig;
+  onChange: (patch: Partial<XPostConfig>) => void;
+  onExport: () => void;
+  exporting: boolean;
+  exportProgress: number | null;
+  onExportModeChange: (mode: ExportMode) => void;
+  onExportFormatChange: (format: ExportFormat) => void;
+  onExportResolutionChange: (resolution: ExportResolution) => void;
+  onFillSample: () => void;
+  onClearReplies: () => void;
+  /** Move the dragged reply card to the target reply's position. */
+  onReorder: (activeId: string, overId: string) => void;
+  exportMode: ExportMode;
+  exportFormat: ExportFormat;
+  exportResolution: ExportResolution;
+  scrollRange: number;
+}
+
+export default function SettingsPanel({
+  config,
+  onChange,
+  onExport,
+  exporting,
+  exportProgress,
+  onExportModeChange,
+  onExportFormatChange,
+  onExportResolutionChange,
+  onFillSample,
+  onClearReplies,
+  onReorder,
+  exportMode,
+  exportFormat,
+  exportResolution,
+  scrollRange,
+}: SettingsPanelProps) {
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+
+  const sensors = useSensors(
+    // Require a small movement before dragging so clicks on the handle still work normally.
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const replyIds = config.replies.map((reply) => reply.id);
+  const replyLabel = (id: UniqueIdentifier) =>
+    config.replies.find((reply) => reply.id === id)?.name.trim() || '回复';
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    onReorder(String(active.id), String(over.id));
+  };
+
+  const accessibility = {
+    screenReaderInstructions: {
+      draggable: '按空格键拿起回复卡片，使用上下方向键移动，再次按空格键放下，按 Esc 键取消。',
+    },
+    announcements: {
+      onDragStart: ({ active }: { active: { id: UniqueIdentifier } }) =>
+        `已拿起「${replyLabel(active.id)}」。`,
+      onDragOver: ({
+        active,
+        over,
+      }: {
+        active: { id: UniqueIdentifier };
+        over: { id: UniqueIdentifier } | null;
+      }) =>
+        over
+          ? `「${replyLabel(active.id)}」移动到「${replyLabel(over.id)}」的位置。`
+          : undefined,
+      onDragEnd: ({
+        active,
+        over,
+      }: {
+        active: { id: UniqueIdentifier };
+        over: { id: UniqueIdentifier } | null;
+      }) =>
+        over
+          ? `「${replyLabel(active.id)}」已放到「${replyLabel(over.id)}」的位置。`
+          : `已放下「${replyLabel(active.id)}」。`,
+      onDragCancel: ({ active }: { active: { id: UniqueIdentifier } }) =>
+        `已取消移动「${replyLabel(active.id)}」。`,
+    },
+  };
+
+  const updateMain = (patch: Partial<XMainPost>) => {
+    onChange({ main: { ...config.main, ...patch } });
+  };
+
+  const updateMainCounts = (patch: Partial<XCounts>) => {
+    updateMain({ counts: { ...config.main.counts, ...patch } });
+  };
+
+  const updateReply = (id: string, patch: Partial<XReply>) => {
+    onChange({
+      replies: config.replies.map((reply) =>
+        reply.id === id ? { ...reply, ...patch } : reply,
+      ),
+    });
+  };
+
+  const removeReply = (id: string) => {
+    onChange({ replies: config.replies.filter((reply) => reply.id !== id) });
+  };
+
+  const addReply = () => {
+    if (config.replies.length >= MAX_REPLIES) return;
+    const reply = makeNewReply(config.replies, config.replies.length);
+    onChange({ replies: [...config.replies, reply] });
+    setExpandedIds((prev) => new Set(prev).add(reply.id));
+  };
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleFillSample = () => {
+    setExpandedIds(new Set());
+    onFillSample();
+  };
+
+  const handleClearReplies = () => {
+    setExpandedIds(new Set());
+    onClearReplies();
+  };
+
+  return (
+    <aside className="form-panel">
+      <div className="form-scroll">
+        <PhoneStatusFields
+          status={config.status}
+          onChange={(patch) => onChange({ status: { ...config.status, ...patch } })}
+        />
+
+        <section className="panel-section">
+          <div className="panel-section-head">
+            <span className="panel-section-title">主帖</span>
+          </div>
+          <div className="x-edit-card">
+            <div className="x-card-author-row">
+              <AvatarButton
+                src={config.main.avatar}
+                size={36}
+                label="主帖头像"
+                onChange={(avatar) => updateMain({ avatar })}
+              />
+              <Input
+                size="small"
+                value={config.main.name}
+                maxLength={24}
+                placeholder="昵称"
+                onChange={(event) => updateMain({ name: event.target.value })}
+              />
+            </div>
+            <Input
+              size="small"
+              prefix={<span className="x-field-prefix">账号</span>}
+              value={config.main.handle}
+              maxLength={24}
+              placeholder="@handle"
+              onChange={(event) => updateMain({ handle: event.target.value })}
+            />
+            <div className="x-card-row-wrap">
+              <VerifyToggles
+                value={config.main.verified}
+                onChange={(verified) => updateMain({ verified })}
+              />
+              <ToggleChip
+                active={config.main.pinned}
+                onClick={() => updateMain({ pinned: !config.main.pinned })}
+              >
+                置顶 Pinned
+              </ToggleChip>
+              <ToggleChip
+                active={config.main.aiLabel}
+                onClick={() => updateMain({ aiLabel: !config.main.aiLabel })}
+              >
+                Made with AI
+              </ToggleChip>
+            </div>
+            <div className="x-mini-field">
+              <span className="x-mini-label">
+                帖子正文（保留换行与空行；@提及、#话题、链接自动显示为蓝色）
+              </span>
+              <Input.TextArea
+                className="chat-editor"
+                value={config.main.text}
+                placeholder="帖子正文…"
+                autoSize={{ minRows: 5, maxRows: 16 }}
+                spellCheck={false}
+                onChange={(event) => updateMain({ text: event.target.value })}
+              />
+            </div>
+            <MediaEditor
+              media={config.main.media}
+              onChange={(media) => updateMain({ media })}
+            />
+            <div className="x-card-row-2">
+              <Input
+                size="small"
+                prefix={<span className="x-field-prefix">时间</span>}
+                value={config.main.timeText}
+                maxLength={40}
+                placeholder="2:00 PM · Nov 25, 2026"
+                onChange={(event) => updateMain({ timeText: event.target.value })}
+              />
+              <Input
+                size="small"
+                prefix={<span className="x-field-prefix">浏览</span>}
+                value={config.main.views}
+                maxLength={16}
+                placeholder="128.6K"
+                onChange={(event) => updateMain({ views: event.target.value })}
+              />
+            </div>
+            <CountsEditor counts={config.main.counts} onChange={updateMainCounts} />
+          </div>
+        </section>
+
+        <section className="panel-section">
+          <div className="panel-section-head">
+            <span className="panel-section-title">回复</span>
+            <span className="editor-actions">
+              <Popconfirm
+                title="用示例回复替换当前全部回复？"
+                okText="替换"
+                cancelText="取消"
+                onConfirm={handleFillSample}
+                disabled={isSampleReplies(config.replies)}
+              >
+                <Button type="link" size="small">
+                  填入示例
+                </Button>
+              </Popconfirm>
+              <Popconfirm
+                title="清空全部回复？"
+                okText="清空"
+                cancelText="取消"
+                onConfirm={handleClearReplies}
+                disabled={config.replies.length === 0}
+              >
+                <Button type="link" size="small" danger>
+                  清空
+                </Button>
+              </Popconfirm>
+            </span>
+          </div>
+
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+            accessibility={accessibility}
+          >
+            <SortableContext items={replyIds} strategy={verticalListSortingStrategy}>
+              <div className="x-reply-list">
+                {config.replies.map((reply, index) => (
+                  <ReplyEditor
+                    key={reply.id}
+                    index={index}
+                    reply={reply}
+                    expanded={expandedIds.has(reply.id)}
+                    onToggle={() => toggleExpanded(reply.id)}
+                    onChange={(patch) => updateReply(reply.id, patch)}
+                    onRemove={() => removeReply(reply.id)}
+                  />
+                ))}
+                {config.replies.length === 0 && (
+                  <div className="x-empty-hint">还没有回复，点击下方「添加回复」开始编辑。</div>
+                )}
+              </div>
+            </SortableContext>
+          </DndContext>
+
+          <Button
+            className="x-add-reply"
+            type="dashed"
+            block
+            icon={<PlusOutlined />}
+            disabled={config.replies.length >= MAX_REPLIES}
+            onClick={addReply}
+          >
+            添加回复
+          </Button>
+          <div className="editor-note">
+            拖动回复卡片左侧手柄可调整顺序（聚焦手柄后按空格 + 上下方向键也可排序），预览实时同步，Ctrl + Z 可撤销；点击卡片可展开编辑。「线程线」开启后头像下方会显示连接线连到下一条回复，关闭则与下一条之间显示分割线。「广告」填写域名后显示为 Ad from … 并隐藏时间与 Grok 图标；可为回复附加「引用帖子」卡片。
+          </div>
+        </section>
+      </div>
+
+      <div className="form-footer">
+        <ExportSettings
+          mode={exportMode}
+          format={exportFormat}
+          resolution={exportResolution}
+          onModeChange={onExportModeChange}
+          onFormatChange={onExportFormatChange}
+          onResolutionChange={onExportResolutionChange}
+        />
+        <Button
+          type="primary"
+          size="large"
+          block
+          loading={exporting}
+          icon={<DownloadOutlined />}
+          onClick={onExport}
+        >
+          {exportFormat === 'gif'
+            ? '导出 GIF'
+            : exportMode === 'video'
+              ? '导出视频'
+              : '导出图片'}
+        </Button>
+        {exportMode === 'video' ? (
+          exporting && exportProgress !== null ? (
+            <div className="export-progress">
+              <Progress
+                percent={exportProgress}
+                size="small"
+                status="active"
+                strokeColor="#1d9bf0"
+              />
+              <span className="export-progress-hint">
+                {exportFormat === 'gif'
+                  ? '正在生成 GIF，请保持页面在前台'
+                  : '正在生成视频，请保持页面在前台'}
+              </span>
+            </div>
+          ) : (
+            <VideoEstimate
+              format={exportFormat}
+              resolution={exportResolution}
+              scrollRange={scrollRange}
+            />
+          )
+        ) : (
+          <ImageEstimate format={exportFormat} resolution={exportResolution} />
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function ReplyEditor({
+  index,
+  reply,
+  expanded,
+  onToggle,
+  onChange,
+  onRemove,
+}: {
+  index: number;
+  reply: XReply;
+  expanded: boolean;
+  onToggle: () => void;
+  onChange: (patch: Partial<XReply>) => void;
+  onRemove: () => void;
+}) {
+  const summary = reply.name.trim() || '匿名';
+  const isAd = Boolean(reply.adFrom.trim());
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: reply.id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`x-reply-card${expanded ? ' is-open' : ''}${isDragging ? ' is-dragging' : ''}`}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+    >
+      <div className="x-reply-card-head">
+        <button
+          type="button"
+          className="x-drag-handle"
+          aria-label={`拖动排序：回复 ${index + 1} ${summary}`}
+          title="拖动调整顺序（也可聚焦后按空格 + 上下方向键）"
+          {...attributes}
+          {...listeners}
+        >
+          <HolderOutlined />
+        </button>
+        <button
+          type="button"
+          className="x-reply-card-toggle"
+          aria-expanded={expanded}
+          onClick={onToggle}
+        >
+          <span className={`x-chevron${expanded ? ' is-open' : ''}`}>
+            <ChevronDownIcon size={14} />
+          </span>
+          <span className="x-reply-card-index">回复 {index + 1}</span>
+          <span className="x-reply-card-summary">{summary}</span>
+          {isAd && <span className="x-mini-tag is-ad">广告</span>}
+          {reply.quote && <span className="x-mini-tag">引用</span>}
+          {reply.media.length > 0 && <span className="x-mini-tag">媒体</span>}
+        </button>
+        <Button
+          type="text"
+          size="small"
+          danger
+          icon={<CloseOutlined />}
+          aria-label={`移除回复 ${index + 1}`}
+          onClick={onRemove}
+        />
+      </div>
+
+      {expanded && (
+        <div className="x-reply-card-body">
+          <div className="x-card-author-row">
+            <AvatarButton
+              src={reply.avatar}
+              size={32}
+              label="回复头像"
+              onChange={(avatar) => onChange({ avatar })}
+            />
+            <Input
+              size="small"
+              value={reply.name}
+              maxLength={24}
+              placeholder="昵称"
+              onChange={(event) => onChange({ name: event.target.value })}
+            />
+          </div>
+          <div className="x-card-row-2">
+            <Input
+              size="small"
+              prefix={<span className="x-field-prefix">账号</span>}
+              value={reply.handle}
+              maxLength={24}
+              placeholder="@handle"
+              onChange={(event) => onChange({ handle: event.target.value })}
+            />
+            <Input
+              size="small"
+              prefix={<span className="x-field-prefix">时间</span>}
+              value={reply.time}
+              maxLength={16}
+              placeholder="Nov 25"
+              onChange={(event) => onChange({ time: event.target.value })}
+            />
+          </div>
+          <div className="x-card-row-wrap">
+            <VerifyToggles
+              value={reply.verified}
+              onChange={(verified) => onChange({ verified })}
+            />
+            <ToggleChip
+              active={reply.thread}
+              title="在头像下方显示连接到下一条回复的线程线"
+              onClick={() => onChange({ thread: !reply.thread })}
+            >
+              线程线
+            </ToggleChip>
+            <ToggleChip
+              active={reply.aiLabel}
+              onClick={() => onChange({ aiLabel: !reply.aiLabel })}
+            >
+              Made with AI
+            </ToggleChip>
+          </div>
+          <div className="x-mini-field">
+            <span className="x-mini-label">回复正文</span>
+            <Input.TextArea
+              className="chat-editor"
+              value={reply.text}
+              placeholder="回复正文…"
+              autoSize={{ minRows: 3, maxRows: 12 }}
+              spellCheck={false}
+              onChange={(event) => onChange({ text: event.target.value })}
+            />
+          </div>
+          <MediaEditor media={reply.media} onChange={(media) => onChange({ media })} />
+          <Input
+            size="small"
+            prefix={<span className="x-field-prefix">广告</span>}
+            value={reply.adFrom}
+            maxLength={40}
+            placeholder="留空为普通回复；填域名显示 Ad from，如 tactiboard.example"
+            onChange={(event) => onChange({ adFrom: event.target.value })}
+          />
+          <div className="x-quote-block">
+            <ToggleChip
+              active={reply.quote !== null}
+              onClick={() =>
+                onChange({
+                  quote: reply.quote
+                    ? null
+                    : {
+                        name: reply.name,
+                        handle: reply.handle,
+                        avatar: reply.avatar,
+                        verified: reply.verified,
+                        time: 'Nov 25',
+                        replyTo: reply.handle,
+                        text: '',
+                        media: [],
+                      },
+                })
+              }
+            >
+              引用帖子
+            </ToggleChip>
+            {reply.quote && (
+              <QuoteEditor
+                quote={reply.quote}
+                onChange={(patch) =>
+                  onChange({ quote: { ...(reply.quote as XQuote), ...patch } })
+                }
+              />
+            )}
+          </div>
+          <CountsEditor
+            counts={reply.counts}
+            onChange={(patch) => onChange({ counts: { ...reply.counts, ...patch } })}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QuoteEditor({
+  quote,
+  onChange,
+}: {
+  quote: XQuote;
+  onChange: (patch: Partial<XQuote>) => void;
+}) {
+  return (
+    <div className="x-quote-editor">
+      <div className="x-card-author-row">
+        <AvatarButton
+          src={quote.avatar}
+          size={28}
+          label="引用帖子头像"
+          onChange={(avatar) => onChange({ avatar })}
+        />
+        <Input
+          size="small"
+          value={quote.name}
+          maxLength={24}
+          placeholder="昵称"
+          onChange={(event) => onChange({ name: event.target.value })}
+        />
+      </div>
+      <div className="x-card-row-2">
+        <Input
+          size="small"
+          prefix={<span className="x-field-prefix">账号</span>}
+          value={quote.handle}
+          maxLength={24}
+          placeholder="@handle"
+          onChange={(event) => onChange({ handle: event.target.value })}
+        />
+        <Input
+          size="small"
+          prefix={<span className="x-field-prefix">时间</span>}
+          value={quote.time}
+          maxLength={16}
+          placeholder="Nov 25"
+          onChange={(event) => onChange({ time: event.target.value })}
+        />
+      </div>
+      <Input
+        size="small"
+        prefix={<span className="x-field-prefix">回复</span>}
+        value={quote.replyTo}
+        maxLength={24}
+        placeholder="Replying to @handle"
+        onChange={(event) => onChange({ replyTo: event.target.value })}
+      />
+      <div className="x-card-row-wrap">
+        <VerifyToggles
+          value={quote.verified}
+          onChange={(verified) => onChange({ verified })}
+        />
+      </div>
+      <div className="x-mini-field">
+        <span className="x-mini-label">引用正文</span>
+        <Input.TextArea
+          className="chat-editor"
+          value={quote.text}
+          placeholder="引用帖子的正文…"
+          autoSize={{ minRows: 2, maxRows: 8 }}
+          spellCheck={false}
+          onChange={(event) => onChange({ text: event.target.value })}
+        />
+      </div>
+      <MediaEditor media={quote.media} onChange={(media) => onChange({ media })} />
+    </div>
+  );
+}
+
+function VerifyToggles({
+  value,
+  onChange,
+}: {
+  value: XVerified;
+  onChange: (value: XVerified) => void;
+}) {
+  return (
+    <div className="x-verify-toggles">
+      <button
+        type="button"
+        className={`x-verify-btn is-blue${value === 'blue' ? ' is-active' : ''}`}
+        aria-pressed={value === 'blue'}
+        title="蓝标认证"
+        onClick={() => onChange(value === 'blue' ? 'none' : 'blue')}
+      >
+        <VerifiedBadge kind="blue" size={15} />
+        蓝标
+      </button>
+      <button
+        type="button"
+        className={`x-verify-btn is-gold${value === 'gold' ? ' is-active' : ''}`}
+        aria-pressed={value === 'gold'}
+        title="金标认证"
+        onClick={() => onChange(value === 'gold' ? 'none' : 'gold')}
+      >
+        <VerifiedBadge kind="gold" size={16} />
+        金标
+      </button>
+    </div>
+  );
+}
+
+function ToggleChip({
+  active,
+  onClick,
+  children,
+  title,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  title?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={`x-chip-toggle${active ? ' is-active' : ''}`}
+      aria-pressed={active}
+      title={title}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+function CountsEditor({
+  counts,
+  onChange,
+}: {
+  counts: XCounts;
+  onChange: (patch: Partial<XCounts>) => void;
+}) {
+  const field = (key: keyof XCounts, label: string, icon: ReactNode) => (
+    <Input
+      size="small"
+      prefix={
+        <span className="x-field-prefix x-count-prefix">
+          <span className="x-count-prefix-icon">{icon}</span>
+          {label}
+        </span>
+      }
+      value={counts[key]}
+      maxLength={12}
+      placeholder="0"
+      onChange={(event) => onChange({ [key]: event.target.value })}
+    />
+  );
+
+  return (
+    <div className="x-counts-grid">
+      {field('replies', '回复', <ReplyIcon size={14} />)}
+      {field('reposts', '转发', <RepostIcon size={14} />)}
+      {field('likes', '喜欢', <LikeIcon size={14} />)}
+      {field('bookmarks', '书签', <BookmarkIcon size={14} />)}
+    </div>
+  );
+}
+
+function MediaEditor({
+  media,
+  onChange,
+  compact = false,
+}: {
+  media: XMediaItem[];
+  onChange: (media: XMediaItem[]) => void;
+  compact?: boolean;
+}) {
+  const { message } = AntdApp.useApp();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const targetIndexRef = useRef<number>(-1);
+
+  const pickImage = (index: number) => {
+    targetIndexRef.current = index;
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      message.error('请选择图片文件');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      message.error('图片不能超过 10MB');
+      return;
+    }
+
+    const index = targetIndexRef.current;
+    readMediaFile(file)
+      .then((image) => {
+        if (index < 0) {
+          onChange([...media, { image, duration: '' }]);
+        } else {
+          onChange(media.map((item, i) => (i === index ? { ...item, image } : item)));
+        }
+      })
+      .catch(() => message.error('读取图片失败，请换一张试试'));
+  };
+
+  return (
+    <div className={`x-media-editor${compact ? ' is-compact' : ''}`}>
+      <div className="x-media-editor-head">
+        <span className="x-mini-label">媒体图片（最多 {MAX_MEDIA} 张，2 张时双列展示）</span>
+        <Button
+          type="dashed"
+          size="small"
+          icon={<PlusOutlined />}
+          disabled={media.length >= MAX_MEDIA}
+          onClick={() => pickImage(-1)}
+        >
+          添加媒体
+        </Button>
+      </div>
+
+      {media.map((item, index) => (
+        <div className="x-media-item" key={index}>
+          <div className="x-media-thumb">
+            {item.image ? <img src={item.image} alt="" draggable={false} /> : <span>无图</span>}
+          </div>
+          <div className="x-media-item-main">
+            <Input
+              size="small"
+              prefix={<span className="x-field-prefix">时长</span>}
+              value={item.duration}
+              maxLength={8}
+              placeholder="如 0:17（留空为静态图片）"
+              onChange={(event) =>
+                onChange(
+                  media.map((entry, i) =>
+                    i === index ? { ...entry, duration: event.target.value } : entry,
+                  ),
+                )
+              }
+            />
+            <div className="x-media-item-actions">
+              <Button
+                size="small"
+                icon={<UploadOutlined />}
+                onClick={() => pickImage(index)}
+              >
+                更换图片
+              </Button>
+              <Button
+                size="small"
+                type="text"
+                danger
+                icon={<CloseOutlined />}
+                onClick={() => onChange(media.filter((_, i) => i !== index))}
+              >
+                移除
+              </Button>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {media.length === 0 && (
+        <div className="x-media-empty">暂无媒体，点击「添加媒体」上传图片。</div>
+      )}
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={handleFileChange}
+      />
+    </div>
+  );
+}
+
+function AvatarButton({
+  src,
+  onChange,
+  label,
+  size = 32,
+}: {
+  src: string;
+  onChange: (src: string) => void;
+  label: string;
+  size?: number;
+}) {
+  const { message } = AntdApp.useApp();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      message.error('请选择图片文件');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      message.error('图片不能超过 10MB');
+      return;
+    }
+
+    readAvatarFile(file)
+      .then((avatar) => onChange(avatar))
+      .catch(() => message.error('读取图片失败，请换一张试试'));
+  };
+
+  return (
+    <>
+      <AvatarPresetPopover onSelect={onChange} onUpload={() => fileInputRef.current?.click()}>
+        <button
+          type="button"
+          className="x-avatar-btn"
+          style={{ width: size, height: size }}
+          title={`更换${label}`}
+          aria-label={`更换${label}`}
+        >
+          <img
+            className={isPresetAvatar(src) ? 'is-preset' : undefined}
+            src={src}
+            alt={label}
+            draggable={false}
+          />
+          <span className="x-avatar-btn-mask">换</span>
+        </button>
+      </AvatarPresetPopover>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={handleFileChange}
+      />
+    </>
+  );
+}
