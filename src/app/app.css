@@ -370,3 +370,108 @@ body {
   align-items: center;
   justify-content: center;
 }
+
+/* ---------- Floating social links ---------- */
+
+.floating-social {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.floating-social-link,
+.floating-social-link:link,
+.floating-social-link:visited,
+.floating-social-link:hover,
+.floating-social-link:active {
+  /* Ant Design injects `a:hover { color: link }` later, so keep the brand-on-color text white. */
+  color: #fff;
+  text-decoration: none;
+}
+
+.floating-social-link {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 11px;
+  border-radius: 999px;
+  box-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.18),
+    0 2px 6px rgba(15, 23, 42, 0.12);
+  pointer-events: auto;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease;
+}
+
+.floating-social-link:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.24),
+    0 2px 6px rgba(15, 23, 42, 0.14);
+}
+
+.floating-social-link:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.floating-social-link:focus-visible {
+  outline: 2px solid var(--wc-green);
+  outline-offset: 2px;
+}
+
+.floating-social-link.is-github {
+  background: linear-gradient(135deg, #2b3137 0%, #161b22 100%);
+}
+
+.floating-social-link.is-bilibili {
+  background: linear-gradient(135deg, #ff8ab0 0%, #f25d94 100%);
+}
+
+.floating-social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 1;
+  color: #fff;
+}
+
+.floating-social-icon .anticon {
+  display: block;
+  font-size: 20px;
+}
+
+.floating-social-label {
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 0.22s ease,
+    margin-left 0.22s ease,
+    opacity 0.16s ease;
+}
+
+.floating-social-link:hover .floating-social-label,
+.floating-social-link:focus-visible .floating-social-label {
+  max-width: 96px;
+  margin-left: 8px;
+  opacity: 1;
+}

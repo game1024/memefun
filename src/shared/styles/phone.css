@@ -36,7 +36,9 @@
    glyphs fall through to the mobile system stack above. */
 .phone-screen:has(.chat-header),
 .phone-screen:has(.moments-header),
-.phone-screen:has(.wcb-page) {
+.phone-screen:has(.wcb-page),
+.phone-screen:has(.wcl-page),
+.phone-screen:has(.wfr-page) {
   font-family:
     'WeChat Sans Std', 'WeChat Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC',
     'HarmonyOS Sans SC', 'HarmonyOS Sans', 'MiSans', 'Noto Sans SC', 'Source Han Sans SC',

@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo } from 'react';
 import { Spin } from 'antd';
 
 import AppHeader from './AppHeader';
+import FloatingSocialLinks from './FloatingSocialLinks';
 import ToolLauncher from './ToolLauncher';
 import { useHashRoute } from './router';
 import { TOOLS } from './tools';
@@ -32,6 +33,8 @@ export default function MainApp() {
       ) : (
         <ToolLauncher tools={TOOLS} onOpen={navigate} />
       )}
+
+      <FloatingSocialLinks />
     </div>
   );
 }

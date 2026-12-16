@@ -82,7 +82,11 @@ function collectChangedPaths(
               ? before.letter
               : typeof after.letter === 'string'
                 ? after.letter
-                : String(index);
+                : typeof before.id === 'string'
+                  ? before.id
+                  : typeof after.id === 'string'
+                    ? after.id
+                    : String(index);
           changed.push(...collectChangedPaths(before, after, `${path}[${id}]`, depth + 2));
           compared = true;
         }

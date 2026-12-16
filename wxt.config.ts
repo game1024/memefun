@@ -21,5 +21,12 @@ export default defineConfig({
   },
   webExt: {
     binaries: edgeBinary ? { edge: edgeBinary } : {},
+    // Edge's compat-layer relaunch starts the browser in a new process and
+    // closes the `--remote-debugging-pipe` that web-ext uses, so
+    // `Extensions.loadUnpacked` fails with "CDP connection closed before
+    // response to Extensions.loadUnpacked". Keep the original process alive
+    // instead (same flags Playwright passes to Edge); other Chromium browsers
+    // ignore unknown switches.
+    chromiumArgs: ['--edge-skip-compat-layer-relaunch', '--do-not-de-elevate'],
   },
 });

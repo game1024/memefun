@@ -1,0 +1,442 @@
+/* WeChat friends ("通讯录" tab) preview */
+
+.phone-screen:has(.wfr-page) {
+  background: #ffffff;
+}
+
+.phone-screen:has(.wfr-page) .status-bar {
+  background: #ededed;
+}
+
+.phone-screen:has(.wfr-page) .home-indicator {
+  background: #f7f7f7;
+}
+
+.phone-screen:has(.wfr-page) .home-indicator::after {
+  background: #acacac;
+  opacity: 1;
+}
+
+.wfr-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: #191919;
+  background: #ffffff;
+}
+
+/* Top navigation bar */
+
+.wfr-nav {
+  position: relative;
+  flex: none;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ededed;
+}
+
+.wfr-nav-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: #191919;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.wfr-nav-actions {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  color: #191919;
+}
+
+.wfr-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Scrollable contacts body + floating A–Z index */
+
+.wfr-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.wfr-list {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #ffffff;
+  scrollbar-width: none;
+}
+
+.wfr-list::-webkit-scrollbar {
+  display: none;
+}
+
+.wfr-list-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.wfr-row {
+  position: relative;
+  flex: none;
+  height: 52.4px;
+  display: flex;
+  align-items: center;
+  padding: 0 29px 0 14.5px;
+  background: #ffffff;
+}
+
+.wfr-row::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 68px;
+  height: 1px;
+  content: '';
+  background: #e5e5e5;
+  transform: scaleY(0.8);
+  transform-origin: bottom;
+}
+
+.wfr-avatar {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.wfr-avatar svg,
+.wfr-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wfr-avatar img {
+  object-fit: cover;
+}
+
+.wfr-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-left: 15.5px;
+}
+
+.wfr-row-name {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 22px;
+  color: #191919;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wfr-row-sub {
+  margin-top: 1px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 17px;
+  color: #707070;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wfr-section-band {
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 15.5px;
+  font-size: 12px;
+  line-height: 1;
+  color: #6b6b6b;
+  background: #ededed;
+}
+
+.wfr-footer {
+  flex: none;
+  height: 52.7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+  color: #707070;
+  background: #ffffff;
+}
+
+.wfr-index {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.wfr-index-item {
+  width: 16px;
+  height: 16.3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1;
+  color: #191919;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bottom tab bar (通讯录 active) */
+
+.wfr-tabbar {
+  flex: none;
+  box-sizing: border-box;
+  height: 46px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-top: 5px;
+  background: #f7f7f7;
+  border-top: 1px solid #d9d9d9;
+}
+
+.wfr-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #191919;
+}
+
+.wfr-tab-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+}
+
+.wfr-tab-label {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 12px;
+  color: #191919;
+  white-space: nowrap;
+}
+
+.wfr-tab.is-active .wfr-tab-label {
+  color: #58be6a;
+}
+
+.wfr-tab-badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  box-sizing: border-box;
+  min-width: 16.5px;
+  height: 16.5px;
+  margin-left: 5px;
+  padding: 0 4.2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16.5px;
+  color: #ffffff;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: #e45c5c;
+  border-radius: 9px;
+}
+
+/* ---------- Settings panel ---------- */
+
+.wfr-field-prefix {
+  margin-right: 2px;
+  font-size: 11.5px;
+  color: #98a0aa;
+}
+
+.wfr-friend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wfr-friend-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: #fafbfc;
+  border: 1px solid #eceef2;
+  border-radius: 10px;
+}
+
+.wfr-friend-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wfr-friend-card-head .wfr-friend-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.wfr-friend-card-head .ant-btn {
+  flex: none;
+  width: 24px;
+  padding: 0;
+}
+
+.wfr-friend-avatar {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.wfr-friend-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wfr-friend-avatar-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #ffffff;
+  background: rgba(17, 24, 39, 0.45);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.wfr-friend-avatar:hover .wfr-friend-avatar-mask,
+.wfr-friend-avatar:focus-visible .wfr-friend-avatar-mask {
+  opacity: 1;
+}
+
+.wfr-group-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #0b7a3d;
+  background: #eefaf2;
+  border-radius: 6px;
+}
+
+.wfr-group-chip.is-symbol {
+  color: #6b7280;
+  background: #f1f3f5;
+}
+
+.wfr-empty-hint {
+  padding: 18px 12px;
+  font-size: 12px;
+  color: #98a0aa;
+  text-align: center;
+  background: #fafbfc;
+  border: 1px dashed #e3e6ea;
+  border-radius: 10px;
+}
+
+.wfr-add-friend {
+  margin-top: 12px;
+}
+
+.wfr-add-hint {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #98a0aa;
+}
+
+/* Avatar picker popover */
+
+.wfr-avatar-popover {
+  width: 224px;
+}
+
+.wfr-avatar-popover-title {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5c6470;
+}
+
+.wfr-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.wfr-preset-item {
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  overflow: hidden;
+  background: #f7f8fa;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.wfr-preset-item:hover {
+  border-color: var(--wc-green);
+}
+
+.wfr-preset-item.is-selected {
+  border-color: var(--wc-green);
+  box-shadow: 0 0 0 2px rgba(7, 193, 96, 0.16);
+}
+
+.wfr-preset-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wfr-avatar-upload {
+  margin-top: 8px;
+}

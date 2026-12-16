@@ -30,6 +30,8 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 | 微信群聊 | `#/group-chat` | `.phone-frame` |
 | 微信朋友圈 | `#/moments` | `.phone-frame` |
 | 微信零钱 | `#/wechat-balance` | `.phone-frame` / `.wcb-page`（见 `references/wechat-balance.md`） |
+| 微信聊天列表 | `#/wechat-chat-list` | `.phone-frame` / `.wcl-page`（见 `references/wechat-chat-list.md`） |
+| 微信好友列表 | `#/wechat-friends` | `.phone-frame` / `.wfr-page`（见 `references/wechat-friends.md`） |
 | 飞书私聊 | `#/feishu-chat` | `.phone-frame` / `.fc-page`（见 `references/feishu-chat.md`） |
 | 飞书群聊 | `#/feishu-group-chat` | `.phone-frame` / `.fg-page`（见 `references/feishu-group-chat.md`） |
 | B站评论 | `#/bilibili-comment` | `.phone-frame` / `.bili-page`（见 `references/bilibili-comment.md`） |
@@ -55,6 +57,10 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
   - 评论详情页视觉规范（粉色顶栏、黑色状态栏、等级/UP/大会员徽标、蓝色搜索词）、脚本语法与解析、圆形头像与预置头像缩放坑、状态栏配色覆盖、导出与验收要点。
 - [微信零钱工具](references/wechat-balance.md)
   - 「我的零钱」页面视觉规范（黄色 ¥ 圆形图标、余额数字、零钱通提示、充值/提现按钮、常见问题）、仅设置余额的配置与格式化规则、图片导出与验收要点。
+- [微信聊天列表工具](references/wechat-chat-list.md)
+  - 微信首页会话列表视觉规范（顶栏「微信(N)」、67.4px 会话行、底部四标签栏）、6 个官方预置 SVG 头像（腾讯新闻 / 文件传输助手 / 公众号 / 微信团队 / 折叠的聊天（浅灰底 + 橙色气泡与减号）/ 微信支付）、未读数联动标题与角标、增删改会话与导出验收要点。
+- [微信好友列表工具](references/wechat-friends.md)
+  - 微信「通讯录」页面视觉规范（52.4px 好友行、30px 分组条、右侧 ↑/☆/A–Z/# 索引条、底部通讯录高亮标签栏）、7 个官方入口 SVG 图标、**首字拼音首字母自动归类算法**（ICU zh-CN collator + 边界字 + 多音姓氏覆盖 + 跳过前导标点/表情）、底部微信未读角标、增删改好友与导出验收要点。
 - [飞书私聊工具](references/feishu-chat.md)
   - 飞书风格私聊页面视觉规范（昵称+签名顶栏、标签栏、日期/时间分隔、底部输入区）、连续气泡圆角分组规则、已读勾选、气泡底部表情回复与飞书表情雪碧图（`src/assets/feishu/emoji-sprite.png` + `src/shared/lib/feishuEmoji.ts`）、脚本语法、导出与验收要点。
 - [飞书群聊工具](references/feishu-group-chat.md)
@@ -67,7 +73,7 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 ## 最小回归清单
 
 - [ ] `pnpm compile` 通过；`pnpm build:edge` 通过且新资源进入 `.output/edge-mv3/assets`
-- [ ] 工具中心 8 个卡片（微信私聊 / 微信群聊 / 微信朋友圈 / 微信零钱 / 飞书私聊 / 飞书群聊 / B站评论 / 表情包）可进入
+- [ ] 工具中心 10 个卡片（微信私聊 / 微信群聊 / 微信朋友圈 / 微信零钱 / 微信聊天列表 / 微信好友列表 / 飞书私聊 / 飞书群聊 / B站评论 / 表情包）可进入
 - [ ] 顶部「注意事项」提示条在主界面最上方可见
 - [ ] 三个手机工具：灵动岛显示 `memefun·虚构`，加粗 11px、不溢出；导出图片包含水印
 - [ ] 导出面板：格式/清晰度 `Segmented` 为 middle 尺寸；无「限时免费」标签；图标/文字不截断
@@ -75,9 +81,11 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 - [ ] 表情包：默认文案/位置/样式正确；点击文字内联编辑；拖选文字可设字体/字号/B/I/U/S；拖动移动；空白占位可点；导出无占位框；右上角还原图标按钮置灰/生效正确；刷新持久化
 - [ ] B站评论：默认主评论/3 条回复/等级/UP/大会员/搜索词正确；成员昵称等级标识与脚本编辑实时生效；清空与填入示例正常；PNG 四角 alpha=0、MP4 滚动到末条（见 `references/bilibili-comment.md`）
 - [ ] 微信零钱：默认余额 ¥100.00、黄色 ¥ 图标/零钱通/充值提现/常见问题完整；修改余额实时更新（两位小数、千分位、留空 ¥0.00）；刷新后保留；仅图片导出且 PNG 四角 alpha=0（见 `references/wechat-balance.md`）
+- [ ] 微信聊天列表：默认 5 行 + 标题「微信(2)」+ 角标 2；6 个官方预置头像（含折叠的聊天 / 微信支付）/ 角色头像 / 上传可切换；未读数联动标题与底部角标（>99 显示 99+）；增删会话、清空/填入示例、撤销重做与刷新持久化正常；拖动手柄排序（含键盘 Space/方向键）预览同步且一步撤销、刷新保留，卡片表单为 small 尺寸（约 110px 高）；PNG 四角 alpha=0、多行列表 MP4 可滚动到底部（见 `references/wechat-chat-list.md`）
+- [ ] 微信好友列表：默认 25 位示例 + 6 个官方入口 + 企业微信联系人 + 右侧索引条 + 底部「微信」角标 36；改好友名实时按首字拼音首字母归组（含曾→Z、单→S、解→X、仇→Q、翟→Z、覃→Q、(雅迪…)→Y、alice→A、123→#、emoji 跳过）；副标题、头像、未读角标、增删/清空/填入示例、撤销重做与刷新持久化正常；PNG 四角 alpha=0、MP4 可滚动到底部（见 `references/wechat-friends.md`）
 - [ ] 飞书私聊：默认 Kuroko 对话、顶栏昵称+签名（URL 蓝色）、连续气泡圆角分组（首条左下 4px / 后续左上 4px）、仅首条头像、我的消息蓝色气泡+已读勾选；`表情回复：OK` 在气泡底部渲染雪碧图表情与回复人昵称；图片/视频导出中表情正常显示（见 `references/feishu-chat.md`）
 - [ ] 飞书群聊：群名+成员数副标题、群置顶消息卡片（置顶人蓝色）、@我 蓝底胶囊 / @其他人 蓝色文字、红色闪电加急角标与「加急给 昵称」、引用回复块、入群提示蓝名、N 条回复、已读对勾/部分已读圆形进度条（`已读：7`）、长消息表情回复；导出 PNG 1197×2508 四角 alpha=0、表情雪碧图正常（见 `references/feishu-group-chat.md`）
 - [ ] 小字号（最小字号 12px / Mac 环境）：过小字号用 `transform: scale()` 控制，预览与导出一致且真的变小（见 `references/ui-and-compliance.md` 第 6 节）
-- [ ] 撤销/重做：所有 8 个工具表单中 `Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z` 与 `Ctrl+Y` 重做；同一字段连续输入/拖动 Slider 合并为一步；清空/填入示例/增删成员/头像选择/表情包文字编辑可撤销；弹窗打开或表情包 contentEditable 编辑中不拦截；撤销后刷新仍保持（见 `references/undo-history.md`）
+- [ ] 撤销/重做：所有 10 个工具表单中 `Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z` 与 `Ctrl+Y` 重做；同一字段连续输入/拖动 Slider 合并为一步；清空/填入示例/增删成员/头像选择/表情包文字编辑可撤销；弹窗打开或表情包 contentEditable 编辑中不拦截；撤销后刷新仍保持（见 `references/undo-history.md`）
 - [ ] 微信私聊/群聊/朋友圈：背景色、气泡、视频导出按 `references/video-export-backgrounds.md` 抽帧检查
 - [ ] 改动尚未明确要求提交时不要 commit/push（用户偏好仅在要求时直接推 master）

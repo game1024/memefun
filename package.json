@@ -1,6 +1,6 @@
 {
   "name": "memefun",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "license": "GPL-3.0-only",
   "description": "向世界分享有趣的梗",
@@ -19,6 +19,9 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "ahooks": "^3.11.0",
     "antd": "^6.7.3",
     "gifenc": "^1.0.3",

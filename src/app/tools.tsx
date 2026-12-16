@@ -1,10 +1,12 @@
 import type { ComponentType, ReactNode } from 'react';
 import {
   CommentOutlined,
+  ContactsOutlined,
   MessageOutlined,
   SendOutlined,
   SmileOutlined,
   TeamOutlined,
+  UnorderedListOutlined,
   UsergroupAddOutlined,
   WalletOutlined,
 } from '@ant-design/icons';
@@ -61,6 +63,24 @@ export const TOOLS: ToolDefinition[] = [
     icon: <WalletOutlined />,
     status: 'ready',
     load: () => import('@/tools/wechat-balance'),
+  },
+  {
+    id: 'wechat-chat-list',
+    title: '微信聊天列表',
+    description: '生成微信首页聊天列表截图，支持官方预置头像、未读角标与消息预览',
+    path: '/wechat-chat-list',
+    icon: <UnorderedListOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/wechat-chat-list'),
+  },
+  {
+    id: 'wechat-friends',
+    title: '微信好友列表',
+    description: '生成微信通讯录页面截图，好友按首字拼音首字母自动归类',
+    path: '/wechat-friends',
+    icon: <ContactsOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/wechat-friends'),
   },
   {
     id: 'feishu-chat',
