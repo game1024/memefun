@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.2-brightgreen?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-0.1.3-brightgreen?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge" alt="License">
   <br/>
 
