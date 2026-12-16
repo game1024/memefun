@@ -3,6 +3,7 @@ import {
   CommentOutlined,
   ContactsOutlined,
   MessageOutlined,
+  QuestionCircleOutlined,
   SendOutlined,
   SmileOutlined,
   TeamOutlined,
@@ -108,6 +109,15 @@ export const TOOLS: ToolDefinition[] = [
     icon: <CommentOutlined />,
     status: 'ready',
     load: () => import('@/tools/bilibili-comment'),
+  },
+  {
+    id: 'zhihu-question',
+    title: '知乎提问',
+    description: '生成知乎问题详情页截图，支持多回答、相关搜索与评论',
+    path: '/zhihu-question',
+    icon: <QuestionCircleOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/zhihu-question'),
   },
   {
     id: 'meme',

@@ -4,6 +4,8 @@ export type OfficialAvatarId =
   | 'news'
   | 'file-transfer'
   | 'official-accounts'
+  | 'service-accounts'
+  | 'customer-service'
   | 'wechat-team'
   | 'folded-chats'
   | 'wechat-pay';

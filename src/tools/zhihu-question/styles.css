@@ -1,0 +1,924 @@
+/* Zhihu question-detail preview */
+
+.phone-screen:has(.zh-page) {
+  background: #ffffff;
+}
+
+.phone-screen:has(.zh-page) .status-bar {
+  background: #ffffff;
+}
+
+.phone-screen:has(.zh-page) .home-indicator {
+  background: #ffffff;
+}
+
+.phone-screen:has(.zh-page) .home-indicator::after {
+  background: #111111;
+  opacity: 0.85;
+}
+
+.zh-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: #1a1a1a;
+  background: #ffffff;
+}
+
+/* Top navigation bar */
+
+.zh-nav {
+  flex: none;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 0 10px;
+  background: #ffffff;
+}
+
+.zh-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #3c3c3e;
+}
+
+.zh-back svg {
+  display: block;
+}
+
+.zh-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zh-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  color: #1772f6;
+  white-space: nowrap;
+}
+
+.zh-nav-link svg,
+.zh-nav-search svg {
+  display: block;
+}
+
+.zh-nav-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+  color: #2c2c2e;
+}
+
+/* Scrollable body */
+
+.zh-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #ffffff;
+  scrollbar-width: none;
+}
+
+.zh-body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Question header */
+
+.zh-question {
+  padding: 22px 16px 17px;
+  border-bottom: 1px solid #eaeaea;
+}
+
+.zh-q-title {
+  margin: 0;
+  font-size: 19.5px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #1a1a1a;
+  letter-spacing: 0.1px;
+  overflow-wrap: anywhere;
+}
+
+.zh-q-meta {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #96959d;
+}
+
+.zh-q-meta-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zh-q-meta svg {
+  flex: none;
+  display: block;
+}
+
+/* Answer */
+
+.zh-answer {
+  padding: 17px 16px 18px;
+}
+
+.zh-answer-gap {
+  height: 6px;
+  background: #f5f4f9;
+}
+
+.zh-empty {
+  padding: 64px 16px;
+  font-size: 14px;
+  color: #a0a0a6;
+  text-align: center;
+}
+
+.zh-avatar {
+  flex: none;
+  display: block;
+  overflow: hidden;
+  background: #e9ebf0;
+  border-radius: 50%;
+}
+
+.zh-avatar.is-lg {
+  width: 38px;
+  height: 38px;
+}
+
+.zh-avatar.is-sm {
+  width: 34px;
+  height: 34px;
+}
+
+.zh-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zh-avatar img.is-preset {
+  transform: scale(1.18);
+}
+
+.zh-author {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.zh-author-main {
+  flex: 1;
+  min-width: 0;
+  margin-top: -3px;
+}
+
+.zh-author-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  min-width: 0;
+}
+
+.zh-author-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #1a1a1a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zh-badge {
+  flex: none;
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.zh-badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zh-author-headline {
+  margin-top: 1px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  color: #96959d;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zh-author-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-left: 4px;
+  padding-top: 4px;
+}
+
+.zh-follow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 15px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  color: #1772f6;
+  white-space: nowrap;
+  background: #ebf3fe;
+  border-radius: 15px;
+}
+
+.zh-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #262626;
+}
+
+.zh-share svg {
+  display: block;
+}
+
+.zh-agreed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #96959d;
+}
+
+.zh-agreed {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.zh-agreed svg {
+  flex: none;
+  display: block;
+}
+
+.zh-listened {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #1772f6;
+  white-space: nowrap;
+}
+
+.zh-listened svg {
+  display: block;
+}
+
+/* Answer body */
+
+.zh-content {
+  margin-top: 8px;
+  font-size: 17.3px;
+  line-height: 26.8px;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+}
+
+.zh-content p {
+  margin: 0;
+}
+
+.zh-content p + p {
+  margin-top: 20px;
+}
+
+.zh-underline {
+  padding-bottom: 1px;
+  border-bottom: 1.5px dashed #c7c7cd;
+}
+
+.zh-underline-icon {
+  display: inline-flex;
+  margin-left: 4px;
+  color: #c2c2c8;
+  vertical-align: -1px;
+}
+
+.zh-underline-icon svg {
+  display: block;
+}
+
+.zh-edit-info {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #96959d;
+}
+
+.zh-content + .zh-edit-info {
+  margin-top: 22px;
+}
+
+/* Related search chips */
+
+.zh-searches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-top: 18px;
+}
+
+.zh-search-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  min-width: 0;
+  padding: 0 8px 0 10px;
+  font-size: 14px;
+  line-height: 1;
+  color: #3c3c3e;
+  white-space: nowrap;
+  background: #f8f8fa;
+  border-radius: 15px;
+}
+
+.zh-search-chip svg {
+  flex: none;
+  display: block;
+  color: #3c3c3e;
+}
+
+.zh-search-chip span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Comments */
+
+.zh-comments {
+  margin-top: 24px;
+}
+
+.zh-comments-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #1a1a1a;
+}
+
+.zh-comment-input-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 13px;
+}
+
+.zh-comment-pill {
+  flex: 1;
+  min-width: 0;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  padding: 0 11px 0 15px;
+  line-height: 1;
+  background: #f8f8fa;
+  border-radius: 18.5px;
+}
+
+.zh-comment-placeholder {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  color: #9c9ca2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.zh-pill-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  margin-left: 10px;
+  color: #4f5157;
+}
+
+.zh-pill-icon svg {
+  display: block;
+}
+
+
+.zh-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.zh-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.zh-comment-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.zh-comment-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.zh-comment-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #1a1a1a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zh-comment-badge {
+  flex: none;
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+}
+
+.zh-comment-badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zh-comment-content {
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 23px;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.zh-comment-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #96959d;
+}
+
+.zh-comment-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.zh-comment-hot {
+  color: #e59e4e;
+}
+
+.zh-comment-reply {
+  color: #3a3a3a;
+}
+
+.zh-comment-likes {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  color: #9a99a1;
+}
+
+.zh-comment-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.zh-comment-likes svg {
+  display: block;
+}
+
+.zh-view-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #96959d;
+}
+
+.zh-view-all svg {
+  display: block;
+}
+
+/* Fixed bottom action bar (inside the phone screen, above home indicator) */
+
+.zh-bottombar {
+  flex: none;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: #ffffff;
+}
+
+.zh-bar-author {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 130px;
+  height: 44px;
+  padding: 0 12px 0 0;
+  background: #f8f8fa;
+  border-radius: 22px;
+}
+
+.zh-bar-name {
+  min-width: 0;
+  max-width: 4.2em;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #1a1a1a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zh-bar-actions {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-left: 25px;
+}
+
+.zh-bar-action {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  color: #3a3a3a;
+}
+
+.zh-bar-action svg {
+  display: block;
+}
+
+.zh-bar-count {
+  position: absolute;
+  top: -8px;
+  left: 13px;
+  font-size: 13px;
+  line-height: 1;
+  color: #1a1a1a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.zh-bar-more {
+  color: #3f3f42;
+}
+
+/* ---------- Settings panel ---------- */
+
+.zh-answer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zh-answer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  background: #fafbfc;
+  border: 1px solid #eceef2;
+  border-radius: 10px;
+}
+
+.zh-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 22px;
+}
+
+.zh-card-title,
+.zh-card-subtitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5c6470;
+}
+
+.zh-card-head .ant-btn {
+  width: 24px;
+  padding: 0;
+}
+
+.zh-card-author-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zh-card-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+}
+
+.zh-field-prefix {
+  margin-right: 2px;
+  font-size: 11px;
+  color: #98a0aa;
+}
+
+.zh-badge-toggles {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.zh-badge-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px 0 4px;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1;
+  color: #5c6470;
+  background: #ffffff;
+  border: 1px solid #e3e6eb;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.zh-badge-toggle svg {
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.zh-badge-toggle:hover {
+  color: #1772f6;
+  border-color: #b9cdf6;
+}
+
+.zh-badge-toggle.is-active {
+  color: #1772f6;
+  background: #eef4ff;
+  border-color: #9cc2fb;
+}
+
+.zh-badge-toggle:focus-visible {
+  outline: 2px solid #1772f6;
+  outline-offset: 1px;
+}
+
+.zh-mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zh-mini-label {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #98a0aa;
+}
+
+.zh-card-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #e3e6ea;
+}
+
+.zh-comments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zh-comments-empty {
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #98a0aa;
+  text-align: center;
+  background: #ffffff;
+  border: 1px dashed #e3e6ea;
+  border-radius: 8px;
+}
+
+.zh-comment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 8px;
+}
+
+.zh-comment-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zh-comment-card-head .ant-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.zh-comment-card-head .ant-btn {
+  flex: none;
+  width: 24px;
+  padding: 0;
+}
+
+.zh-comment-flag {
+  flex: none;
+  height: 22px;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 11px;
+  line-height: 20px;
+  color: #6b7280;
+  background: #ffffff;
+  border: 1px solid #e3e6eb;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.zh-comment-flag:hover {
+  border-color: #b9cdf6;
+}
+
+.zh-comment-flag.is-active {
+  color: #ffffff;
+  background: #1772f6;
+  border-color: #1772f6;
+}
+
+.zh-comment-flag.is-red.is-active {
+  background: #c9565d;
+  border-color: #c9565d;
+}
+
+.zh-comment-flag.is-hot.is-active {
+  background: #e59e4e;
+  border-color: #e59e4e;
+}
+
+.zh-comment-card-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.85fr;
+  gap: 6px;
+}
+
+.zh-add-answer {
+  margin-top: 12px;
+}
+
+.zh-empty-hint {
+  padding: 18px 12px;
+  font-size: 12px;
+  color: #98a0aa;
+  text-align: center;
+  background: #fafbfc;
+  border: 1px dashed #e3e6ea;
+  border-radius: 10px;
+}
+
+.zh-input-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.zh-inline-note {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #98a0aa;
+}
+
+.zh-avatar-btn {
+  position: relative;
+  flex: none;
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e3e6eb;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.zh-avatar-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zh-avatar-btn img.is-preset {
+  transform: scale(1.18);
+}
+
+.zh-avatar-btn-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #ffffff;
+  background: rgba(17, 24, 39, 0.45);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.zh-avatar-btn:hover .zh-avatar-btn-mask,
+.zh-avatar-btn:focus-visible .zh-avatar-btn-mask {
+  opacity: 1;
+}

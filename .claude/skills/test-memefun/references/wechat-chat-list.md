@@ -8,12 +8,12 @@
 - 工具中心卡片使用默认绿色图标样式，不需要额外 `is-*` 类。
 - 目录：
   - `index.tsx`：配置载入/清洗、localStorage 持久化、导出（文件名 `微信聊天列表-<时间戳>`）
-  - `types.ts`：`OfficialAvatarId`（`news` / `file-transfer` / `official-accounts` / `wechat-team` / `folded-chats` / `wechat-pay`）、`ChatListItem { id, name, preview, time, unread, official, avatar }`、`ChatListConfig { status, chats }`
+  - `types.ts`：`OfficialAvatarId`（`news` / `file-transfer` / `official-accounts` / `service-accounts` / `customer-service` / `wechat-team` / `folded-chats` / `wechat-pay`）、`ChatListItem { id, name, preview, time, unread, official, avatar }`、`ChatListConfig { status, chats }`
   - `defaults.ts`：`STORAGE_KEY = 'memefun:tool:wechat-chat-list:v1'`、`MAX_CHATS = 40`、`SAMPLE_CHATS`、`DEFAULT_CONFIG`、`createChatId` / `makeSampleChats` / `isSampleChats`
-  - `components/officialAvatars.tsx`：6 个官方预置头标的纯 SVG 实现（`OFFICIAL_AVATAR_PRESETS`、`isOfficialAvatarId`、`OfficialAvatar`）
+  - `components/officialAvatars.tsx`：8 个官方预置头标的纯 SVG 实现（`OFFICIAL_AVATAR_PRESETS`、`isOfficialAvatarId`、`OfficialAvatar`）
   - `components/ChatListPreview.tsx`：手机壳内整页预览（`.wcl-page`，含 `data-export-scroll` / `data-export-inner`）
   - `components/SettingsPanel.tsx`：手机信息 + 聊天列表编辑卡片 + 导出面板
-  - `components/ChatAvatarPicker.tsx`：头像 Popover（官方预置 3×2 + 角色头像 4 列 + 上传）
+  - `components/ChatAvatarPicker.tsx`：头像 Popover（官方预置 3 列 × 3 行（8 个）+ 角色头像 4 列 + 上传）
   - `components/GuidePanel.tsx`：使用说明
   - `styles.css`：预览与设置面板样式
 
@@ -29,11 +29,11 @@
   - 行分隔线 `#e5e5e5`，从 x≈72.4px 到右边缘（`::after` + `scaleY(0.8)`）。
   - 未读角标：红色 `#e45c5c` 白字，高 16.5px、最小宽 16.5px，`top: 0; right: -4.5px`；>99 显示 `99+`。
 - 底部标签栏：高 46px，4 等分；图标 26px，标签 11px / 行高 12px；当前项「微信」绿色 `#58be6a`（实心气泡 + 角标 `left: 50%; margin-left: 5px`），其余「通讯录 / 发现 / 我」为 `#191919` 线性图标。
-- 官方预置头标（颜色取样自参考图）：腾讯新闻环形三色笔触（`#fcd454` / `#ec345c` / `#6cd4ac`）+ 蓝企鹅 `#2454d4`；文件传输助手 `#58c070`；公众号 `#3c84e4`；微信团队 `#58bc68`；折叠的聊天浅灰底 `#f4f4f4` + 橙色气泡 `#eca450` + 橙色减号徽标（白减号）；微信支付 `#07c160` + 白气泡 + 对勾。
+- 官方预置头标（颜色取样自参考图）：腾讯新闻环形三色笔触（`#fcd454` / `#ec345c` / `#6cd4ac`）+ 蓝企鹅 `#2454d4`；文件传输助手 `#58c070`；公众号 `#3c84e4`；服务号浅蓝底 `#50acfc` + 白色双菱形；客服消息蓝底 `#3e84e4` + 白色气泡（左下尾巴）；微信团队 `#58bc68`；折叠的聊天浅灰底 `#f4f4f4` + 橙色气泡 `#eca450` + 橙色减号徽标（白减号）；微信支付 `#07c160` + 白气泡 + 对勾。
 
 ## 3. 数据与交互规则
 
-- 官方预置共 6 个：腾讯新闻、文件传输助手、公众号、微信团队、折叠的聊天、微信支付；选中后 `official` 为对应 id（`avatar` 保留但不渲染）。选角色头像或上传时 `official: null` 并写入 `avatar`。
+- 官方预置共 8 个：腾讯新闻、文件传输助手、公众号、服务号、客服消息、微信团队、折叠的聊天、微信支付；选中后 `official` 为对应 id（`avatar` 保留但不渲染）。选角色头像或上传时 `official: null` 并写入 `avatar`。
 - 标题和角标由未读数派生：`totalUnread = sum(unread)`；`totalUnread > 0` 时标题 `微信(N)`、底部角标显示（>99 → `99+`），为 0 时只显示「微信」且无角标。`unread` 取值 0–999。
 - 新增会话默认 `name: '新聊天'`、`unread: 0`、`official: null`，头像优先选尚未使用的角色预置，否则用 `makePaletteAvatar`。最多 40 条。
 - 「填入示例」「清空」走 Popconfirm；清空后 `chats: []` 是合法状态（空列表提示 `.wcl-empty-hint`）。
@@ -44,9 +44,9 @@
 
 ## 4. 验收要点（Playwright + PIL/ffprobe）
 
-1. 工具中心共 10 张卡片，「微信聊天列表」可进入 `#/wechat-chat-list`，顶部标题「微信聊天列表」。
+1. 工具中心共 11 张卡片，「微信聊天列表」可进入 `#/wechat-chat-list`，顶部标题「微信聊天列表」。
 2. 默认预览：5 行（腾讯新闻 / 文件传输助手 / 黑子 / 公众号 / 微信团队）；标题 `微信(2)`，仅第一行角标 `2`，底部「微信」角标 `2`；4 个标签文案正确；灵动岛 `memefun·虚构` 不溢出；无 console/page error。
-3. 头像 Popover：官方预置 6 项名称完整、角色头像 7 个、上传按钮存在；切换「折叠的聊天」/「微信支付」实时更新预览 `data-official`；切换角色预置 `img` src 变化；Ctrl+Z / Ctrl+Shift+Z 可撤销重做头像更改。
+3. 头像 Popover：官方预置 8 项名称完整、角色头像 7 个、上传按钮存在；切换「服务号」/「客服消息」/「折叠的聊天」/「微信支付」实时更新预览 `data-official`；切换角色预置 `img` src 变化；Ctrl+Z / Ctrl+Shift+Z 可撤销重做头像更改。
 4. 未读联动：行未读改 100 → 行角标与标题/底部角标均为 `99+`；另一行改 3 → 标题 `微信(5)`；改回 0 恢复 `微信(2)`。
 5. 名称 / 预览 / 时间输入实时更新预览；「添加会话」追加第 6 行，撤销移除、`Ctrl+Y` 重做；刷新后编辑与头像保留。
 6. 首次导出 PNG：弹协议 → 未勾选禁用 → 勾选同意后下载 `微信聊天列表-<YYYYMMDD-HHMMSS>.png`，高清 1197×2508，四角 alpha=0。

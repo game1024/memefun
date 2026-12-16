@@ -23,7 +23,7 @@ export default function ToolLauncher({ tools, onOpen }: ToolLauncherProps) {
 
       <div className="tool-launcher-head">
         <h1>选择要制作的梗图</h1>
-        <p>所有内容都在浏览器本地生成，不上传服务器。支持微信、飞书与 B 站风格，更多平台的工具会陆续加入。</p>
+        <p>所有内容都在浏览器本地生成，不上传服务器。支持微信、飞书、B 站与知乎风格，更多平台的工具会陆续加入。</p>
       </div>
 
       <div className="tool-grid">
@@ -47,7 +47,9 @@ export default function ToolLauncher({ tools, onOpen }: ToolLauncherProps) {
                         ? ' is-feishu'
                         : tool.id === 'bilibili-comment'
                           ? ' is-bilibili'
-                          : ''
+                          : tool.id === 'zhihu-question'
+                            ? ' is-zhihu'
+                            : ''
                 }`}
               >
                 {tool.icon}

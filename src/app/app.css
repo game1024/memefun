@@ -245,6 +245,11 @@ body {
   background: #fff0f5;
 }
 
+.tool-card-icon.is-zhihu {
+  color: #1772f6;
+  background: #e8f1fe;
+}
+
 .tool-card-icon.is-wechat-balance {
   color: #e0a800;
   background: #fff6dc;

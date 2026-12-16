@@ -10,9 +10,9 @@ export default function GuidePanel() {
         <div className="guide-section-title">编辑说明</div>
         <div className="syntax-list">
           <div className="syntax-item">
-            <code className="syntax-code">官方预置 · 6 个</code>
+            <code className="syntax-code">官方预置 · 8 个</code>
             <div className="syntax-note">
-              腾讯新闻、文件传输助手、公众号、微信团队、折叠的聊天、微信支付；点击会话左侧头像即可切换
+              腾讯新闻、文件传输助手、公众号、服务号、客服消息、微信团队、折叠的聊天、微信支付；点击会话左侧头像即可切换
             </div>
           </div>
           <div className="syntax-item">

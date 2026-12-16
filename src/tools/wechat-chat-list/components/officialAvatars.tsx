@@ -10,6 +10,8 @@ export const OFFICIAL_AVATAR_PRESETS: OfficialAvatarPreset[] = [
   { id: 'news', name: '腾讯新闻' },
   { id: 'file-transfer', name: '文件传输助手' },
   { id: 'official-accounts', name: '公众号' },
+  { id: 'service-accounts', name: '服务号' },
+  { id: 'customer-service', name: '客服消息' },
   { id: 'wechat-team', name: '微信团队' },
   { id: 'folded-chats', name: '折叠的聊天' },
   { id: 'wechat-pay', name: '微信支付' },
@@ -125,6 +127,34 @@ function OfficialAccountsAvatar() {
   );
 }
 
+/* ---------- 服务号：浅蓝圆角方形 + 白色双菱形 ---------- */
+
+function ServiceAccountsAvatar() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect width="64" height="64" rx="10" fill="#50acfc" />
+      <g fill="#fff" stroke="#fff" strokeWidth="3" strokeLinejoin="round">
+        <path d="M24.5 17.5 32.5 29.5 24.5 46.5 16.5 32Z" />
+        <path d="M39.5 17.5 47.5 32 39.5 46.5 31.5 29.5Z" />
+      </g>
+    </svg>
+  );
+}
+
+/* ---------- 客服消息：蓝色圆角方形 + 白色气泡 ---------- */
+
+function CustomerServiceAvatar() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect width="64" height="64" rx="10" fill="#3e84e4" />
+      <path
+        d="M32 16C22.4 16 15 22.3 15 30c0 3.9 1.7 7.4 4.7 9.9l-.8 6.7c-.1.9.8 1.5 1.6 1l6.2-3.6c1.7.4 3.4.6 5.3.6 9.6 0 17-6.3 17-14s-7.4-14-17-14Z"
+        fill="#fff"
+      />
+    </svg>
+  );
+}
+
 /* ---------- 微信团队：绿色圆角方形 + 白色双气泡 ---------- */
 
 function WechatTeamAvatar() {
@@ -195,6 +225,10 @@ export function OfficialAvatar({ id }: { id: OfficialAvatarId }) {
       return <FileTransferAvatar />;
     case 'official-accounts':
       return <OfficialAccountsAvatar />;
+    case 'service-accounts':
+      return <ServiceAccountsAvatar />;
+    case 'customer-service':
+      return <CustomerServiceAvatar />;
     case 'wechat-team':
       return <WechatTeamAvatar />;
     case 'folded-chats':
