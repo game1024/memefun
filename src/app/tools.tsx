@@ -17,6 +17,33 @@ import momentsIcon from '@/assets/朋友圈.svg';
 
 export type ToolStatus = 'ready' | 'coming-soon';
 
+export type ToolCategoryId = 'wechat' | 'feishu' | 'other';
+
+export interface ToolCategory {
+  id: ToolCategoryId;
+  label: string;
+  description: string;
+}
+
+/** Sections shown on the tool launcher, in display order. */
+export const TOOL_CATEGORIES: ToolCategory[] = [
+  {
+    id: 'wechat',
+    label: '微信',
+    description: '私聊、群聊、朋友圈、零钱、会话列表与通讯录',
+  },
+  {
+    id: 'feishu',
+    label: '飞书',
+    description: '一对一私聊与多人群聊',
+  },
+  {
+    id: 'other',
+    label: '其他平台',
+    description: 'B 站评论、知乎提问、X 帖子与表情包',
+  },
+];
+
 export interface ToolDefinition {
   id: string;
   title: string;
@@ -25,6 +52,8 @@ export interface ToolDefinition {
   path: string;
   icon: ReactNode;
   status: ToolStatus;
+  /** Launcher section this tool belongs to. */
+  category: ToolCategoryId;
   /** Lazy entry for ready tools; each tool module default-exports its page. */
   load?: () => Promise<{ default: ComponentType }>;
 }
@@ -32,6 +61,7 @@ export interface ToolDefinition {
 export const TOOLS: ToolDefinition[] = [
   {
     id: 'private-chat',
+    category: 'wechat',
     title: '微信私聊',
     description: '生成一对一聊天截图，支持红包、时间分隔与自定义状态栏',
     path: '/private-chat',
@@ -41,6 +71,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'group-chat',
+    category: 'wechat',
     title: '微信群聊',
     description: '生成群聊对话截图，支持多人头像、昵称与撤回消息',
     path: '/group-chat',
@@ -50,6 +81,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'moments',
+    category: 'wechat',
     title: '微信朋友圈',
     description: '生成多成员朋友圈动态截图，支持图片、文字与点赞评论',
     path: '/moments',
@@ -59,6 +91,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'wechat-balance',
+    category: 'wechat',
     title: '微信零钱',
     description: '设置零钱余额，生成微信「我的零钱」页面截图',
     path: '/wechat-balance',
@@ -68,6 +101,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'wechat-chat-list',
+    category: 'wechat',
     title: '微信聊天列表',
     description: '生成微信首页聊天列表截图，支持官方预置头像、未读角标与消息预览',
     path: '/wechat-chat-list',
@@ -77,6 +111,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'wechat-friends',
+    category: 'wechat',
     title: '微信好友列表',
     description: '生成微信通讯录页面截图，好友按首字拼音首字母自动归类',
     path: '/wechat-friends',
@@ -86,6 +121,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'feishu-chat',
+    category: 'feishu',
     title: '飞书私聊',
     description: '生成飞书风格私聊截图，支持个性签名、连续气泡与表情回复',
     path: '/feishu-chat',
@@ -95,6 +131,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'feishu-group-chat',
+    category: 'feishu',
     title: '飞书群聊',
     description: '生成飞书风格群聊截图，支持 @ 成员、加急、引用、入群提示与群置顶消息',
     path: '/feishu-group-chat',
@@ -104,6 +141,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'bilibili-comment',
+    category: 'other',
     title: 'B站评论',
     description: '生成B站评论详情截图，支持等级、UP 标识、点赞点踩与相关回复',
     path: '/bilibili-comment',
@@ -113,6 +151,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'zhihu-question',
+    category: 'other',
     title: '知乎提问',
     description: '生成知乎问题详情页截图，支持多回答、相关搜索与评论',
     path: '/zhihu-question',
@@ -122,6 +161,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'x-post',
+    category: 'other',
     title: 'X 帖子',
     description: '生成 X 帖子详情页截图，支持媒体图片、线程回复、引用与广告回复',
     path: '/x-post',
@@ -131,6 +171,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     id: 'meme',
+    category: 'other',
     title: '表情包',
     description: '选择表情包模板，自定义文字生成专属表情包',
     path: '/meme',
