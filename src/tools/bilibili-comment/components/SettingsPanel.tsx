@@ -1,6 +1,35 @@
-import { useRef, type ChangeEvent } from 'react';
-import { App as AntdApp, Button, Input, Popconfirm, Progress, Select } from 'antd';
-import { CloseOutlined, DownloadOutlined, PlusOutlined } from '@ant-design/icons';
+import { useRef, useState, type ChangeEvent } from 'react';
+import {
+  App as AntdApp,
+  Button,
+  Input,
+  InputNumber,
+  Popconfirm,
+  Progress,
+  Select,
+} from 'antd';
+import {
+  CloseOutlined,
+  DownloadOutlined,
+  HolderOutlined,
+  PlusOutlined,
+} from '@ant-design/icons';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type UniqueIdentifier,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 import AvatarPresetPopover from '@/shared/components/AvatarPresetPopover';
 import ExportSettings from '@/shared/components/ExportSettings';
@@ -10,11 +39,18 @@ import VideoEstimate from '@/shared/components/VideoEstimate';
 import { makePaletteAvatar } from '@/shared/lib/avatar';
 import { AVATAR_PRESETS } from '@/shared/lib/avatarPresets';
 import { readAvatarFile } from '@/shared/lib/image';
+import { createCenteredKeyboardCoordinates } from '@/shared/lib/keyboardSort';
 import type { ExportFormat, ExportMode, ExportResolution } from '@/shared/types/export';
 
 import { isPresetAvatar } from '../avatar';
-import { SAMPLE_TEXT } from '../defaults';
-import type { BiliConfig, BiliMember } from '../types';
+import {
+  MAX_COUNT,
+  MAX_REPLIES,
+  isCommentsEmpty,
+  isSampleComments,
+  makeNewReply,
+} from '../defaults';
+import type { BiliComment, BiliConfig, BiliMember } from '../types';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -30,7 +66,9 @@ interface SettingsPanelProps {
   exporting: boolean;
   exportProgress: number | null;
   onFillSample: () => void;
-  onClearText: () => void;
+  onClearComments: () => void;
+  /** Move the dragged reply card to the target reply's position. */
+  onReorder: (activeId: string, overId: string) => void;
   exportMode: ExportMode;
   exportFormat: ExportFormat;
   exportResolution: ExportResolution;
@@ -40,6 +78,28 @@ interface SettingsPanelProps {
   onExportResolutionChange: (resolution: ExportResolution) => void;
 }
 
+function memberName(members: BiliMember[], letter: string): string {
+  const member = members.find((item) => item.letter === letter);
+  return member?.name.trim() || `成员${letter}`;
+}
+
+function replyTargetName(replyTo: string, members: BiliMember[]): string {
+  const trimmed = replyTo.trim().replace(/^@/, '');
+  if (!trimmed) return '';
+  if (/^[A-Za-z]$/.test(trimmed)) {
+    const member = members.find((item) => item.letter === trimmed.toUpperCase());
+    const name = member?.name.trim();
+    if (name) return name;
+  }
+  return trimmed;
+}
+
+function replySummary(reply: BiliComment, members: BiliMember[]): string {
+  const name = memberName(members, reply.letter);
+  const content = reply.content.trim().replace(/\s+/g, ' ');
+  return content ? `${name}：${content}` : name;
+}
+
 export default function SettingsPanel({
   config,
   onChange,
@@ -47,7 +107,8 @@ export default function SettingsPanel({
   exporting,
   exportProgress,
   onFillSample,
-  onClearText,
+  onClearComments,
+  onReorder,
   exportMode,
   exportFormat,
   exportResolution,
@@ -56,6 +117,58 @@ export default function SettingsPanel({
   onExportFormatChange,
   onExportResolutionChange,
 }: SettingsPanelProps) {
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+
+  const replyIds = config.replies.map((reply) => reply.id);
+  const sensors = useSensors(
+    // Require a small movement before dragging so clicks on the handle still work normally.
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: createCenteredKeyboardCoordinates(replyIds),
+    }),
+  );
+  const replyLabel = (id: UniqueIdentifier) => {
+    const reply = config.replies.find((item) => item.id === id);
+    return reply ? replySummary(reply, config.members) : '回复';
+  };
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    onReorder(String(active.id), String(over.id));
+  };
+
+  const accessibility = {
+    screenReaderInstructions: {
+      draggable: '按空格键拿起回复卡片，使用上下方向键移动，再次按空格键放下，按 Esc 键取消。',
+    },
+    announcements: {
+      onDragStart: ({ active }: { active: { id: UniqueIdentifier } }) =>
+        `已拿起「${replyLabel(active.id)}」。`,
+      onDragOver: ({
+        active,
+        over,
+      }: {
+        active: { id: UniqueIdentifier };
+        over: { id: UniqueIdentifier } | null;
+      }) =>
+        over
+          ? `「${replyLabel(active.id)}」移动到「${replyLabel(over.id)}」的位置。`
+          : undefined,
+      onDragEnd: ({
+        active,
+        over,
+      }: {
+        active: { id: UniqueIdentifier };
+        over: { id: UniqueIdentifier } | null;
+      }) =>
+        over
+          ? `「${replyLabel(active.id)}」已放到「${replyLabel(over.id)}」的位置。`
+          : `已放下「${replyLabel(active.id)}」。`,
+      onDragCancel: ({ active }: { active: { id: UniqueIdentifier } }) =>
+        `已取消移动「${replyLabel(active.id)}」。`,
+    },
+  };
+
   const updateMember = (letter: string, patch: Partial<BiliMember>) => {
     onChange({
       members: config.members.map((member) =>
@@ -90,6 +203,48 @@ export default function SettingsPanel({
         },
       ],
     });
+  };
+
+  const updateRoot = (patch: Partial<BiliComment>) => {
+    onChange({ root: { ...config.root, ...patch } });
+  };
+
+  const updateReply = (id: string, patch: Partial<BiliComment>) => {
+    onChange({
+      replies: config.replies.map((reply) =>
+        reply.id === id ? { ...reply, ...patch } : reply,
+      ),
+    });
+  };
+
+  const removeReply = (id: string) => {
+    onChange({ replies: config.replies.filter((reply) => reply.id !== id) });
+  };
+
+  const addReply = () => {
+    if (config.replies.length >= MAX_REPLIES) return;
+    const reply = makeNewReply(config.members, config.root.letter);
+    onChange({ replies: [...config.replies, reply] });
+    setExpandedIds((prev) => new Set(prev).add(reply.id));
+  };
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleFillSample = () => {
+    setExpandedIds(new Set());
+    onFillSample();
+  };
+
+  const handleClearComments = () => {
+    setExpandedIds(new Set());
+    onClearComments();
   };
 
   return (
@@ -128,34 +283,31 @@ export default function SettingsPanel({
             添加成员
           </Button>
           <div className="bili-member-hint">
-            语法里用 A、B、C… 对应成员。可设置每位成员的等级（LV1–LV6）与「UP」「大会员」标识，开启后昵称显示为粉色并出现对应徽标。
+            评论的作者与回复对象从成员中选择。可设置每位成员的等级（LV1–LV6）与「UP」「大会员」标识，开启后昵称显示为粉色并出现对应徽标。
           </div>
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
             <span className="panel-section-title">评论内容</span>
-          </div>
-          <div className="editor-toolbar">
-            <span className="editor-hint">A评论 ＝ 主评论 · B回复 ＝ 回复</span>
             <span className="editor-actions">
               <Popconfirm
-                title="用示例内容替换当前内容？"
+                title="用示例内容替换当前主评论与全部回复？"
                 okText="替换"
                 cancelText="取消"
-                onConfirm={onFillSample}
-                disabled={config.text === SAMPLE_TEXT}
+                onConfirm={handleFillSample}
+                disabled={isSampleComments(config.root, config.replies)}
               >
                 <Button type="link" size="small">
                   填入示例
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title="清空全部评论？"
+                title="清空主评论与全部回复？"
                 okText="清空"
                 cancelText="取消"
-                onConfirm={onClearText}
-                disabled={!config.text}
+                onConfirm={handleClearComments}
+                disabled={isCommentsEmpty(config.root, config.replies)}
               >
                 <Button type="link" size="small" danger>
                   清空
@@ -163,21 +315,69 @@ export default function SettingsPanel({
               </Popconfirm>
             </span>
           </div>
-          <Input.TextArea
-            className="chat-editor"
-            value={config.text}
-            onChange={(event) => onChange({ text: event.target.value })}
-            placeholder={
-              'A评论：我才不是呢，我爸做菜的手艺我一点儿没传承。😂\nA时间：12月10日\nA地区：贵州\nA点赞：4\nB回复：没事，你会吃就是传承人🐶\nB时间：12月10日\nB地区：广东\nB点赞：1'
-            }
-            autoSize={{ minRows: 10, maxRows: 18 }}
-            spellCheck={false}
-          />
-          <div className="editor-note">
-            每条评论以 <b>A评论：</b> 或 <b>B回复：</b> 开头（A/B/C… 对应成员，回复可在后面加{' '}
-            <b>[昵称]</b> 指定回复对象，如 <b>C回复[黑子]：</b>）；随后跟 <b>时间：</b> /{' '}
-            <b>地区：</b> / <b>点赞：</b> / <b>点踩：</b>。评论内容中可用 <b>[搜索：关键词]</b>{' '}
-            生成蓝色搜索词，中英文冒号均可。
+
+          <div className="bili-comment-card is-root">
+            <div className="bili-card-head">
+              <span className="bili-card-title">主评论</span>
+              <span className="bili-card-hint">显示在「评论详情」顶部</span>
+            </div>
+            <CommentFields
+              comment={config.root}
+              members={config.members}
+              onChange={updateRoot}
+            />
+          </div>
+
+          <div className="bili-form-replies">
+            <div className="bili-form-replies-head">
+              <span className="bili-form-replies-title">
+                相关回复 · {config.replies.length} 条
+              </span>
+            </div>
+
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+              accessibility={accessibility}
+            >
+              <SortableContext items={replyIds} strategy={verticalListSortingStrategy}>
+                <div className="bili-reply-list">
+                  {config.replies.map((reply, index) => (
+                    <ReplyEditor
+                      key={reply.id}
+                      index={index}
+                      reply={reply}
+                      members={config.members}
+                      expanded={expandedIds.has(reply.id)}
+                      onToggle={() => toggleExpanded(reply.id)}
+                      onChange={(patch) => updateReply(reply.id, patch)}
+                      onRemove={() => removeReply(reply.id)}
+                    />
+                  ))}
+                  {config.replies.length === 0 && (
+                    <div className="bili-empty-hint">
+                      还没有回复，点击下方「添加回复」开始编辑。
+                    </div>
+                  )}
+                </div>
+              </SortableContext>
+            </DndContext>
+
+            <Button
+              className="bili-add-reply"
+              type="dashed"
+              block
+              icon={<PlusOutlined />}
+              disabled={config.replies.length >= MAX_REPLIES}
+              onClick={addReply}
+            >
+              添加回复
+            </Button>
+            <div className="editor-note">
+              主评论显示在详情页顶部，相关回复按卡片顺序显示在「相关回复共 N 条」中。拖动回复卡片左侧手柄可调整顺序（聚焦手柄后按空格 + 上下方向键也可排序），点击卡片展开编辑；在「回复」一栏填写成员字母（如 B）或任意昵称可指定回复对象，留空则直接显示评论。评论内容中可用{' '}
+              <b>[搜索：关键词]</b> 生成蓝色搜索词。
+            </div>
           </div>
         </section>
 
@@ -265,6 +465,220 @@ export default function SettingsPanel({
         )}
       </div>
     </aside>
+  );
+}
+
+function authorOptions(members: BiliMember[], currentLetter: string) {
+  const options = members.map((member) => ({
+    value: member.letter,
+    label: `${member.letter} · ${member.name.trim() || `成员${member.letter}`}`,
+  }));
+  if (!options.some((option) => option.value === currentLetter)) {
+    options.push({
+      value: currentLetter,
+      label: `${currentLetter} · 成员${currentLetter}`,
+    });
+  }
+  return options;
+}
+
+function CommentFields({
+  comment,
+  members,
+  onChange,
+}: {
+  comment: BiliComment;
+  members: BiliMember[];
+  onChange: (patch: Partial<BiliComment>) => void;
+}) {
+  return (
+    <>
+      <div className="bili-card-row-2">
+        <Select
+          className="bili-author-select"
+          size="small"
+          value={comment.letter}
+          prefix={<span className="bili-field-prefix">成员</span>}
+          options={authorOptions(members, comment.letter)}
+          showSearch
+          optionFilterProp="label"
+          aria-label="发布成员"
+          popupMatchSelectWidth={false}
+          onChange={(letter: string) => onChange({ letter })}
+        />
+        <Input
+          size="small"
+          prefix={<span className="bili-field-prefix">回复</span>}
+          value={comment.replyTo}
+          maxLength={20}
+          placeholder="对象（可留空）"
+          aria-label="回复对象"
+          onChange={(event) => onChange({ replyTo: event.target.value })}
+        />
+      </div>
+      <div className="bili-mini-field">
+        <span className="bili-mini-label">
+          评论内容（用 [搜索：关键词] 显示为蓝色搜索词）
+        </span>
+        <Input.TextArea
+          className="chat-editor"
+          value={comment.content}
+          placeholder="评论内容…"
+          autoSize={{ minRows: 2, maxRows: 10 }}
+          spellCheck={false}
+          aria-label="评论内容"
+          onChange={(event) => onChange({ content: event.target.value })}
+        />
+      </div>
+      <div className="bili-card-row-2">
+        <Input
+          size="small"
+          prefix={<span className="bili-field-prefix">时间</span>}
+          value={comment.time}
+          maxLength={20}
+          placeholder="12月10日"
+          onChange={(event) => onChange({ time: event.target.value })}
+        />
+        <Input
+          size="small"
+          prefix={<span className="bili-field-prefix">地区</span>}
+          value={comment.region}
+          maxLength={20}
+          placeholder="贵州"
+          onChange={(event) => onChange({ region: event.target.value })}
+        />
+      </div>
+      <div className="bili-card-row-2">
+        <InputNumber
+          size="small"
+          prefix={<span className="bili-field-prefix">点赞</span>}
+          value={comment.likes}
+          min={0}
+          max={MAX_COUNT}
+          step={1}
+          precision={0}
+          style={{ width: '100%' }}
+          aria-label="点赞数"
+          onChange={(next) => onChange({ likes: clampCount(next) })}
+        />
+        <InputNumber
+          size="small"
+          prefix={<span className="bili-field-prefix">点踩</span>}
+          value={comment.dislikes}
+          min={0}
+          max={MAX_COUNT}
+          step={1}
+          precision={0}
+          style={{ width: '100%' }}
+          aria-label="点踩数"
+          onChange={(next) => onChange({ dislikes: clampCount(next) })}
+        />
+      </div>
+    </>
+  );
+}
+
+function clampCount(value: number | null): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  return Math.min(MAX_COUNT, Math.max(0, Math.round(value)));
+}
+
+function ReplyEditor({
+  index,
+  reply,
+  members,
+  expanded,
+  onToggle,
+  onChange,
+  onRemove,
+}: {
+  index: number;
+  reply: BiliComment;
+  members: BiliMember[];
+  expanded: boolean;
+  onToggle: () => void;
+  onChange: (patch: Partial<BiliComment>) => void;
+  onRemove: () => void;
+}) {
+  const summary = replySummary(reply, members);
+  const author = memberName(members, reply.letter);
+  const target = replyTargetName(reply.replyTo, members);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: reply.id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`bili-reply-card${expanded ? ' is-open' : ''}${isDragging ? ' is-dragging' : ''}`}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+    >
+      <div className="bili-reply-card-head">
+        <button
+          type="button"
+          className="bili-drag-handle"
+          aria-label={`拖动排序：回复 ${index + 1} ${author}`}
+          title="拖动调整顺序（也可聚焦后按空格 + 上下方向键）"
+          {...attributes}
+          {...listeners}
+        >
+          <HolderOutlined />
+        </button>
+        <button
+          type="button"
+          className="bili-reply-card-toggle"
+          aria-expanded={expanded}
+          onClick={onToggle}
+        >
+          <span className={`bili-chevron${expanded ? ' is-open' : ''}`}>
+            <ChevronDownIcon />
+          </span>
+          <span className="bili-reply-card-index">回复 {index + 1}</span>
+          <span className="bili-reply-card-summary">{summary}</span>
+          {target && <span className="bili-mini-tag">回复 {target}</span>}
+        </button>
+        <Button
+          type="text"
+          size="small"
+          danger
+          icon={<CloseOutlined />}
+          aria-label={`移除回复 ${index + 1}`}
+          onClick={onRemove}
+        />
+      </div>
+
+      {expanded && (
+        <div className="bili-reply-card-body">
+          <CommentFields comment={reply} members={members} onChange={onChange} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChevronDownIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="m3.5 6 4.5 4.5L12.5 6" />
+    </svg>
   );
 }
 

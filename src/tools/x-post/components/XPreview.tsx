@@ -12,6 +12,7 @@ import type {
   XPostConfig,
   XQuote,
   XReply,
+  XUser,
 } from '../types';
 import {
   BackIcon,
@@ -39,7 +40,25 @@ interface XPreviewProps {
   ref?: Ref<HTMLDivElement>;
 }
 
+function resolveUser(
+  users: Map<string, XUser>,
+  userId: string,
+  fallbackIndex = 0,
+): XUser {
+  return (
+    users.get(userId) ?? {
+      id: userId,
+      name: '已移除用户',
+      handle: '',
+      avatar: makePaletteAvatar(fallbackIndex),
+      verified: 'none',
+    }
+  );
+}
+
 export default function XPreview({ config, ref }: XPreviewProps) {
+  const users = new Map(config.users.map((user) => [user.id, user]));
+
   return (
     <PhoneFrame ref={ref} status={config.status}>
       <div className="x-page">
@@ -52,7 +71,7 @@ export default function XPreview({ config, ref }: XPreviewProps) {
 
         <div className="x-body" data-export-scroll>
           <div className="x-body-inner" data-export-inner>
-            <MainPost post={config.main} />
+            <MainPost post={config.main} user={resolveUser(users, config.main.userId, 0)} />
 
             <div className="x-filter">
               <span className="x-filter-item">
@@ -76,6 +95,10 @@ export default function XPreview({ config, ref }: XPreviewProps) {
                     )}
                     <ReplyItem
                       reply={reply}
+                      user={resolveUser(users, reply.userId, index + 1)}
+                      quoteUser={
+                        reply.quote ? resolveUser(users, reply.quote.userId, 0) : null
+                      }
                       threadLine={reply.thread && index < config.replies.length - 1}
                     />
                   </Fragment>
@@ -193,9 +216,9 @@ function ActionRow({
   );
 }
 
-function MainPost({ post }: { post: XMainPost }) {
-  const name = post.name.trim() || '匿名用户';
-  const handle = formatHandle(post.handle);
+function MainPost({ post, user }: { post: XMainPost; user: XUser }) {
+  const name = user.name.trim() || '匿名用户';
+  const handle = formatHandle(user.handle);
   const timeText = post.timeText.trim();
   const views = post.views.trim();
 
@@ -209,11 +232,11 @@ function MainPost({ post }: { post: XMainPost }) {
       )}
 
       <header className="x-post-head">
-        <Avatar src={post.avatar} alt={name} />
+        <Avatar src={user.avatar} alt={name} />
         <div className="x-post-head-main">
           <div className="x-post-name-row">
             <span className="x-post-name">{name}</span>
-            <VerifiedBadge kind={post.verified} />
+            <VerifiedBadge kind={user.verified} />
           </div>
           {handle && <div className="x-post-handle">{handle}</div>}
         </div>
@@ -258,9 +281,9 @@ function MainPost({ post }: { post: XMainPost }) {
   );
 }
 
-function QuoteCard({ quote }: { quote: XQuote }) {
-  const name = quote.name.trim() || '匿名用户';
-  const handle = formatHandle(quote.handle);
+function QuoteCard({ quote, user }: { quote: XQuote; user: XUser }) {
+  const name = user.name.trim() || '匿名用户';
+  const handle = formatHandle(user.handle);
   const replyTo = formatHandle(quote.replyTo);
   const time = quote.time.trim();
 
@@ -268,10 +291,10 @@ function QuoteCard({ quote }: { quote: XQuote }) {
     <div className="x-quote">
       <div className="x-quote-head">
         <span className="x-quote-avatar">
-          <AvatarImage src={quote.avatar} alt={name} />
+          <AvatarImage src={user.avatar} alt={name} />
         </span>
         <span className="x-quote-name">{name}</span>
-        <VerifiedBadge kind={quote.verified} size={16} />
+        <VerifiedBadge kind={user.verified} size={16} />
         {handle && <span className="x-quote-handle">{handle}</span>}
         {time && (
           <>
@@ -287,19 +310,29 @@ function QuoteCard({ quote }: { quote: XQuote }) {
   );
 }
 
-function ReplyItem({ reply, threadLine }: { reply: XReply; threadLine: boolean }) {
-  const name = reply.name.trim() || '匿名用户';
-  const handle = formatHandle(reply.handle);
+function ReplyItem({
+  reply,
+  user,
+  quoteUser,
+  threadLine,
+}: {
+  reply: XReply;
+  user: XUser;
+  quoteUser: XUser | null;
+  threadLine: boolean;
+}) {
+  const name = user.name.trim() || '匿名用户';
+  const handle = formatHandle(user.handle);
   const isAd = Boolean(reply.adFrom.trim());
   const time = reply.time.trim();
 
   return (
     <article className={`x-reply${threadLine ? ' is-thread' : ''}`}>
-      <Avatar src={reply.avatar} alt={name} />
+      <Avatar src={user.avatar} alt={name} />
       <div className="x-reply-main">
         <div className="x-reply-head">
           <span className="x-reply-name">{name}</span>
-          <VerifiedBadge kind={reply.verified} size={17} />
+          <VerifiedBadge kind={user.verified} size={17} />
           {handle && <span className="x-reply-handle">{handle}</span>}
           {!isAd && time && (
             <>
@@ -324,7 +357,7 @@ function ReplyItem({ reply, threadLine }: { reply: XReply; threadLine: boolean }
           </div>
         )}
 
-        {reply.quote && <QuoteCard quote={reply.quote} />}
+        {reply.quote && quoteUser && <QuoteCard quote={reply.quote} user={quoteUser} />}
 
         <ActionRow counts={reply.counts} showGrok={!isAd} variant="reply" />
       </div>

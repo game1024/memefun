@@ -21,9 +21,12 @@ import {
   DEFAULT_CONFIG,
   MAX_MEDIA,
   MAX_REPLIES,
+  MAX_USERS,
   STORAGE_KEY,
   createXId,
+  ensureSampleUsers,
   makeSampleReplies,
+  makeSampleUsers,
 } from './defaults';
 import type {
   XCounts,
@@ -32,6 +35,7 @@ import type {
   XPostConfig,
   XQuote,
   XReply,
+  XUser,
   XVerified,
 } from './types';
 
@@ -94,14 +98,46 @@ function readMedia(value: unknown): XMediaItem[] {
   return media;
 }
 
+function readUser(
+  value: unknown,
+  index: number,
+  seen: Set<string>,
+): XUser | null {
+  if (!value || typeof value !== 'object') return null;
+  const raw = value as Record<string, unknown>;
+
+  let id = typeof raw.id === 'string' && raw.id ? raw.id : '';
+  if (!id || seen.has(id)) {
+    id = createXId('user');
+    while (seen.has(id)) id = createXId('user');
+  }
+  seen.add(id);
+
+  return normalizeAuthor({
+    id,
+    name: readString(raw.name),
+    handle: readString(raw.handle),
+    avatar: readString(raw.avatar) || makePaletteAvatar(index),
+    verified: readVerified(raw.verified),
+  });
+}
+
+function readUsers(value: unknown): XUser[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const users: XUser[] = [];
+  for (const item of value.slice(0, MAX_USERS)) {
+    const user = readUser(item, users.length, seen);
+    if (user) users.push(user);
+  }
+  return users;
+}
+
 function readQuote(value: unknown): XQuote | null {
   if (!value || typeof value !== 'object') return null;
   const raw = value as Record<string, unknown>;
   return {
-    name: readString(raw.name),
-    handle: readString(raw.handle),
-    avatar: readString(raw.avatar) || makePaletteAvatar(0),
-    verified: readVerified(raw.verified),
+    userId: readString(raw.userId),
     time: readString(raw.time),
     replyTo: readString(raw.replyTo),
     text: readString(raw.text),
@@ -125,10 +161,7 @@ function readReplies(value: unknown): XReply[] {
 
     replies.push({
       id,
-      name: readString(raw.name),
-      handle: readString(raw.handle),
-      avatar: readString(raw.avatar) || makePaletteAvatar(replies.length),
-      verified: readVerified(raw.verified),
+      userId: readString(raw.userId),
       time: readString(raw.time),
       text: readString(raw.text),
       media: readMedia(raw.media),
@@ -148,16 +181,144 @@ function readMain(value: unknown): XMainPost {
   const raw = value as Record<string, unknown>;
   return {
     pinned: raw.pinned === true,
-    name: readString(raw.name, DEFAULT_CONFIG.main.name),
-    handle: readString(raw.handle, DEFAULT_CONFIG.main.handle),
-    avatar: readString(raw.avatar) || DEFAULT_CONFIG.main.avatar,
-    verified: readVerified(raw.verified),
+    userId: readString(raw.userId, DEFAULT_CONFIG.main.userId),
     text: readString(raw.text, DEFAULT_CONFIG.main.text),
     media: readMedia(raw.media),
     aiLabel: raw.aiLabel === true,
     timeText: readString(raw.timeText, DEFAULT_CONFIG.main.timeText),
     views: readString(raw.views, DEFAULT_CONFIG.main.views),
     counts: readCounts(raw.counts),
+  };
+}
+
+interface LegacyAuthor {
+  name: string;
+  handle: string;
+  avatar: string;
+  verified: XVerified;
+}
+
+/** The old built-in sample ad account (TactiBoard) is now 赤司征十郎. */
+function normalizeAuthor<T extends { name: string; handle: string }>(author: T): T {
+  const handle = author.handle.trim().replace(/^@/, '').toLowerCase();
+  if (author.name.trim() === 'TactiBoard' && handle === 'tactiboard') {
+    return { ...author, name: '赤司征十郎', handle: '@AkashiSeijuro' };
+  }
+  return author;
+}
+
+function readLegacyAuthor(raw: Record<string, unknown>, index: number): LegacyAuthor {
+  return normalizeAuthor({
+    name: readString(raw.name),
+    handle: readString(raw.handle),
+    avatar: readString(raw.avatar) || makePaletteAvatar(index),
+    verified: readVerified(raw.verified),
+  });
+}
+
+/** Collect legacy embedded authors into a deduplicated user pool (matched by handle, or name + avatar). */
+function createLegacyUserResolver(users: XUser[]): (author: LegacyAuthor) => string {
+  return (author) => {
+    const handleKey = author.handle.trim().toLowerCase();
+    const nameKey = author.name.trim().toLowerCase();
+
+    const existing = users.find((user) => {
+      const userHandle = user.handle.trim().toLowerCase();
+      if (handleKey && userHandle) return userHandle === handleKey;
+      if (handleKey && !userHandle) return false;
+      return (
+        user.name.trim().toLowerCase() === nameKey && user.avatar === author.avatar
+      );
+    });
+    if (existing) return existing.id;
+
+    const user: XUser = {
+      id: createXId('user'),
+      name: author.name,
+      handle: author.handle,
+      avatar: author.avatar,
+      verified: author.verified,
+    };
+    users.push(user);
+    return user.id;
+  };
+}
+
+/** Migrate the old config shape (author name/handle/avatar/verified embedded on posts) to user ids. */
+function migrateLegacyConfig(parsed: Record<string, unknown>): XPostConfig {
+  const mainRaw =
+    parsed.main && typeof parsed.main === 'object'
+      ? (parsed.main as Record<string, unknown>)
+      : null;
+
+  if (!mainRaw) {
+    return {
+      status: readStatus(parsed.status),
+      users: makeSampleUsers(),
+      main: DEFAULT_CONFIG.main,
+      replies: makeSampleReplies(),
+    };
+  }
+
+  const users: XUser[] = [];
+  const resolveUser = createLegacyUserResolver(users);
+  const mainUserId = resolveUser(readLegacyAuthor(mainRaw, 0));
+
+  const replies: XReply[] = [];
+  if (Array.isArray(parsed.replies)) {
+    const seen = new Set<string>();
+
+    for (const item of parsed.replies.slice(0, MAX_REPLIES)) {
+      if (!item || typeof item !== 'object') continue;
+      const raw = item as Record<string, unknown>;
+
+      let id = typeof raw.id === 'string' && raw.id ? raw.id : createXId('reply');
+      while (seen.has(id)) id = createXId('reply');
+      seen.add(id);
+
+      const userId = resolveUser(readLegacyAuthor(raw, users.length));
+
+      let quote: XQuote | null = null;
+      if (raw.quote && typeof raw.quote === 'object') {
+        const quoteRaw = raw.quote as Record<string, unknown>;
+        quote = {
+          userId: resolveUser(readLegacyAuthor(quoteRaw, users.length)),
+          time: readString(quoteRaw.time),
+          replyTo: readString(quoteRaw.replyTo),
+          text: readString(quoteRaw.text),
+          media: readMedia(quoteRaw.media),
+        };
+      }
+
+      replies.push({
+        id,
+        userId,
+        time: readString(raw.time),
+        text: readString(raw.text),
+        media: readMedia(raw.media),
+        aiLabel: raw.aiLabel === true,
+        adFrom: readString(raw.adFrom),
+        thread: raw.thread === true,
+        counts: readCounts(raw.counts),
+        quote,
+      });
+    }
+  }
+
+  return {
+    status: readStatus(parsed.status),
+    users,
+    main: {
+      pinned: mainRaw.pinned === true,
+      userId: mainUserId,
+      text: readString(mainRaw.text, DEFAULT_CONFIG.main.text),
+      media: readMedia(mainRaw.media),
+      aiLabel: mainRaw.aiLabel === true,
+      timeText: readString(mainRaw.timeText, DEFAULT_CONFIG.main.timeText),
+      views: readString(mainRaw.views, DEFAULT_CONFIG.main.views),
+      counts: readCounts(mainRaw.counts),
+    },
+    replies,
   };
 }
 
@@ -169,8 +330,14 @@ function loadConfig(): XPostConfig {
     const parsed = JSON.parse(raw) as Record<string, unknown> | null;
     if (!parsed || typeof parsed !== 'object') return DEFAULT_CONFIG;
 
+    // Old configs embedded author fields on every post; migrate them into users.
+    if (!Array.isArray(parsed.users)) {
+      return migrateLegacyConfig(parsed);
+    }
+
     return {
       status: readStatus(parsed.status),
+      users: readUsers(parsed.users),
       main: readMain(parsed.main),
       replies: readReplies(parsed.replies),
     };
@@ -196,10 +363,17 @@ export default function XPostTool() {
   });
 
   const fillSample = useMemoizedFn(() => {
-    setConfig((prev) => ({ ...prev, replies: makeSampleReplies() }), {
-      coalesce: false,
-      label: '填入示例',
-    });
+    setConfig(
+      (prev) => ({
+        ...prev,
+        users: ensureSampleUsers(prev.users),
+        replies: makeSampleReplies(),
+      }),
+      {
+        coalesce: false,
+        label: '填入示例',
+      },
+    );
   });
 
   const clearReplies = useMemoizedFn(() => {

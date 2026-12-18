@@ -1,25 +1,119 @@
 import { getAvatarPreset } from '@/shared/lib/avatarPresets';
 
-import type { BiliConfig, BiliMember } from './types';
+import type { BiliComment, BiliConfig, BiliMember } from './types';
 
 export const STORAGE_KEY = 'memefun:tool:bilibili-comment:v1';
 
-export const SAMPLE_TEXT = `A评论：我才不是呢，我爸做菜的手艺我一点儿没传承。😂
-A时间：12月10日
-A地区：贵州
-A点赞：4
-B回复：没事，你会吃就是传承人🐶
-B时间：12月10日
-B地区：广东
-B点赞：1
-C回复：🤣🤣🤣快学习哈哈哈
-C时间：3天前
-C地区：青海
-D回复：[搜索：烹饪及享用]，你传承了享用🐶
-D时间：3天前
-D地区：广东`;
+export const MAX_REPLIES = 50;
+export const MAX_COUNT = 999999;
 
-export const DEFAULT_MEMBERS = [
+export const SAMPLE_ROOT: BiliComment = {
+  id: 'sample-comment-root',
+  letter: 'A',
+  replyTo: '',
+  content: '我才不是呢，我爸做菜的手艺我一点儿没传承。😂',
+  time: '12月10日',
+  region: '贵州',
+  likes: 4,
+  dislikes: 0,
+};
+
+export const SAMPLE_REPLIES: BiliComment[] = [
+  {
+    id: 'sample-comment-1',
+    letter: 'B',
+    replyTo: '',
+    content: '没事，你会吃就是传承人🐶',
+    time: '12月10日',
+    region: '广东',
+    likes: 1,
+    dislikes: 0,
+  },
+  {
+    id: 'sample-comment-2',
+    letter: 'C',
+    replyTo: '',
+    content: '🤣🤣🤣快学习哈哈哈',
+    time: '3天前',
+    region: '青海',
+    likes: 0,
+    dislikes: 0,
+  },
+  {
+    id: 'sample-comment-3',
+    letter: 'D',
+    replyTo: '',
+    content: '[搜索：烹饪及享用]，你传承了享用🐶',
+    time: '3天前',
+    region: '广东',
+    likes: 0,
+    dislikes: 0,
+  },
+];
+
+export function makeSampleRoot(): BiliComment {
+  return { ...SAMPLE_ROOT };
+}
+
+export function makeSampleReplies(): BiliComment[] {
+  return SAMPLE_REPLIES.map((reply) => ({ ...reply }));
+}
+
+export function isSampleComments(root: BiliComment, replies: BiliComment[]): boolean {
+  return (
+    JSON.stringify(root) === JSON.stringify(SAMPLE_ROOT) &&
+    JSON.stringify(replies) === JSON.stringify(SAMPLE_REPLIES)
+  );
+}
+
+export function isCommentsEmpty(root: BiliComment, replies: BiliComment[]): boolean {
+  return (
+    replies.length === 0 &&
+    root.content.trim() === '' &&
+    root.replyTo.trim() === '' &&
+    root.time.trim() === '' &&
+    root.region.trim() === '' &&
+    root.likes === 0 &&
+    root.dislikes === 0
+  );
+}
+
+export function createBiliId(prefix = 'comment'): string {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export function makeEmptyRoot(letter = 'A'): BiliComment {
+  return {
+    id: createBiliId('comment'),
+    letter,
+    replyTo: '',
+    content: '',
+    time: '',
+    region: '',
+    likes: 0,
+    dislikes: 0,
+  };
+}
+
+export function makeNewReply(members: BiliMember[], rootLetter = 'A'): BiliComment {
+  const preferred =
+    members.find((member) => member.letter !== rootLetter)?.letter ??
+    members[0]?.letter ??
+    'A';
+
+  return {
+    id: createBiliId('comment'),
+    letter: preferred,
+    replyTo: '',
+    content: '',
+    time: '刚刚',
+    region: '',
+    likes: 0,
+    dislikes: 0,
+  };
+}
+
+export const DEFAULT_MEMBERS: BiliMember[] = [
   {
     letter: 'A',
     name: '黑子',
@@ -87,7 +181,8 @@ export const DEFAULT_CONFIG: BiliConfig = {
     network: '5G',
     battery: 86,
   },
-  text: SAMPLE_TEXT,
+  root: SAMPLE_ROOT,
+  replies: SAMPLE_REPLIES,
   title: '评论详情',
   endText: 'ヾ(´3｀)ﾉ 再怎么找也没有啦',
   inputPlaceholder: '不发没关系，请继续友善哦~',

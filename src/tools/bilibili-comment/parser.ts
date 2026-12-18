@@ -25,7 +25,10 @@ function parseCount(raw: string): number {
 }
 
 /**
- * Parse the Bilibili comment-detail script.
+ * Parse the legacy Bilibili comment-detail script.
+ *
+ * Only used to migrate configs saved before the tool switched to form cards
+ * (the old `text` field). New edits are stored as structured root/replies.
  *
  * - `A评论：内容` starts the main comment (the first one; any later 评论 line
  *   is treated as a reply so no content is silently dropped).

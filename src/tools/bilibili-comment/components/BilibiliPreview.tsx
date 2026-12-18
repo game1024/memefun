@@ -4,8 +4,8 @@ import PhoneFrame from '@/shared/components/PhoneFrame';
 import { makePaletteAvatar } from '@/shared/lib/avatar';
 
 import { isPresetAvatar } from '../avatar';
-import { parseContentSegments, parseThread, type ParsedComment } from '../parser';
-import type { BiliConfig, BiliMember } from '../types';
+import { parseContentSegments } from '../parser';
+import type { BiliComment, BiliConfig, BiliMember } from '../types';
 
 import '../styles.css';
 
@@ -35,9 +35,9 @@ function clampLevel(level: number): number {
   return Math.min(6, Math.max(1, Math.round(level) || 1));
 }
 
-/** Resolve `[B]` to member B's nickname; otherwise show the typed nickname as-is. */
+/** Resolve a member letter (e.g. `B`) to that member's nickname; otherwise show the typed nickname as-is. */
 function resolveReplyTarget(target: string, members: Map<string, BiliMember>): string {
-  const trimmed = target.trim();
+  const trimmed = target.trim().replace(/^@/, '');
   if (/^[A-Za-z]$/.test(trimmed)) {
     const member = members.get(trimmed.toUpperCase());
     const name = member?.name.trim();
@@ -47,8 +47,10 @@ function resolveReplyTarget(target: string, members: Map<string, BiliMember>): s
 }
 
 export default function BilibiliPreview({ config, ref }: BilibiliPreviewProps) {
-  const thread = parseThread(config.text);
+  const { root, replies } = config;
   const members = new Map(config.members.map((member) => [member.letter, member]));
+  const rootVisible = Boolean(root.content.trim() || root.replyTo.trim());
+  const hasReplies = replies.length > 0;
 
   return (
     <PhoneFrame ref={ref} status={config.status}>
@@ -80,30 +82,30 @@ export default function BilibiliPreview({ config, ref }: BilibiliPreviewProps) {
 
         <div className="bili-body" data-export-scroll>
           <div className="bili-body-inner" data-export-inner>
-            {thread.root ? (
+            {rootVisible ? (
               <RootComment
-                comment={thread.root}
-                member={resolveMember(members, thread.root.letter, 0)}
-                replyTo={resolveReplyTarget(thread.root.replyTo, members)}
+                comment={root}
+                member={resolveMember(members, root.letter, 0)}
+                replyTo={resolveReplyTarget(root.replyTo, members)}
               />
-            ) : (
+            ) : !hasReplies ? (
               <div className="bili-empty">暂无评论内容</div>
-            )}
+            ) : null}
 
-            {thread.replies.length > 0 && (
+            {hasReplies && (
               <>
-                <div className="bili-band" />
+                {rootVisible && <div className="bili-band" />}
                 <div className="bili-replies-head">
-                  <span>相关回复共{thread.replies.length}条</span>
+                  <span>相关回复共{replies.length}条</span>
                   <span className="bili-sort">
                     <SortIcon />
                     按时间
                   </span>
                 </div>
                 <div className="bili-replies">
-                  {thread.replies.map((reply, index) => (
+                  {replies.map((reply, index) => (
                     <ReplyItem
-                      key={index}
+                      key={reply.id}
                       comment={reply}
                       member={resolveMember(members, reply.letter, index + 1)}
                       replyTo={resolveReplyTarget(reply.replyTo, members)}
@@ -191,7 +193,7 @@ function CommentContent({
   );
 }
 
-function CommentMeta({ comment }: { comment: ParsedComment }) {
+function CommentMeta({ comment }: { comment: BiliComment }) {
   const place = [comment.time, comment.region].filter(Boolean).join(' ');
   return (
     <div className="bili-meta">
@@ -223,7 +225,7 @@ function RootComment({
   member,
   replyTo,
 }: {
-  comment: ParsedComment;
+  comment: BiliComment;
   member: BiliMember;
   replyTo?: string;
 }) {
@@ -244,7 +246,7 @@ function ReplyItem({
   member,
   replyTo,
 }: {
-  comment: ParsedComment;
+  comment: BiliComment;
   member: BiliMember;
   replyTo?: string;
 }) {

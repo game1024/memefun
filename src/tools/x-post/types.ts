@@ -3,6 +3,16 @@ import type { PhoneStatus } from '@/shared/types/phone';
 /** Verification badge style shown after an account name. */
 export type XVerified = 'none' | 'blue' | 'gold';
 
+/** A reusable X account selected as the author of the main post, replies and quotes. */
+export interface XUser {
+  id: string;
+  name: string;
+  /** e.g. "@KurokoTetsuya"; leading @ optional */
+  handle: string;
+  avatar: string;
+  verified: XVerified;
+}
+
 export interface XMediaItem {
   image: string;
   /** Video duration badge, e.g. "0:17"; empty renders a plain image */
@@ -17,10 +27,8 @@ export interface XCounts {
 }
 
 export interface XQuote {
-  name: string;
-  handle: string;
-  avatar: string;
-  verified: XVerified;
+  /** Author user id */
+  userId: string;
   time: string;
   /** Shown as "Replying to @handle"; empty hides the line */
   replyTo: string;
@@ -30,10 +38,8 @@ export interface XQuote {
 
 export interface XMainPost {
   pinned: boolean;
-  name: string;
-  handle: string;
-  avatar: string;
-  verified: XVerified;
+  /** Author user id */
+  userId: string;
   text: string;
   media: XMediaItem[];
   aiLabel: boolean;
@@ -46,10 +52,8 @@ export interface XMainPost {
 
 export interface XReply {
   id: string;
-  name: string;
-  handle: string;
-  avatar: string;
-  verified: XVerified;
+  /** Author user id */
+  userId: string;
   time: string;
   text: string;
   media: XMediaItem[];
@@ -64,6 +68,7 @@ export interface XReply {
 
 export interface XPostConfig {
   status: PhoneStatus;
+  users: XUser[];
   main: XMainPost;
   replies: XReply[];
 }

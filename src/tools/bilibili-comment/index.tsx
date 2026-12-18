@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { App as AntdApp } from 'antd';
 import { useMemoizedFn } from 'ahooks';
+import { arrayMove } from '@dnd-kit/sortable';
 
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { useExportAgreement } from '@/shared/hooks/useExportAgreement';
@@ -18,11 +19,17 @@ import GuidePanel from './components/GuidePanel';
 import SettingsPanel from './components/SettingsPanel';
 import {
   DEFAULT_CONFIG,
-  isLegacyDefaultMembers,
-  SAMPLE_TEXT,
+  MAX_COUNT,
+  MAX_REPLIES,
   STORAGE_KEY,
+  createBiliId,
+  isLegacyDefaultMembers,
+  makeEmptyRoot,
+  makeSampleReplies,
+  makeSampleRoot,
 } from './defaults';
-import type { BiliConfig, BiliMember } from './types';
+import { parseThread, type ParsedComment } from './parser';
+import type { BiliComment, BiliConfig, BiliMember } from './types';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -31,6 +38,10 @@ function clamp(value: number, min: number, max: number): number {
 function toFiniteNumber(value: unknown, fallback: number): number {
   const num = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(num) ? num : fallback;
+}
+
+function readCount(value: unknown): number {
+  return clamp(Math.round(toFiniteNumber(value, 0)), 0, MAX_COUNT);
 }
 
 function readStatus(value: unknown): PhoneStatus {
@@ -84,6 +95,67 @@ function readText(value: unknown, fallback: string): string {
   return typeof value === 'string' ? value : fallback;
 }
 
+function nextCommentId(seen: Set<string>): string {
+  let id = createBiliId('comment');
+  while (seen.has(id)) id = createBiliId('comment');
+  seen.add(id);
+  return id;
+}
+
+function readComment(value: unknown, seen: Set<string>): BiliComment | null {
+  if (!value || typeof value !== 'object') return null;
+  const record = value as Record<string, unknown>;
+
+  const rawLetter =
+    typeof record.letter === 'string' ? record.letter.trim().toUpperCase() : '';
+  const letter = /^[A-Z]$/.test(rawLetter) ? rawLetter : 'A';
+  let id = typeof record.id === 'string' && record.id ? record.id : '';
+  if (!id || seen.has(id)) {
+    id = nextCommentId(seen);
+  } else {
+    seen.add(id);
+  }
+
+  return {
+    id,
+    letter,
+    replyTo: readText(record.replyTo, '').trim().replace(/^@/, ''),
+    content: readText(record.content, ''),
+    time: readText(record.time, ''),
+    region: readText(record.region, ''),
+    likes: readCount(record.likes),
+    dislikes: readCount(record.dislikes),
+  };
+}
+
+function readRoot(value: unknown, seen: Set<string>): BiliComment {
+  return readComment(value, seen) ?? makeEmptyRoot();
+}
+
+function readReplies(value: unknown, seen: Set<string>): BiliComment[] {
+  if (!Array.isArray(value)) return [];
+
+  const replies: BiliComment[] = [];
+  for (const item of value.slice(0, MAX_REPLIES)) {
+    const comment = readComment(item, seen);
+    if (comment) replies.push(comment);
+  }
+  return replies;
+}
+
+function commentFromParsed(comment: ParsedComment, seen: Set<string>): BiliComment {
+  return {
+    id: nextCommentId(seen),
+    letter: /^[A-Z]$/.test(comment.letter) ? comment.letter : 'A',
+    replyTo: comment.replyTo.trim().replace(/^@/, ''),
+    content: comment.content,
+    time: comment.time,
+    region: comment.region,
+    likes: clamp(Math.round(comment.likes), 0, MAX_COUNT),
+    dislikes: clamp(Math.round(comment.dislikes), 0, MAX_COUNT),
+  };
+}
+
 function loadConfig(): BiliConfig {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -93,17 +165,46 @@ function loadConfig(): BiliConfig {
     if (!parsed || typeof parsed !== 'object') return DEFAULT_CONFIG;
 
     const members = readMembers(parsed.members);
-
-    return {
+    const base = {
       members: isLegacyDefaultMembers(members) ? DEFAULT_CONFIG.members : members,
       status: readStatus(parsed.status),
-      text: readText(parsed.text, DEFAULT_CONFIG.text),
       title: readText(parsed.title, DEFAULT_CONFIG.title),
       endText: readText(parsed.endText, DEFAULT_CONFIG.endText),
       inputPlaceholder: readText(
         parsed.inputPlaceholder,
         DEFAULT_CONFIG.inputPlaceholder,
       ),
+    };
+
+    // Structured form config.
+    if ('root' in parsed || 'replies' in parsed) {
+      const seen = new Set<string>();
+      return {
+        ...base,
+        root: readRoot(parsed.root, seen),
+        replies: readReplies(parsed.replies, seen),
+      };
+    }
+
+    // Migrate the legacy script (`text`) from the old textarea editor.
+    if (typeof parsed.text === 'string') {
+      const thread = parseThread(parsed.text);
+      const seen = new Set<string>();
+      return {
+        ...base,
+        root: thread.root
+          ? commentFromParsed(thread.root, seen)
+          : makeEmptyRoot(),
+        replies: thread.replies
+          .slice(0, MAX_REPLIES)
+          .map((reply) => commentFromParsed(reply, seen)),
+      };
+    }
+
+    return {
+      ...base,
+      root: makeSampleRoot(),
+      replies: makeSampleReplies(),
     };
   } catch {
     return DEFAULT_CONFIG;
@@ -127,17 +228,35 @@ export default function BilibiliCommentTool() {
   });
 
   const fillSample = useMemoizedFn(() => {
-    setConfig((prev) => ({ ...prev, text: SAMPLE_TEXT }), {
-      coalesce: false,
-      label: '填入示例',
-    });
+    setConfig(
+      (prev) => ({ ...prev, root: makeSampleRoot(), replies: makeSampleReplies() }),
+      {
+        coalesce: false,
+        label: '填入示例',
+      },
+    );
   });
 
-  const clearText = useMemoizedFn(() => {
-    setConfig((prev) => ({ ...prev, text: '' }), {
-      coalesce: false,
-      label: '清空内容',
-    });
+  const clearComments = useMemoizedFn(() => {
+    setConfig(
+      (prev) => ({ ...prev, root: makeEmptyRoot(), replies: [] }),
+      {
+        coalesce: false,
+        label: '清空评论',
+      },
+    );
+  });
+
+  const reorderReplies = useMemoizedFn((activeId: string, overId: string) => {
+    setConfig(
+      (prev) => {
+        const from = prev.replies.findIndex((reply) => reply.id === activeId);
+        const to = prev.replies.findIndex((reply) => reply.id === overId);
+        if (from < 0 || to < 0 || from === to) return prev;
+        return { ...prev, replies: arrayMove(prev.replies, from, to) };
+      },
+      { coalesce: false, key: 'replies:reorder', label: '调整回复顺序' },
+    );
   });
 
   const handleExport = useMemoizedFn(async () => {
@@ -190,7 +309,8 @@ export default function BilibiliCommentTool() {
             exporting={exporting}
             exportProgress={exportProgress}
             onFillSample={fillSample}
-            onClearText={clearText}
+            onClearComments={clearComments}
+            onReorder={reorderReplies}
             exportMode={exportSettings.mode}
             exportFormat={exportSettings.format}
             exportResolution={exportSettings.resolution}

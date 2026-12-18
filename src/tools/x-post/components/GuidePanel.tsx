@@ -3,22 +3,28 @@ export default function GuidePanel() {
     <aside className="guide-panel">
       <h2 className="guide-title">X 帖子快速上手</h2>
       <p className="guide-desc">
-        在右侧编辑主帖与回复，中间实时预览 X（Twitter）暗色模式的帖子详情页。默认文案为《黑子的篮球》主题示例。
+        在右侧维护用户列表，再用表单编辑主帖与回复，中间实时预览 X（Twitter）暗色模式的帖子详情页。默认文案为《黑子的篮球》主题示例。
       </p>
 
       <div className="guide-section">
         <div className="guide-section-title">编辑说明</div>
         <div className="syntax-list">
           <div className="syntax-item">
-            <code className="syntax-code">主帖 · 置顶 / 认证 / Follow</code>
+            <code className="syntax-code">用户 · 昵称 / @账号 / 头像 / 认证</code>
             <div className="syntax-note">
-              可设置头像、昵称、@账号、蓝标或金标认证，以及是否显示「Pinned」；右侧固定显示 Follow、Grok 与更多图标
+              默认预置黑子哲也、赤司征十郎、黄濑凉太三位用户，可继续添加；每位用户可设置头像、昵称、@账号与蓝标 / 金标认证。主帖、回复与引用帖子都从「用户」下拉选择作者，修改用户信息会同步到该用户的全部内容
             </div>
           </div>
           <div className="syntax-item">
-            <code className="syntax-code">正文 · @提及 / #话题 / 链接自动变蓝</code>
+            <code className="syntax-code">主帖 · 置顶 / 正文 / 媒体 / 互动数据</code>
             <div className="syntax-note">
-              换行与空行按原样保留；@SeirinHigh、#黑子的篮球、https://… 等会自动显示为 X 蓝色
+              右侧固定显示 Follow、Grok 与更多图标；可切换「置顶 Pinned」与「Made with AI」，正文中 @提及、#话题、链接自动显示为 X 蓝色
+            </div>
+          </div>
+          <div className="syntax-item">
+            <code className="syntax-code">回复 · 用户下拉 / 线程线 / 广告 / 引用帖子</code>
+            <div className="syntax-note">
+              点击回复卡片展开编辑，作者直接从「用户」下拉选择（新增回复默认使用主帖作者）。开启「线程线」会在头像下方绘制连接到下一条回复的竖线，关闭则与下一条之间显示分割线。「广告」填域名后显示 Ad from … 并隐藏时间与 Grok 图标；「引用帖子」可为回复附加嵌套卡片，引用作者同样从用户下拉选择
             </div>
           </div>
           <div className="syntax-item">
@@ -31,12 +37,6 @@ export default function GuidePanel() {
             <code className="syntax-code">互动数据 · 浏览 / 回复 / 转发 / 喜欢 / 书签</code>
             <div className="syntax-note">
               「浏览」显示为加粗数字 + Views（支持 128.6K 等写法）；回复、转发、喜欢、书签可直接填写数字或 3.2K，留空或 0 不显示
-            </div>
-          </div>
-          <div className="syntax-item">
-            <code className="syntax-code">回复 · 线程线 / 广告 / 引用帖子</code>
-            <div className="syntax-note">
-              回复卡片可折叠编辑；开启「线程线」会在头像下方绘制连接到下一条回复的竖线，关闭则与下一条之间显示分割线。「广告」填域名后显示 Ad from … 并隐藏时间与 Grok 图标；「引用帖子」可为回复附加嵌套卡片
             </div>
           </div>
         </div>

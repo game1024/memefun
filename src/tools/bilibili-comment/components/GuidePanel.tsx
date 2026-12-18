@@ -1,53 +1,42 @@
-import { SAMPLE_TEXT } from '../defaults';
-
 export default function GuidePanel() {
   return (
     <aside className="guide-panel">
       <h2 className="guide-title">B站评论快速上手</h2>
       <p className="guide-desc">
-        在右侧设置成员、手机状态和界面文案，在评论脚本中编辑主评论与回复列表，中间实时预览。第一条
-        X评论 是主评论，其余 X回复 会按顺序显示在「相关回复」里。
+        在右侧设置成员、手机状态和界面文案，用表单卡片编辑主评论与回复列表，中间实时预览。主评论显示在「评论详情」顶部，其余回复按顺序显示在「相关回复共 N 条」里。
       </p>
 
       <div className="guide-section">
-        <div className="guide-section-title">评论语法</div>
+        <div className="guide-section-title">编辑说明</div>
         <div className="syntax-list">
           <div className="syntax-item">
-            <code className="syntax-code">A评论：文本内容</code>
-            <div className="syntax-note">主评论（显示在「评论详情」顶部），A 对应成员 A</div>
-          </div>
-          <div className="syntax-item">
-            <code className="syntax-code">B回复：文本内容</code>
+            <code className="syntax-code">主评论 · 成员 / 内容 / 时间 / 地区</code>
             <div className="syntax-note">
-              一条相关回复，可写多条；回复数量与「相关回复共 N 条」自动统计
+              显示在「评论详情」顶部的第一条评论；在「成员」一栏选择作者，在「回复」一栏可留空
             </div>
           </div>
           <div className="syntax-item">
-            <code className="syntax-code">C回复[黑子]：文本内容</code>
+            <code className="syntax-code">相关回复 · 可添加多条</code>
             <div className="syntax-note">
-              指定回复某位用户，显示为「回复 黑子: 内容」（被回复人昵称灰显）；方括号里可写昵称或成员字母（如 [A]）
+              回复以折叠卡片展示，点击卡片展开编辑；「相关回复共 N 条」与卡片数量自动同步
             </div>
           </div>
           <div className="syntax-item">
-            <code className="syntax-code">时间：12月10日</code>
-            <div className="syntax-note">跟在上一条评论/回复后面，显示在底部信息行</div>
-          </div>
-          <div className="syntax-item">
-            <code className="syntax-code">地区：贵州</code>
-            <div className="syntax-note">IP 属地，跟在时间后面显示</div>
-          </div>
-          <div className="syntax-item">
-            <code className="syntax-code">点赞：4</code>
-            <div className="syntax-note">点赞数，大于 0 时显示在点赞图标旁</div>
-          </div>
-          <div className="syntax-item">
-            <code className="syntax-code">点踩：1</code>
-            <div className="syntax-note">点踩数（可选），大于 0 时显示在点踩图标旁</div>
+            <code className="syntax-code">回复对象 · 成员字母或昵称</code>
+            <div className="syntax-note">
+              在「回复」一栏填写成员字母（如 B）或任意昵称，显示为「回复 火神: 内容」（被回复人昵称灰显）；留空则直接显示评论内容
+            </div>
           </div>
           <div className="syntax-item">
             <code className="syntax-code">[搜索：烹饪及享用]</code>
             <div className="syntax-note">
               写在评论内容中，显示为带放大镜图标的蓝色搜索词
+            </div>
+          </div>
+          <div className="syntax-item">
+            <code className="syntax-code">点赞 / 点踩</code>
+            <div className="syntax-note">
+              点赞数与点踩数，大于 0 时才显示在互动栏图标旁
             </div>
           </div>
         </div>
@@ -59,7 +48,30 @@ export default function GuidePanel() {
           右侧可设置 A、B、C、D… 每位成员的昵称、头像和等级（LV1–LV6），还能继续添加 E、F、G…
           新成员。开启「UP」或「大会员」后昵称显示为粉色，并出现 UP 徽标或头像角标。
         </div>
-        <pre className="guide-sample">{SAMPLE_TEXT}</pre>
+      </div>
+
+      <div className="guide-section">
+        <div className="guide-section-title">小技巧</div>
+        <div className="syntax-list">
+          <div className="syntax-item">
+            <code className="syntax-code">拖动排序 · 左侧手柄</code>
+            <div className="syntax-note">
+              拖动回复卡片左侧的 ⠿ 手柄可调整回复顺序，预览实时同步；聚焦手柄后按空格 + 上下方向键也可排序，Ctrl + Z 可撤销
+            </div>
+          </div>
+          <div className="syntax-item">
+            <code className="syntax-code">Ctrl / Cmd + Z 撤销</code>
+            <div className="syntax-note">
+              Ctrl/Cmd + Shift + Z 或 Ctrl + Y 重做；编辑内容自动保存在本地
+            </div>
+          </div>
+          <div className="syntax-item">
+            <code className="syntax-code">手机比例 · 9:19.5 / 9:16 / 9.5:16</code>
+            <div className="syntax-note">
+              使用预览右侧的比例浮层切换；回复较多时可在预览中滚动，视频导出会从顶部匀速滚动到底部
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="guide-tip">

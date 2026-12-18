@@ -8,13 +8,21 @@ import {
   X_POSTER_WATCH,
   X_POSTER_WINTER,
 } from './mediaPosters';
-import type { XCounts, XMainPost, XPostConfig, XQuote, XReply } from './types';
+import type {
+  XCounts,
+  XMainPost,
+  XPostConfig,
+  XQuote,
+  XReply,
+  XUser,
+} from './types';
 
 export const STORAGE_KEY = 'memefun:tool:x-post:v1';
 
 export const MAX_REPLIES = 20;
 export const MAX_MEDIA = 2;
 export const MAX_TEXT = 4000;
+export const MAX_USERS = 60;
 
 export const EMPTY_COUNTS: XCounts = {
   replies: '',
@@ -22,6 +30,31 @@ export const EMPTY_COUNTS: XCounts = {
   likes: '',
   bookmarks: '',
 };
+
+export const SAMPLE_USERS: XUser[] = [
+  {
+    id: 'sample-user-kuroko',
+    name: '黑子哲也',
+    handle: '@KurokoTetsuya',
+    avatar: getAvatarPreset('黑子'),
+    verified: 'gold',
+  },
+  {
+    // id kept from the old TactiBoard sample so saved configs keep working.
+    id: 'sample-user-tactiboard',
+    name: '赤司征十郎',
+    handle: '@AkashiSeijuro',
+    avatar: getAvatarPreset('赤司'),
+    verified: 'gold',
+  },
+  {
+    id: 'sample-user-kise',
+    name: '黄濑凉太',
+    handle: '@KiseRyota',
+    avatar: getAvatarPreset('黄濑'),
+    verified: 'blue',
+  },
+];
 
 export const SAMPLE_MAIN_TEXT = `《黑子的篮球》新企划今天上线！🏀
 
@@ -40,10 +73,7 @@ Android: play.seirin.example/app
 forms.example/kuroko-feedback`;
 
 export const SAMPLE_QUOTE: XQuote = {
-  name: '黑子哲也',
-  handle: '@KurokoTetsuya',
-  avatar: getAvatarPreset('黑子'),
-  verified: 'gold',
+  userId: 'sample-user-kuroko',
   time: 'Nov 25',
   replyTo: '@KurokoTetsuya',
   text: `大概一分钟，就能在手机上看到整场比赛 ➡️📱
@@ -58,10 +88,7 @@ Android: play.seirin.example/app`,
 
 export const SAMPLE_MAIN: XMainPost = {
   pinned: true,
-  name: '黑子哲也',
-  handle: '@KurokoTetsuya',
-  avatar: getAvatarPreset('黑子'),
-  verified: 'gold',
+  userId: 'sample-user-kuroko',
   text: SAMPLE_MAIN_TEXT,
   media: [{ image: X_POSTER_MAIN, duration: '0:17' }],
   aiLabel: true,
@@ -73,10 +100,7 @@ export const SAMPLE_MAIN: XMainPost = {
 export const SAMPLE_REPLIES: XReply[] = [
   {
     id: 'sample-reply-1',
-    name: '黑子哲也',
-    handle: '@KurokoTetsuya',
-    avatar: getAvatarPreset('黑子'),
-    verified: 'gold',
+    userId: 'sample-user-kuroko',
     time: 'Nov 25',
     text: `来看看这次的观赛企划：
 
@@ -93,10 +117,7 @@ export const SAMPLE_REPLIES: XReply[] = [
   },
   {
     id: 'sample-reply-2',
-    name: '黑子哲也',
-    handle: '@KurokoTetsuya',
-    avatar: getAvatarPreset('黑子'),
-    verified: 'gold',
+    userId: 'sample-user-kuroko',
     time: 'Nov 25',
     text: SAMPLE_REPLY_LINKS,
     media: [
@@ -111,10 +132,7 @@ export const SAMPLE_REPLIES: XReply[] = [
   },
   {
     id: 'sample-reply-3',
-    name: 'TactiBoard',
-    handle: '@tactiboard',
-    avatar: getAvatarPreset('赤司'),
-    verified: 'gold',
+    userId: 'sample-user-tactiboard',
     time: 'Nov 25',
     text: `卫星视角看球场，3D 战术板一键生成。适用于任何一场比赛。
 
@@ -128,10 +146,7 @@ export const SAMPLE_REPLIES: XReply[] = [
   },
   {
     id: 'sample-reply-4',
-    name: '黄濑凉太',
-    handle: '@KiseRyota',
-    avatar: getAvatarPreset('黄濑'),
-    verified: 'blue',
+    userId: 'sample-user-kise',
     time: 'Nov 25',
     text: '哇，已经等不及要用了',
     media: [],
@@ -143,10 +158,7 @@ export const SAMPLE_REPLIES: XReply[] = [
   },
   {
     id: 'sample-reply-5',
-    name: '黑子哲也',
-    handle: '@KurokoTetsuya',
-    avatar: getAvatarPreset('黑子'),
-    verified: 'gold',
+    userId: 'sample-user-kuroko',
     time: 'Nov 25',
     text: '点这里：',
     media: [],
@@ -157,6 +169,18 @@ export const SAMPLE_REPLIES: XReply[] = [
     quote: SAMPLE_QUOTE,
   },
 ];
+
+export function makeSampleUsers(): XUser[] {
+  return SAMPLE_USERS.map((user) => ({ ...user }));
+}
+
+export function ensureSampleUsers(users: XUser[]): XUser[] {
+  const missing = SAMPLE_USERS.filter(
+    (sample) => !users.some((user) => user.id === sample.id),
+  ).map((user) => ({ ...user }));
+  if (missing.length === 0) return users;
+  return [...users, ...missing].slice(0, MAX_USERS);
+}
 
 export function makeSampleReplies(): XReply[] {
   return JSON.parse(JSON.stringify(SAMPLE_REPLIES)) as XReply[];
@@ -173,6 +197,7 @@ export const DEFAULT_CONFIG: XPostConfig = {
     network: '5G',
     battery: 86,
   },
+  users: SAMPLE_USERS,
   main: SAMPLE_MAIN,
   replies: SAMPLE_REPLIES,
 };
@@ -181,16 +206,27 @@ export function createXId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export function makeNewReply(existing: XReply[], avatarIndex: number): XReply {
-  const usedAvatars = new Set(existing.map((reply) => reply.avatar));
+export function makeNewUser(existing: XUser[]): XUser {
+  const usedAvatars = new Set(existing.map((user) => user.avatar));
   const nextPreset = AVATAR_PRESETS.find((preset) => !usedAvatars.has(preset.src));
 
   return {
-    id: createXId('reply'),
+    id: createXId('user'),
     name: '新用户',
     handle: '@new_user',
-    avatar: nextPreset?.src ?? makePaletteAvatar(avatarIndex),
+    avatar: nextPreset?.src ?? makePaletteAvatar(existing.length),
     verified: 'none',
+  };
+}
+
+export function makeNewReply(users: XUser[], mainUserId = ''): XReply {
+  const authorId = users.some((user) => user.id === mainUserId)
+    ? mainUserId
+    : users[0]?.id ?? '';
+
+  return {
+    id: createXId('reply'),
+    userId: authorId,
     time: 'Nov 25',
     text: '',
     media: [],

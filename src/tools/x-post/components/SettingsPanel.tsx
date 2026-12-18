@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { App as AntdApp, Button, Input, Popconfirm, Progress } from 'antd';
+import { App as AntdApp, Button, Input, Popconfirm, Progress, Select } from 'antd';
 import {
   CloseOutlined,
   DownloadOutlined,
@@ -19,7 +19,6 @@ import {
 } from '@dnd-kit/core';
 import {
   SortableContext,
-  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
@@ -31,16 +30,20 @@ import ImageEstimate from '@/shared/components/ImageEstimate';
 import PhoneStatusFields from '@/shared/components/PhoneStatusFields';
 import VideoEstimate from '@/shared/components/VideoEstimate';
 import { readAvatarFile } from '@/shared/lib/image';
+import { createCenteredKeyboardCoordinates } from '@/shared/lib/keyboardSort';
 import type { ExportFormat, ExportMode, ExportResolution } from '@/shared/types/export';
 
 import { isPresetAvatar } from '../avatar';
 import {
   MAX_MEDIA,
   MAX_REPLIES,
+  MAX_USERS,
   isSampleReplies,
   makeNewReply,
+  makeNewUser,
 } from '../defaults';
 import { readMediaFile } from '../media';
+import { formatHandle } from '../parser';
 import type {
   XCounts,
   XMainPost,
@@ -48,6 +51,7 @@ import type {
   XPostConfig,
   XQuote,
   XReply,
+  XUser,
   XVerified,
 } from '../types';
 import {
@@ -78,6 +82,26 @@ interface SettingsPanelProps {
   scrollRange: number;
 }
 
+function findUser(users: XUser[], userId: string): XUser | undefined {
+  return users.find((user) => user.id === userId);
+}
+
+function userDisplayName(users: XUser[], userId: string): string {
+  const user = findUser(users, userId);
+  return user?.name.trim() || '匿名用户';
+}
+
+function userSelectOptions(users: XUser[], currentId: string) {
+  const options = users.map((user) => ({
+    value: user.id,
+    label: `${user.name.trim() || '匿名用户'} · ${formatHandle(user.handle) || '无账号'}`,
+  }));
+  if (!options.some((option) => option.value === currentId)) {
+    options.push({ value: currentId, label: '已移除用户' });
+  }
+  return options;
+}
+
 export default function SettingsPanel({
   config,
   onChange,
@@ -97,15 +121,19 @@ export default function SettingsPanel({
 }: SettingsPanelProps) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
 
+  const replyIds = config.replies.map((reply) => reply.id);
   const sensors = useSensors(
     // Require a small movement before dragging so clicks on the handle still work normally.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: createCenteredKeyboardCoordinates(replyIds),
+    }),
   );
 
-  const replyIds = config.replies.map((reply) => reply.id);
-  const replyLabel = (id: UniqueIdentifier) =>
-    config.replies.find((reply) => reply.id === id)?.name.trim() || '回复';
+  const replyLabel = (id: UniqueIdentifier) => {
+    const reply = config.replies.find((item) => item.id === id);
+    return reply ? userDisplayName(config.users, reply.userId) : '回复';
+  };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
@@ -144,6 +172,22 @@ export default function SettingsPanel({
     },
   };
 
+  const updateUser = (id: string, patch: Partial<XUser>) => {
+    onChange({
+      users: config.users.map((user) => (user.id === id ? { ...user, ...patch } : user)),
+    });
+  };
+
+  const removeUser = (id: string) => {
+    if (config.users.length <= 1) return;
+    onChange({ users: config.users.filter((user) => user.id !== id) });
+  };
+
+  const addUser = () => {
+    if (config.users.length >= MAX_USERS) return;
+    onChange({ users: [...config.users, makeNewUser(config.users)] });
+  };
+
   const updateMain = (patch: Partial<XMainPost>) => {
     onChange({ main: { ...config.main, ...patch } });
   };
@@ -166,7 +210,7 @@ export default function SettingsPanel({
 
   const addReply = () => {
     if (config.replies.length >= MAX_REPLIES) return;
-    const reply = makeNewReply(config.replies, config.replies.length);
+    const reply = makeNewReply(config.users, config.main.userId);
     onChange({ replies: [...config.replies, reply] });
     setExpandedIds((prev) => new Set(prev).add(reply.id));
   };
@@ -200,37 +244,48 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
+            <span className="panel-section-title">用户</span>
+            <span className="field-value">{config.users.length} 位可发言</span>
+          </div>
+          <div className="x-user-list">
+            {config.users.map((user) => (
+              <UserEditor
+                key={user.id}
+                user={user}
+                onChange={(patch) => updateUser(user.id, patch)}
+                onRemove={
+                  config.users.length > 1 ? () => removeUser(user.id) : undefined
+                }
+              />
+            ))}
+          </div>
+          <Button
+            className="x-add-user"
+            type="dashed"
+            block
+            icon={<PlusOutlined />}
+            disabled={config.users.length >= MAX_USERS}
+            onClick={addUser}
+          >
+            添加用户
+          </Button>
+          <div className="x-user-hint">
+            主帖、回复与引用帖子通过「用户」下拉选择作者；修改昵称、@账号、头像或蓝标 / 金标认证会同步到该用户的全部内容。
+          </div>
+        </section>
+
+        <section className="panel-section">
+          <div className="panel-section-head">
             <span className="panel-section-title">主帖</span>
           </div>
           <div className="x-edit-card">
-            <div className="x-card-author-row">
-              <AvatarButton
-                src={config.main.avatar}
-                size={36}
-                label="主帖头像"
-                onChange={(avatar) => updateMain({ avatar })}
-              />
-              <Input
-                size="small"
-                value={config.main.name}
-                maxLength={24}
-                placeholder="昵称"
-                onChange={(event) => updateMain({ name: event.target.value })}
-              />
-            </div>
-            <Input
-              size="small"
-              prefix={<span className="x-field-prefix">账号</span>}
-              value={config.main.handle}
-              maxLength={24}
-              placeholder="@handle"
-              onChange={(event) => updateMain({ handle: event.target.value })}
+            <UserSelect
+              value={config.main.userId}
+              users={config.users}
+              ariaLabel="主帖作者"
+              onChange={(userId) => updateMain({ userId })}
             />
             <div className="x-card-row-wrap">
-              <VerifyToggles
-                value={config.main.verified}
-                onChange={(verified) => updateMain({ verified })}
-              />
               <ToggleChip
                 active={config.main.pinned}
                 onClick={() => updateMain({ pinned: !config.main.pinned })}
@@ -325,6 +380,7 @@ export default function SettingsPanel({
                     key={reply.id}
                     index={index}
                     reply={reply}
+                    users={config.users}
                     expanded={expandedIds.has(reply.id)}
                     onToggle={() => toggleExpanded(reply.id)}
                     onChange={(patch) => updateReply(reply.id, patch)}
@@ -349,7 +405,7 @@ export default function SettingsPanel({
             添加回复
           </Button>
           <div className="editor-note">
-            拖动回复卡片左侧手柄可调整顺序（聚焦手柄后按空格 + 上下方向键也可排序），预览实时同步，Ctrl + Z 可撤销；点击卡片可展开编辑。「线程线」开启后头像下方会显示连接线连到下一条回复，关闭则与下一条之间显示分割线。「广告」填写域名后显示为 Ad from … 并隐藏时间与 Grok 图标；可为回复附加「引用帖子」卡片。
+            拖动回复卡片左侧手柄可调整顺序（聚焦手柄后按空格 + 上下方向键也可排序），预览实时同步，Ctrl + Z 可撤销；点击卡片可展开编辑。回复作者与引用帖子作者都从上方「用户」下拉选择，新增回复默认使用主帖作者。「线程线」开启后头像下方会显示连接线连到下一条回复，关闭则与下一条之间显示分割线。「广告」填写域名后显示为 Ad from … 并隐藏时间与 Grok 图标；可为回复附加「引用帖子」卡片。
           </div>
         </section>
       </div>
@@ -407,9 +463,100 @@ export default function SettingsPanel({
   );
 }
 
+function UserEditor({
+  user,
+  onChange,
+  onRemove,
+}: {
+  user: XUser;
+  onChange: (patch: Partial<XUser>) => void;
+  onRemove?: () => void;
+}) {
+  return (
+    <div className="x-user">
+      <div className="x-user-row">
+        <AvatarButton
+          src={user.avatar}
+          size={32}
+          label={`${user.name.trim() || '用户'}头像`}
+          onChange={(avatar) => onChange({ avatar })}
+        />
+        <Input
+          className="x-user-name"
+          size="small"
+          value={user.name}
+          maxLength={24}
+          placeholder="昵称"
+          prefix={<span className="x-field-prefix">昵称</span>}
+          onChange={(event) => onChange({ name: event.target.value })}
+        />
+        <span className="x-user-trailing">
+          {onRemove ? (
+            <Button
+              type="text"
+              size="small"
+              danger
+              icon={<CloseOutlined />}
+              aria-label={`移除用户 ${user.name.trim() || '未命名'}`}
+              onClick={onRemove}
+            />
+          ) : null}
+        </span>
+      </div>
+      <div className="x-user-opts">
+        <Input
+          className="x-user-handle"
+          size="small"
+          value={user.handle}
+          maxLength={24}
+          placeholder="@handle"
+          prefix={<span className="x-field-prefix">账号</span>}
+          onChange={(event) => onChange({ handle: event.target.value })}
+        />
+        <VerifyToggles
+          value={user.verified}
+          onChange={(verified) => onChange({ verified })}
+        />
+      </div>
+    </div>
+  );
+}
+
+function UserSelect({
+  value,
+  users,
+  onChange,
+  ariaLabel = '选择用户',
+}: {
+  value: string;
+  users: XUser[];
+  onChange: (userId: string) => void;
+  ariaLabel?: string;
+}) {
+  return (
+    <Select
+      className="x-user-select"
+      size="small"
+      value={value}
+      prefix={<span className="x-field-prefix">用户</span>}
+      options={userSelectOptions(users, value)}
+      showSearch
+      optionFilterProp="label"
+      popupMatchSelectWidth={false}
+      labelRender={(props) => {
+        const user = users.find((item) => item.id === String(props.value));
+        return user ? user.name.trim() || '匿名用户' : '已移除用户';
+      }}
+      aria-label={ariaLabel}
+      onChange={(userId: string) => onChange(userId)}
+    />
+  );
+}
+
 function ReplyEditor({
   index,
   reply,
+  users,
   expanded,
   onToggle,
   onChange,
@@ -417,12 +564,14 @@ function ReplyEditor({
 }: {
   index: number;
   reply: XReply;
+  users: XUser[];
   expanded: boolean;
   onToggle: () => void;
   onChange: (patch: Partial<XReply>) => void;
   onRemove: () => void;
 }) {
-  const summary = reply.name.trim() || '匿名';
+  const summary = userDisplayName(users, reply.userId);
+  const author = findUser(users, reply.userId);
   const isAd = Boolean(reply.adFrom.trim());
   const {
     attributes,
@@ -480,29 +629,12 @@ function ReplyEditor({
 
       {expanded && (
         <div className="x-reply-card-body">
-          <div className="x-card-author-row">
-            <AvatarButton
-              src={reply.avatar}
-              size={32}
-              label="回复头像"
-              onChange={(avatar) => onChange({ avatar })}
-            />
-            <Input
-              size="small"
-              value={reply.name}
-              maxLength={24}
-              placeholder="昵称"
-              onChange={(event) => onChange({ name: event.target.value })}
-            />
-          </div>
           <div className="x-card-row-2">
-            <Input
-              size="small"
-              prefix={<span className="x-field-prefix">账号</span>}
-              value={reply.handle}
-              maxLength={24}
-              placeholder="@handle"
-              onChange={(event) => onChange({ handle: event.target.value })}
+            <UserSelect
+              value={reply.userId}
+              users={users}
+              ariaLabel="回复作者"
+              onChange={(userId) => onChange({ userId })}
             />
             <Input
               size="small"
@@ -514,10 +646,6 @@ function ReplyEditor({
             />
           </div>
           <div className="x-card-row-wrap">
-            <VerifyToggles
-              value={reply.verified}
-              onChange={(verified) => onChange({ verified })}
-            />
             <ToggleChip
               active={reply.thread}
               title="在头像下方显示连接到下一条回复的线程线"
@@ -560,12 +688,9 @@ function ReplyEditor({
                   quote: reply.quote
                     ? null
                     : {
-                        name: reply.name,
-                        handle: reply.handle,
-                        avatar: reply.avatar,
-                        verified: reply.verified,
+                        userId: reply.userId,
                         time: 'Nov 25',
-                        replyTo: reply.handle,
+                        replyTo: author?.handle ?? '',
                         text: '',
                         media: [],
                       },
@@ -577,6 +702,7 @@ function ReplyEditor({
             {reply.quote && (
               <QuoteEditor
                 quote={reply.quote}
+                users={users}
                 onChange={(patch) =>
                   onChange({ quote: { ...(reply.quote as XQuote), ...patch } })
                 }
@@ -595,36 +721,21 @@ function ReplyEditor({
 
 function QuoteEditor({
   quote,
+  users,
   onChange,
 }: {
   quote: XQuote;
+  users: XUser[];
   onChange: (patch: Partial<XQuote>) => void;
 }) {
   return (
     <div className="x-quote-editor">
-      <div className="x-card-author-row">
-        <AvatarButton
-          src={quote.avatar}
-          size={28}
-          label="引用帖子头像"
-          onChange={(avatar) => onChange({ avatar })}
-        />
-        <Input
-          size="small"
-          value={quote.name}
-          maxLength={24}
-          placeholder="昵称"
-          onChange={(event) => onChange({ name: event.target.value })}
-        />
-      </div>
       <div className="x-card-row-2">
-        <Input
-          size="small"
-          prefix={<span className="x-field-prefix">账号</span>}
-          value={quote.handle}
-          maxLength={24}
-          placeholder="@handle"
-          onChange={(event) => onChange({ handle: event.target.value })}
+        <UserSelect
+          value={quote.userId}
+          users={users}
+          ariaLabel="引用帖子作者"
+          onChange={(userId) => onChange({ userId })}
         />
         <Input
           size="small"
@@ -643,12 +754,6 @@ function QuoteEditor({
         placeholder="Replying to @handle"
         onChange={(event) => onChange({ replyTo: event.target.value })}
       />
-      <div className="x-card-row-wrap">
-        <VerifyToggles
-          value={quote.verified}
-          onChange={(verified) => onChange({ verified })}
-        />
-      </div>
       <div className="x-mini-field">
         <span className="x-mini-label">引用正文</span>
         <Input.TextArea
@@ -678,6 +783,7 @@ function VerifyToggles({
         type="button"
         className={`x-verify-btn is-blue${value === 'blue' ? ' is-active' : ''}`}
         aria-pressed={value === 'blue'}
+        aria-label="蓝标认证"
         title="蓝标认证"
         onClick={() => onChange(value === 'blue' ? 'none' : 'blue')}
       >
@@ -688,6 +794,7 @@ function VerifyToggles({
         type="button"
         className={`x-verify-btn is-gold${value === 'gold' ? ' is-active' : ''}`}
         aria-pressed={value === 'gold'}
+        aria-label="金标认证"
         title="金标认证"
         onClick={() => onChange(value === 'gold' ? 'none' : 'gold')}
       >
