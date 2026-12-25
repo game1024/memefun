@@ -3,6 +3,7 @@ import {
   CommentOutlined,
   ContactsOutlined,
   MessageOutlined,
+  PictureOutlined,
   QuestionCircleOutlined,
   SendOutlined,
   SmileOutlined,
@@ -40,7 +41,7 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   {
     id: 'other',
     label: '其他平台',
-    description: 'B 站评论、知乎提问、X 帖子与表情包',
+    description: 'B 站评论、知乎提问、X 帖子、表情包与图片处理',
   },
 ];
 
@@ -178,5 +179,15 @@ export const TOOLS: ToolDefinition[] = [
     icon: <SmileOutlined />,
     status: 'ready',
     load: () => import('@/tools/meme'),
+  },
+  {
+    id: 'image-editor',
+    category: 'other',
+    title: '图片处理',
+    description: '裁剪、缩放与格式转换，支持 PNG、JPG、WebP、AVIF、GIF、BMP 本地导出',
+    path: '/image-editor',
+    icon: <PictureOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/image-editor'),
   },
 ];

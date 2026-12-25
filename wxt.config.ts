@@ -18,6 +18,11 @@ export default defineConfig({
     action: {
       default_title: '打开 memefun',
     },
+    // The image editor's AVIF encoder is WebAssembly (@jsquash/avif), which
+    // requires 'wasm-unsafe-eval' in addition to the default MV3 CSP.
+    content_security_policy: {
+      extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
+    },
   },
   webExt: {
     binaries: edgeBinary ? { edge: edgeBinary } : {},

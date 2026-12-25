@@ -38,6 +38,7 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 | 知乎提问 | `#/zhihu-question` | `.phone-frame` / `.zh-page`（见 `references/zhihu-question.md`） |
 | X 帖子 | `#/x-post` | `.phone-frame` / `.x-page`（见 `references/x-post.md`） |
 | 表情包 | `#/meme` | `.meme-canvas` |
+| 图片处理 | `#/image-editor` | `.image-workbench` / `.image-crop-viewport` |
 
 - 扩展页 URL：`chrome-extension://<id>/app.html#<route>`，`<id>` 从 service worker URL host 获取。
 - 首次导出协议：`memefun:app:export-agreement:v1`，同意后值为 `accepted`。
@@ -79,7 +80,7 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 ## 最小回归清单
 
 - [ ] `pnpm compile` 通过；`pnpm build:edge` 通过且新资源进入 `.output/edge-mv3/assets`
-- [ ] 工具中心 12 个卡片，按分组展示：微信 6（私聊 / 群聊 / 朋友圈 / 零钱 / 聊天列表 / 好友列表）、飞书 2（私聊 / 群聊）、其他平台 4（B站评论 / 知乎提问 / X 帖子 / 表情包），每个分组标题 `.tool-category-title`、计数 `.tool-category-count` 与说明 `.tool-category-desc` 正确，卡片可进入对应工具
+- [ ] 工具中心 13 个卡片，按分组展示：微信 6（私聊 / 群聊 / 朋友圈 / 零钱 / 聊天列表 / 好友列表）、飞书 2（私聊 / 群聊）、其他平台 5（B站评论 / 知乎提问 / X 帖子 / 表情包 / 图片处理），每个分组标题 `.tool-category-title`、计数 `.tool-category-count` 与说明 `.tool-category-desc` 正确，卡片可进入对应工具
 - [ ] 顶部「注意事项」提示条在主界面最上方可见
 - [ ] 三个手机工具：灵动岛显示 `memefun·虚构`，加粗 11px、不溢出；导出图片包含水印
 - [ ] 导出面板：格式/清晰度 `Segmented` 为 middle 尺寸；无「限时免费」标签；图标/文字不截断
@@ -95,5 +96,6 @@ description: 验证与测试 memefun 浏览器扩展的完整指南与踩坑经�
 - [ ] 飞书群聊：群名+成员数副标题、群置顶消息卡片（置顶人蓝色）、@我 蓝底胶囊 / @其他人 蓝色文字、红色闪电加急角标与「加急给 昵称」、引用回复块、入群提示蓝名、N 条回复、已读对勾/部分已读圆形进度条（`已读：7`）、长消息表情回复；导出 PNG 1197×2508 四角 alpha=0、表情雪碧图正常（见 `references/feishu-group-chat.md`）
 - [ ] 小字号（最小字号 12px / Mac 环境）：过小字号用 `transform: scale()` 控制，预览与导出一致且真的变小（见 `references/ui-and-compliance.md` 第 6 节）
 - [ ] 撤销/重做：所有 12 个工具表单中 `Ctrl/Cmd+Z` 撤销、`Ctrl/Cmd+Shift+Z` 与 `Ctrl+Y` 重做；同一字段连续输入/拖动 Slider 合并为一步；清空/填入示例/增删成员/头像选择/表情包文字编辑可撤销；弹窗打开或表情包 contentEditable 编辑中不拦截；撤销后刷新仍保持（见 `references/undo-history.md`）
+- [ ] 图片处理：点击 / 拖拽 / 粘贴上传，裁剪框移动与 8 手柄缩放、比例预设（自由 / 原始 / 1:1 / 4:3 / 3:4 / 16:9 / 9:16，切换时基于整图居中取最大选区不会越切越小）与锁定比例缩放正常；键盘方向键移动选区 1px、Shift 移动 10px、Ctrl/⌘+方向键调整大小（左上角固定，比例锁定时保持比例，宽高输入框聚焦时不触发，拖动画布后自动失焦，整图/边界无变化时画布内显示提示，快捷键侧栏位于 preview-area 右侧、画布卡片之外，顶部与卡片对齐且高度自适应内容，每条快捷键之间有分割线；每条快捷键文字在左、键帽组合在右（单箭头键簇 / Shift + 箭头键簇 / Ctrl·⌘ + 箭头键簇，倒 T 排列：↑ 在 ↓ 上方、← ↓ → 一行），文字与 Shift / Ctrl·⌘ 键帽底部对齐到方向键簇底行，不遮挡画布）正常；输出尺寸默认跟随裁剪，宽高输入、锁定比例、100% / 75% / 50% / 25% 与还原正确；PNG / JPG / WebP / AVIF / GIF / BMP 导出尺寸、文件头、像素与透明通道正确（JPG / BMP 透明填白，GIF 为 256 色 1 位透明，AVIF 首次导出懒加载 WASM 编码器，需 manifest CSP 含 `'wasm-unsafe-eval'`）；EXIF 方向、大尺寸校验与刷新后格式偏好持久化正常；无质量滑块，JPG / WebP / AVIF 固定 100% 质量
 - [ ] 微信私聊/群聊/朋友圈：背景色、气泡、视频导出按 `references/video-export-backgrounds.md` 抽帧检查
 - [ ] 改动尚未明确要求提交时不要 commit/push（用户偏好仅在要求时直接推 master）

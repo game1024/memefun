@@ -71,7 +71,9 @@ export default function ToolLauncher({ tools, onOpen }: ToolLauncherProps) {
                                     ? ' is-zhihu'
                                     : tool.id === 'x-post'
                                       ? ' is-x'
-                                      : ''
+                                      : tool.id === 'image-editor'
+                                        ? ' is-image'
+                                        : ''
                         }`}
                       >
                         {tool.icon}

@@ -1,0 +1,546 @@
+/* ---------- Workbench (center preview) ---------- */
+
+/* Preview-area content: the workbench card plus (when an image is loaded) the
+ * shortcut rail as a separate column on the right side of the preview area. */
+.image-preview-layout {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  max-width: 920px;
+}
+
+.image-preview-layout.has-rail {
+  /* workbench (up to 920px) + 12px gap + 204px shortcut rail */
+  max-width: 1136px;
+}
+
+.image-workbench-host {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-width: 920px;
+  display: flex;
+}
+
+.image-workbench {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(16, 24, 40, 0.06);
+}
+
+.image-workbench-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid #f0f1f4;
+}
+
+.image-workbench-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.image-file-name {
+  max-width: 280px;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.image-file-name.is-empty {
+  font-weight: 500;
+  color: #98a0aa;
+}
+
+.image-file-tag {
+  padding: 1px 8px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #6b7280;
+  white-space: nowrap;
+  background: #f5f6f8;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.image-workbench-actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- Empty upload dropzone ---------- */
+
+.image-dropzone {
+  flex: 1;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px;
+  padding: 28px;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  background: #fafbfc;
+  border: 1.5px dashed #d5dae1;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.image-dropzone:hover,
+.image-dropzone.is-dragover {
+  background: #f2fbf5;
+  border-color: #07c160;
+}
+
+.image-dropzone-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  font-size: 28px;
+  color: #07c160;
+  background: #e9f9ef;
+  border-radius: 50%;
+}
+
+.image-dropzone-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.image-dropzone-desc {
+  font-size: 12.5px;
+  color: #8a9099;
+}
+
+.image-dropzone-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 22px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #fff;
+  background: #07c160;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(7, 193, 96, 0.2);
+}
+
+.image-dropzone-hint {
+  font-size: 12px;
+  color: #a0a7b1;
+}
+
+/* ---------- Crop canvas ---------- */
+
+.image-crop-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 16px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background-color: #f6f8fa;
+  background-image:
+    linear-gradient(45deg, #edf0f4 25%, transparent 25%),
+    linear-gradient(-45deg, #edf0f4 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #edf0f4 75%),
+    linear-gradient(-45deg, transparent 75%, #edf0f4 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+  border-radius: 10px;
+}
+
+.image-crop-viewport canvas {
+  display: block;
+}
+
+.image-crop-badge {
+  position: absolute;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.72);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.image-crop-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 2;
+  max-width: calc(100% - 24px);
+  padding: 7px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.84);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+  transform: translateX(-50%);
+}
+
+.image-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #07c160;
+  pointer-events: none;
+  background: rgba(242, 251, 245, 0.92);
+  border: 2px dashed #07c160;
+  border-radius: 14px;
+}
+
+.image-drop-overlay .anticon {
+  font-size: 26px;
+}
+
+.image-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #5c6470;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- Settings panel ---------- */
+
+.image-info-list {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  row-gap: 8px;
+  column-gap: 10px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.image-info-list dt {
+  color: #98a0aa;
+}
+
+.image-info-list dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--text-main);
+  word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+
+.image-empty-hint {
+  padding: 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #98a0aa;
+  background: #fafbfc;
+  border: 1px dashed #e3e6ea;
+  border-radius: 8px;
+}
+
+.image-ratio-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.image-chip {
+  height: 32px;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #5c6470;
+  white-space: nowrap;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #e3e6ea;
+  border-radius: 8px;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.image-chip:hover:not(:disabled) {
+  color: #07c160;
+  border-color: #9fe0ba;
+}
+
+.image-chip.is-active {
+  font-weight: 600;
+  color: #07c160;
+  background: #eefaf2;
+  border-color: #07c160;
+}
+
+.image-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.image-crop-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #8a9099;
+  background: #f7f8fa;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.image-crop-stats b {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* ---------- Shortcut rail (separate column at the right of the preview area) ---------- */
+
+.image-shortcut-rail {
+  flex: none;
+  align-self: flex-start;
+  width: 204px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 14px 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #5c6470;
+  user-select: none;
+  background: #fff;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.05);
+}
+
+.image-shortcut-rail-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.image-shortcut-rail-title .anticon {
+  font-size: 12px;
+  color: #07c160;
+}
+
+.image-shortcut-rail-divider {
+  width: 100%;
+  height: 1px;
+  background: #e8eaee;
+}
+
+/* Each row: description text on the left, keyboard-style key combo on the right.
+ * Both are bottom-aligned so text and Shift/Ctrl keycaps sit on the same line
+ * as the bottom arrow-key row (← ↓ →), like a real keyboard. */
+.image-shortcut-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.image-shortcut-separator {
+  flex: none;
+  width: 100%;
+  height: 1px;
+  background: #eef0f3;
+}
+
+.image-shortcut-label {
+  font-size: 11px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.image-shortcut-combo {
+  flex: none;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  color: #6b7280;
+}
+
+.image-shortcut-plus {
+  font-weight: 500;
+  color: #9aa1ab;
+}
+
+/* Keycaps styled like real keyboard keys (top-lit, thicker bottom edge). */
+.image-keys {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 17px;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: #374151;
+  white-space: nowrap;
+  background: #fff;
+  border: 1px solid #cfd5dd;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  box-shadow: 0 1px 0 rgba(16, 24, 40, 0.05);
+  font-variant-numeric: tabular-nums;
+}
+
+.image-arrow-keys {
+  flex: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.image-arrow-row {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* Square keycaps; the top ↑ centers over the ↓ key below it. */
+.image-arrow-key {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  font-size: 10.5px;
+}
+
+.image-lock-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.image-size-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.image-size-row .ant-input-number {
+  flex: 1;
+  min-width: 0;
+}
+
+.image-field-prefix {
+  font-size: 12px;
+  color: #98a0aa;
+}
+
+.image-size-x {
+  flex: none;
+  color: #98a0aa;
+}
+
+.image-scale-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.image-error-note {
+  margin-top: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #cf1322;
+  background: #fff1f0;
+  border: 1px solid #ffccc7;
+  border-radius: 8px;
+}
+
+.image-export-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8a9099;
+  background: #f7f8fa;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.image-export-summary strong {
+  font-weight: 600;
+  color: var(--text-main);
+}

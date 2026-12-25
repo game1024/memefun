@@ -325,6 +325,11 @@ body {
   background: #0f1419;
 }
 
+.tool-card-icon.is-image {
+  color: #8b5cf6;
+  background: #f1ecfe;
+}
+
 .tool-card-icon.is-wechat-balance {
   color: #e0a800;
   background: #fff6dc;
