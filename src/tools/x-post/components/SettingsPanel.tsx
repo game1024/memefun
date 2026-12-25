@@ -6,6 +6,7 @@ import {
   HolderOutlined,
   PlusOutlined,
   UploadOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
 import {
   DndContext,
@@ -92,14 +93,55 @@ function userDisplayName(users: XUser[], userId: string): string {
 }
 
 function userSelectOptions(users: XUser[], currentId: string) {
-  const options = users.map((user) => ({
-    value: user.id,
-    label: `${user.name.trim() || '匿名用户'} · ${formatHandle(user.handle) || '无账号'}`,
-  }));
+  const options = users.map((user) => {
+    const name = user.name.trim() || '匿名用户';
+    const handle = formatHandle(user.handle) || '无账号';
+    return {
+      value: user.id,
+      label: (
+        <span className="x-user-option">
+          <img className="x-user-option-avatar" src={user.avatar} alt="" draggable={false} />
+          <span className="x-user-option-name">{name}</span>
+          <span className="x-user-option-handle">{handle}</span>
+        </span>
+      ),
+      searchText: `${name} ${handle}`,
+    };
+  });
   if (!options.some((option) => option.value === currentId)) {
-    options.push({ value: currentId, label: '已移除用户' });
+    options.push({
+      value: currentId,
+      label: (
+        <span className="x-user-option">
+          <span className="x-user-option-avatar is-empty" aria-hidden>
+            <UserOutlined />
+          </span>
+          <span className="x-user-option-name">已移除用户</span>
+        </span>
+      ),
+      searchText: '已移除用户',
+    });
   }
   return options;
+}
+
+function SelectedUserLabel({ user }: { user: XUser | undefined }) {
+  if (!user) {
+    return (
+      <span className="x-user-option is-selected">
+        <span className="x-user-option-avatar is-empty" aria-hidden>
+          <UserOutlined />
+        </span>
+        <span className="x-user-option-name">已移除用户</span>
+      </span>
+    );
+  }
+  return (
+    <span className="x-user-option is-selected">
+      <img className="x-user-option-avatar" src={user.avatar} alt="" draggable={false} />
+      <span className="x-user-option-name">{user.name.trim() || '匿名用户'}</span>
+    </span>
+  );
 }
 
 export default function SettingsPanel({
@@ -540,13 +582,16 @@ function UserSelect({
       value={value}
       prefix={<span className="x-field-prefix">用户</span>}
       options={userSelectOptions(users, value)}
-      showSearch
-      optionFilterProp="label"
-      popupMatchSelectWidth={false}
-      labelRender={(props) => {
-        const user = users.find((item) => item.id === String(props.value));
-        return user ? user.name.trim() || '匿名用户' : '已移除用户';
+      showSearch={{
+        filterOption: (input, option) =>
+          String(option?.searchText ?? '')
+            .toLowerCase()
+            .includes(input.trim().toLowerCase()),
       }}
+      popupMatchSelectWidth={false}
+      labelRender={(props) => (
+        <SelectedUserLabel user={findUser(users, String(props.value))} />
+      )}
       aria-label={ariaLabel}
       onChange={(userId: string) => onChange(userId)}
     />

@@ -13,6 +13,7 @@ import {
   DownloadOutlined,
   HolderOutlined,
   PlusOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
 import {
   DndContext,
@@ -468,15 +469,54 @@ export default function SettingsPanel({
   );
 }
 
+function authorName(member: BiliMember): string {
+  return member.name.trim() || `成员${member.letter}`;
+}
+
+function AuthorOption({
+  letter,
+  name,
+  avatar,
+}: {
+  letter: string;
+  name: string;
+  avatar?: string;
+}) {
+  return (
+    <span className="bili-author-option">
+      {avatar ? (
+        <img
+          className={`bili-author-option-avatar${isPresetAvatar(avatar) ? ' is-preset' : ''}`}
+          src={avatar}
+          alt=""
+          draggable={false}
+        />
+      ) : (
+        <span className="bili-author-option-avatar is-empty" aria-hidden>
+          <UserOutlined />
+        </span>
+      )}
+      <span className="bili-author-option-letter">{letter} ·</span>
+      <span className="bili-author-option-name">{name}</span>
+    </span>
+  );
+}
+
 function authorOptions(members: BiliMember[], currentLetter: string) {
-  const options = members.map((member) => ({
-    value: member.letter,
-    label: `${member.letter} · ${member.name.trim() || `成员${member.letter}`}`,
-  }));
+  const options = members.map((member) => {
+    const name = authorName(member);
+    return {
+      value: member.letter,
+      label: <AuthorOption letter={member.letter} name={name} avatar={member.avatar} />,
+      searchText: `${member.letter} ${name}`,
+    };
+  });
   if (!options.some((option) => option.value === currentLetter)) {
+    const name = `成员${currentLetter}`;
     options.push({
       value: currentLetter,
-      label: `${currentLetter} · 成员${currentLetter}`,
+      label: <AuthorOption letter={currentLetter} name={name} />,
+      searchText: `${currentLetter} ${name}`,
     });
   }
   return options;
@@ -500,10 +540,27 @@ function CommentFields({
           value={comment.letter}
           prefix={<span className="bili-field-prefix">成员</span>}
           options={authorOptions(members, comment.letter)}
-          showSearch
-          optionFilterProp="label"
+          showSearch={{
+            filterOption: (input, option) =>
+              String(option?.searchText ?? '')
+                .toLowerCase()
+                .includes(input.trim().toLowerCase()),
+          }}
           aria-label="发布成员"
           popupMatchSelectWidth={false}
+          labelRender={(props) => {
+            const letter = String(props.value);
+            const member = members.find((item) => item.letter === letter);
+            return member ? (
+              <AuthorOption
+                letter={member.letter}
+                name={authorName(member)}
+                avatar={member.avatar}
+              />
+            ) : (
+              <AuthorOption letter={letter} name={`成员${letter}`} />
+            );
+          }}
           onChange={(letter: string) => onChange({ letter })}
         />
         <Input
