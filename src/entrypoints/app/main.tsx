@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App as AntdApp, ConfigProvider } from 'antd';
+import { MotionConfig } from 'motion/react';
 import zhCN from 'antd/locale/zh_CN';
 import 'antd/dist/reset.css';
 
@@ -20,9 +21,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         },
       }}
     >
-      <AntdApp>
-        <MainApp />
-      </AntdApp>
+      <MotionConfig reducedMotion="user">
+        <AntdApp>
+          <MainApp />
+        </AntdApp>
+      </MotionConfig>
     </ConfigProvider>
   </React.StrictMode>,
 );

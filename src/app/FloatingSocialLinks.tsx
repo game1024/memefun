@@ -1,4 +1,5 @@
 import { BilibiliFilled, GithubFilled } from '@ant-design/icons';
+import { motion, type Variants } from 'motion/react';
 
 interface SocialLink {
   id: 'github' | 'bilibili';
@@ -22,24 +23,50 @@ const SOCIAL_LINKS: SocialLink[] = [
   },
 ];
 
+const linkVariants: Variants = {
+  rest: { y: 0, scale: 1 },
+  hover: {
+    y: -3,
+    scale: 1.03,
+    transition: { type: 'spring', stiffness: 480, damping: 22 },
+  },
+  tap: { scale: 0.95 },
+};
+
+function iconVariants(id: SocialLink['id']): Variants {
+  return {
+    rest: { scale: 1, rotate: 0 },
+    hover: {
+      scale: 1.16,
+      rotate: id === 'github' ? -9 : 9,
+      transition: { type: 'spring', stiffness: 520, damping: 12 },
+    },
+  };
+}
+
 /** Floating traffic buttons pinned to the bottom-left of the main app shell. */
 export default function FloatingSocialLinks() {
   return (
     <nav className="floating-social" aria-label="关注作者">
       {SOCIAL_LINKS.map((link) => (
-        <a
+        <motion.a
           key={link.id}
           className={`floating-social-link is-${link.id}`}
           href={link.href}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={link.hint}
+          variants={linkVariants}
+          initial="rest"
+          animate="rest"
+          whileHover="hover"
+          whileTap="tap"
         >
-          <span className="floating-social-icon" aria-hidden="true">
+          <motion.span className="floating-social-icon" aria-hidden="true" variants={iconVariants(link.id)}>
             {link.id === 'github' ? <GithubFilled /> : <BilibiliFilled />}
-          </span>
+          </motion.span>
           <span className="floating-social-label">{link.label}</span>
-        </a>
+        </motion.a>
       ))}
     </nav>
   );

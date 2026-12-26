@@ -2,11 +2,11 @@
 
 ## 1. 主界面（工具中心）注意事项
 
-- 用户要求「注意事项」提示**位于主界面最顶部**（`src/app/ToolLauncher.tsx` 中 `.tool-notice` 在 `.tool-launcher-head` 之前），打开即可见，不能放在卡片下方。
+- 用户要求「注意事项」提示放在工具中心**底部**（`src/app/ToolLauncher.tsx` 中 `.tool-notice` 位于 `.tool-categories` 卡片区之后，与内容列同宽 960px 居中，距卡片 40px），首页滚动到底部可见，不放在顶部或侧边。
 - 选择器 `.tool-launcher .tool-notice`：`role="note"`、有警示图标、标题「注意事项」。
 - 文案强调：本工具仅供娱乐、创作与学习，生成内容均为虚构；严禁用于诈骗、伪造证据、冒充他人、造谣诽谤等违法违规用途；滥用后果自负。
-- 样式在 `src/app/app.css` 的 `.tool-notice*`（暖色警示卡片 `#fffaf0` / `#ffe1b0`，`margin: 0 auto 24px`，max-width 960）。
-- Playwright 检查：`await page.goto('chrome-extension://<id>/app.html')` 等 `.tool-launcher`；断言 `.tool-notice` 存在、可见且 `box.y` 小于 `.tool-launcher-head` 的 y。
+- 样式在 `src/app/app.css` 的 `.tool-notice*`（暖色警示卡片 `#fffaf0` / `#ffe1b0`，`max-width: 960px; margin: 40px auto 0`）。
+- Playwright 检查：`await page.goto('chrome-extension://<id>/app.html')` 等 `.tool-launcher`；1440 / 1280 / 1024 / 1000 宽度下断言 `.tool-notice` 存在且在 `.tool-categories` 下方（`notice.y >= categories.bottom + 20`）、与内容列左右对齐、无横向溢出；滚动到 `.tool-launcher` 底部后提示完整可见。
 
 ## 2. 开源协议、免责声明与 README
 

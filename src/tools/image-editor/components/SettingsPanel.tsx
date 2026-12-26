@@ -1,5 +1,6 @@
-import { Button, InputNumber, Segmented, Switch } from 'antd';
+import { Button, InputNumber, Segmented, Slider, Switch } from 'antd';
 import { DownloadOutlined } from '@ant-design/icons';
+import { motion } from 'motion/react';
 
 import { formatFileSize } from '@/shared/lib/format';
 
@@ -15,13 +16,89 @@ import {
   describeImageType,
   formatQualitySummary,
 } from '../exportImage';
+import { CROP_SHAPE_OPTIONS } from '../shapes';
+import { IMAGE_ACCENT } from '../theme';
 import type {
   CropRect,
+  CropShape,
   ImageExportFormat,
   LoadedImage,
   RatioPresetId,
   Size,
 } from '../types';
+
+const BURST_COLORS = [IMAGE_ACCENT, '#a78bfa', '#f59e0b', '#ef4444', '#3b82f6', '#ec4899', '#c084fc'];
+
+/** Playful one-shot confetti burst fired from the export button on success. */
+function ExportBurst() {
+  const particles = Array.from({ length: 16 }, (_, index) => {
+    const angle = (Math.PI * 2 * index) / 16;
+    const distance = 44 + (index % 4) * 12;
+    const size = index % 3 === 0 ? 7 : 5;
+    return {
+      id: index,
+      dx: Math.cos(angle) * distance,
+      dy: Math.sin(angle) * distance - 10,
+      rotate: (index % 2 === 0 ? 1 : -1) * (80 + (index % 5) * 40),
+      color: BURST_COLORS[index % BURST_COLORS.length] ?? IMAGE_ACCENT,
+      size,
+      round: index % 4 === 0,
+      delay: (index % 4) * 0.02,
+    };
+  });
+
+  return (
+    <div className="image-export-burst" aria-hidden="true">
+      {particles.map((particle) => (
+        <motion.span
+          key={particle.id}
+          className={`image-export-burst-particle${particle.round ? ' is-round' : ''}`}
+          style={{
+            width: particle.size,
+            height: particle.size,
+            marginLeft: -particle.size / 2,
+            marginTop: -particle.size / 2,
+            backgroundColor: particle.color,
+          }}
+          initial={{ x: 0, y: 0, scale: 0.4, opacity: 1, rotate: 0 }}
+          animate={{
+            x: particle.dx,
+            y: [0, particle.dy, particle.dy + 28],
+            scale: [0.5, 1, 0.7],
+            opacity: [1, 1, 0],
+            rotate: particle.rotate,
+          }}
+          transition={{ duration: 0.8, delay: particle.delay, ease: [0.16, 1, 0.3, 1] }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Minimal outline icon matching each crop shape. */
+function ShapeIcon({ shape }: { shape: CropShape }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {shape === 'rect' && <rect x="3.5" y="5.5" width="17" height="13" rx="0.5" />}
+      {shape === 'rounded' && <rect x="3.5" y="5.5" width="17" height="13" rx="4" />}
+      {shape === 'circle' && <circle cx="12" cy="12" r="7.8" />}
+      {shape === 'ellipse' && <ellipse cx="12" cy="12" rx="8.8" ry="6.2" />}
+      {shape === 'heart' && (
+        <path d="M12 20.3C7.2 16.8 3 13.5 3 9.2 3 6.2 5.3 4 8.1 4c1.7 0 3.1 1 3.9 2.5C12.8 5 14.2 4 15.9 4 18.7 4 21 6.2 21 9.2c0 4.3-4.2 7.6-9 11.1Z" />
+      )}
+    </svg>
+  );
+}
 
 const FORMAT_OPTIONS: Array<{ label: string; value: ImageExportFormat }> = [
   { label: 'PNG', value: 'png' },
@@ -50,6 +127,10 @@ interface SettingsPanelProps {
   output: Size;
   lockOutputRatio: boolean;
   format: ImageExportFormat;
+  shape: CropShape;
+  cornerRadius: number;
+  /** Incremented after each successful export to replay the confetti burst. */
+  burstKey: number;
   exporting: boolean;
   onRatioChange: (id: RatioPresetId) => void;
   onResetCrop: () => void;
@@ -58,6 +139,8 @@ interface SettingsPanelProps {
   onLockOutputRatioChange: (locked: boolean) => void;
   onScalePreset: (scale: number) => void;
   onFormatChange: (format: ImageExportFormat) => void;
+  onShapeChange: (shape: CropShape) => void;
+  onCornerRadiusChange: (value: number) => void;
   onExport: () => void;
 }
 
@@ -74,6 +157,9 @@ export default function SettingsPanel({
   output,
   lockOutputRatio,
   format,
+  shape,
+  cornerRadius,
+  burstKey,
   exporting,
   onRatioChange,
   onResetCrop,
@@ -82,6 +168,8 @@ export default function SettingsPanel({
   onLockOutputRatioChange,
   onScalePreset,
   onFormatChange,
+  onShapeChange,
+  onCornerRadiusChange,
   onExport,
 }: SettingsPanelProps) {
   const sizeError = image ? validateOutputSize(output.width, output.height) : null;
@@ -95,25 +183,25 @@ export default function SettingsPanel({
   };
 
   return (
-    <aside className="form-panel">
+    <aside className="form-panel image-settings">
       <div className="form-scroll">
         <section className="panel-section">
           <div className="panel-section-head">
             <span className="panel-section-title">原图</span>
           </div>
           {image ? (
-            <dl className="image-info-list">
-              <dt>文件名</dt>
-              <dd title={image.name}>{image.name}</dd>
-              <dt>尺寸</dt>
-              <dd>
-                {image.width} × {image.height} px
-              </dd>
-              <dt>格式</dt>
-              <dd>{describeImageType(image.type, image.name)}</dd>
-              <dt>大小</dt>
-              <dd>{formatFileSize(image.size)}</dd>
-            </dl>
+            <div className="image-origin">
+              <div className="image-origin-name" title={image.name}>
+                {image.name}
+              </div>
+              <div className="image-origin-meta">
+                <span className="image-file-tag">{describeImageType(image.type, image.name)}</span>
+                <span className="image-file-tag">
+                  {image.width} × {image.height} px
+                </span>
+                <span className="image-file-tag">{formatFileSize(image.size)}</span>
+              </div>
+            </div>
           ) : (
             <div className="image-empty-hint">
               还没有选择图片。点击中间区域上传，或把图片拖拽、粘贴到画布中，即可开始裁剪。
@@ -139,20 +227,71 @@ export default function SettingsPanel({
               {RATIO_OPTIONS.map((option) => {
                 const active = ratioId === option.id;
                 return (
-                  <button
+                  <motion.button
                     key={option.id}
                     type="button"
                     className={`image-chip${active ? ' is-active' : ''}`}
                     disabled={!image}
                     aria-pressed={active}
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.92 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 24 }}
                     onClick={() => onRatioChange(option.id)}
                   >
                     {option.label}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
           </div>
+          <div className="field">
+            <label className="field-label">形状</label>
+            <div className="image-shape-grid">
+              {CROP_SHAPE_OPTIONS.map((option) => {
+                const active = shape === option.id;
+                return (
+                  <motion.button
+                    key={option.id}
+                    type="button"
+                    className={`image-chip image-shape-chip${active ? ' is-active' : ''}`}
+                    disabled={!image}
+                    title={option.label}
+                    aria-label={option.label}
+                    aria-pressed={active}
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.94 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+                    onClick={() => onShapeChange(option.id)}
+                  >
+                    <motion.span
+                      className="image-shape-chip-icon"
+                      animate={{ scale: active ? 1.14 : 1 }}
+                      transition={{ type: 'spring', stiffness: 480, damping: 13 }}
+                    >
+                      <ShapeIcon shape={option.id} />
+                    </motion.span>
+                    <span className="image-shape-chip-label">{option.label}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+          {shape === 'rounded' && (
+            <div className="field image-corner-field">
+              <label className="field-label">
+                圆角大小
+                <span className="field-value">{cornerRadius}%</span>
+              </label>
+              <Slider
+                min={0}
+                max={50}
+                value={cornerRadius}
+                disabled={!image}
+                tooltip={{ formatter: (value) => `${value}%` }}
+                onChange={onCornerRadiusChange}
+              />
+            </div>
+          )}
           <div className="image-crop-stats">
             <span>
               选区{' '}
@@ -165,7 +304,7 @@ export default function SettingsPanel({
             </span>
           </div>
           <div className="editor-note">
-            在画布中拖动选区内部移动位置，拖动 8 个手柄改变大小，也可用 ← ↑ ↓ → 微调（快捷键说明见预览区右侧）；选区铺满整图时需先缩小才能移动；切换比例会在整张图片内居中取最大选区，固定比例下缩放自动保持比例。
+            拖动选区或手柄调整裁剪；非矩形形状内切于选区，形状外区域导出为透明（JPG / BMP 为白色）；圆形自动锁定 1:1 比例，切换到其他比例会改为椭圆。
           </div>
         </section>
 
@@ -221,21 +360,24 @@ export default function SettingsPanel({
             {SCALE_PRESETS.map((scale) => {
               const active = image !== null && matchesScale(scale);
               return (
-                <button
+                <motion.button
                   key={scale}
                   type="button"
                   className={`image-chip${active ? ' is-active' : ''}`}
                   disabled={!image}
                   aria-pressed={active}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 24 }}
                   onClick={() => onScalePreset(scale)}
                 >
                   {Math.round(scale * 100)}%
-                </button>
+                </motion.button>
               );
             })}
           </div>
           <div className="editor-note">
-            默认输出尺寸等于裁剪区域（<b>100%</b>）；百分比按裁剪区域的像素尺寸缩放，放大超过 100% 会损失清晰度。
+            默认输出等于裁剪尺寸（<b>100%</b>）；百分比按裁剪尺寸缩放，放大超过 100% 会变模糊。
           </div>
           {sizeError && <div className="image-error-note">{sizeError}</div>}
         </section>
@@ -258,6 +400,7 @@ export default function SettingsPanel({
       </div>
 
       <div className="form-footer">
+        {burstKey > 0 && <ExportBurst key={burstKey} />}
         {image ? (
           <div className="image-export-summary">
             <span>

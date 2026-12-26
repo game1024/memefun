@@ -1,5 +1,8 @@
 export type ImageExportFormat = 'png' | 'jpeg' | 'webp' | 'avif' | 'gif' | 'bmp';
 
+/** Shape of the cropped area; everything outside it becomes transparent. */
+export type CropShape = 'rect' | 'rounded' | 'circle' | 'ellipse' | 'heart';
+
 /** Crop rectangle in source-image pixel coordinates. */
 export interface CropRect {
   x: number;
@@ -28,4 +31,7 @@ export interface Size {
 
 export interface EditorSettings {
   format: ImageExportFormat;
+  shape: CropShape;
+  /** Corner radius for the 'rounded' shape, as a percentage (0-50) of the shorter side. */
+  cornerRadius: number;
 }

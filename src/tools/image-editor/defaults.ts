@@ -1,9 +1,12 @@
+import { isCropShape } from './shapes';
 import type { EditorSettings, ImageExportFormat } from './types';
 
 export const SETTINGS_STORAGE_KEY = 'memefun:image-editor:settings:v1';
 
 export const DEFAULT_SETTINGS: EditorSettings = {
   format: 'png',
+  shape: 'rect',
+  cornerRadius: 20,
 };
 
 export function isImageExportFormat(value: unknown): value is ImageExportFormat {
@@ -18,8 +21,9 @@ export function isImageExportFormat(value: unknown): value is ImageExportFormat 
 }
 
 /**
- * Loads the preferred export format. Older versions also stored a quality
- * value, which is ignored now that lossy formats always encode at 100%.
+ * Loads the preferred export format and crop shape. Older versions only
+ * stored a format (and before that a quality value); missing fields fall back
+ * to defaults so old stored settings keep working.
  */
 export function loadSettings(): EditorSettings {
   try {
@@ -29,9 +33,15 @@ export function loadSettings(): EditorSettings {
     const parsed = JSON.parse(raw) as Record<string, unknown> | null;
     if (!parsed || typeof parsed !== 'object') return DEFAULT_SETTINGS;
 
-    return {
-      format: isImageExportFormat(parsed.format) ? parsed.format : DEFAULT_SETTINGS.format,
-    };
+    const format = isImageExportFormat(parsed.format) ? parsed.format : DEFAULT_SETTINGS.format;
+    const shape = isCropShape(parsed.shape) ? parsed.shape : DEFAULT_SETTINGS.shape;
+    const radiusValue =
+      typeof parsed.cornerRadius === 'number' ? parsed.cornerRadius : Number(parsed.cornerRadius);
+    const cornerRadius = Number.isFinite(radiusValue)
+      ? Math.min(50, Math.max(0, Math.round(radiusValue)))
+      : DEFAULT_SETTINGS.cornerRadius;
+
+    return { format, shape, cornerRadius };
   } catch {
     return DEFAULT_SETTINGS;
   }

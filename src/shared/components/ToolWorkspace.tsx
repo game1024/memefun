@@ -3,12 +3,13 @@ import type { ReactNode } from 'react';
 import '../styles/workspace.css';
 
 interface ToolWorkspaceProps {
-  guide: ReactNode;
+  /** Optional left-hand guide column; omit for WYSIWYG tools. */
+  guide?: ReactNode;
   preview: ReactNode;
   settings: ReactNode;
 }
 
-/** Standard three-column tool layout: guide | phone preview | settings form. */
+/** Standard tool layout: optional guide | preview | settings form. */
 export default function ToolWorkspace({ guide, preview, settings }: ToolWorkspaceProps) {
   return (
     <main className="app-main">

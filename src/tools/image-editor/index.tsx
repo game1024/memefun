@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { App as AntdApp } from 'antd';
+import { App as AntdApp, ConfigProvider } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { usePersistConfig } from '@/shared/hooks/usePersistConfig';
 import { formatFileSize } from '@/shared/lib/format';
 
-import GuidePanel from './components/GuidePanel';
 import ImageWorkbench from './components/ImageWorkbench';
 import SettingsPanel from './components/SettingsPanel';
 import {
@@ -27,8 +26,10 @@ import {
   renderProcessedImage,
 } from './exportImage';
 import { ImageLoadError, describeImageLoadError, loadImageFile } from './imageFile';
+import { IMAGE_ACCENT, IMAGE_ACCENT_STRONG } from './theme';
 import type {
   CropRect,
+  CropShape,
   EditorSettings,
   ImageExportFormat,
   LoadedImage,
@@ -50,6 +51,7 @@ export default function ImageEditorTool() {
   const [settings, setSettings] = useState<EditorSettings>(loadSettings);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportBurst, setExportBurst] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const loadSeqRef = useRef(0);
 
@@ -72,10 +74,16 @@ export default function ImageEditorTool() {
       const loaded = await loadImageFile(file);
       if (loadSeqRef.current !== seq) return;
 
+      const useCircle = settings.shape === 'circle';
+      const fullImage: CropRect = { x: 0, y: 0, width: loaded.width, height: loaded.height };
+      const initialCrop = useCircle
+        ? fitRatio(fullImage, 1, loaded.width, loaded.height)
+        : fullImage;
+
       setImage(loaded);
-      setCrop({ x: 0, y: 0, width: loaded.width, height: loaded.height });
-      setRatioId('free');
-      setOutput({ width: loaded.width, height: loaded.height });
+      setCrop(initialCrop);
+      setRatioId(useCircle ? '1:1' : 'free');
+      setOutput({ width: initialCrop.width, height: initialCrop.height });
       setSizeTouched(false);
       setLockOutputRatio(true);
 
@@ -129,6 +137,10 @@ export default function ImageEditorTool() {
 
   const changeRatio = useMemoizedFn((next: RatioPresetId) => {
     if (!image) return;
+    if (settings.shape === 'circle' && next !== '1:1') {
+      // A circle needs a square crop; other ratios fall back to the flexible ellipse.
+      setSettings((prev) => ({ ...prev, shape: 'ellipse' }));
+    }
     setRatioId(next);
     const ratio = getRatioValue(next, image.width, image.height);
     if (ratio === null) return;
@@ -140,17 +152,28 @@ export default function ImageEditorTool() {
 
   const resetCrop = useMemoizedFn(() => {
     if (!image) return;
+    const fullImage: CropRect = { x: 0, y: 0, width: image.width, height: image.height };
+    if (settings.shape === 'circle') {
+      setRatioId('1:1');
+      applyCrop(fitRatio(fullImage, 1, image.width, image.height));
+      return;
+    }
     setRatioId('free');
-    applyCrop({ x: 0, y: 0, width: image.width, height: image.height });
+    applyCrop(fullImage);
   });
 
   const resetAll = useMemoizedFn(() => {
     if (!image) return;
-    setRatioId('free');
+    const fullImage: CropRect = { x: 0, y: 0, width: image.width, height: image.height };
+    const nextCrop =
+      settings.shape === 'circle'
+        ? fitRatio(fullImage, 1, image.width, image.height)
+        : fullImage;
+    setRatioId(settings.shape === 'circle' ? '1:1' : 'free');
     setLockOutputRatio(true);
     setSizeTouched(false);
-    setCrop({ x: 0, y: 0, width: image.width, height: image.height });
-    setOutput({ width: image.width, height: image.height });
+    setCrop(nextCrop);
+    setOutput({ width: nextCrop.width, height: nextCrop.height });
   });
 
   const changeOutputWidth = useMemoizedFn((value: number) => {
@@ -196,6 +219,23 @@ export default function ImageEditorTool() {
     setSettings((prev) => ({ ...prev, format }));
   });
 
+  const changeShape = useMemoizedFn((shape: CropShape) => {
+    setSettings((prev) => ({ ...prev, shape }));
+    // 圆形 always uses a 1:1 square crop so the output is a true circle.
+    if (shape === 'circle' && image) {
+      setRatioId('1:1');
+      const fullImage: CropRect = { x: 0, y: 0, width: image.width, height: image.height };
+      applyCrop(fitRatio(fullImage, 1, image.width, image.height));
+    }
+  });
+
+  const changeCornerRadius = useMemoizedFn((value: number) => {
+    setSettings((prev) => ({
+      ...prev,
+      cornerRadius: Math.min(50, Math.max(0, Math.round(value))),
+    }));
+  });
+
   const handleExport = useMemoizedFn(async () => {
     if (!image) return;
     const sizeError = validateOutputSize(output.width, output.height);
@@ -215,10 +255,13 @@ export default function ImageEditorTool() {
         width: output.width,
         height: output.height,
         format: settings.format,
+        shape: settings.shape,
+        cornerRadius: settings.cornerRadius,
       });
       const actualFormat = formatFromMime(mime, settings.format);
       const fileName = buildOutputFileName(image.name, output.width, output.height, actualFormat);
       downloadBlob(blob, fileName);
+      setExportBurst((count) => count + 1);
 
       if (actualFormat !== settings.format) {
         message.warning(
@@ -243,51 +286,68 @@ export default function ImageEditorTool() {
       !isFullCrop(crop, image.width, image.height));
 
   return (
-    <>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,image/*"
-        hidden
-        onChange={handleInputChange}
-      />
-      <ToolWorkspace
-        guide={<GuidePanel />}
-        preview={
-          <ImageWorkbench
-            image={image}
-            crop={crop}
-            ratio={image ? getRatioValue(ratioId, image.width, image.height) : null}
-            loading={loading}
-            canReset={canReset}
-            onCropChange={applyCrop}
-            onChooseFile={chooseFile}
-            onDropFile={(file) => {
-              void openFile(file);
-            }}
-            onReset={resetAll}
-          />
-        }
-        settings={
-          <SettingsPanel
-            image={image}
-            crop={crop}
-            ratioId={ratioId}
-            output={output}
-            lockOutputRatio={lockOutputRatio}
-            format={settings.format}
-            exporting={exporting}
-            onRatioChange={changeRatio}
-            onResetCrop={resetCrop}
-            onOutputWidthChange={changeOutputWidth}
-            onOutputHeightChange={changeOutputHeight}
-            onLockOutputRatioChange={changeLockOutputRatio}
-            onScalePreset={applyScalePreset}
-            onFormatChange={changeFormat}
-            onExport={handleExport}
-          />
-        }
-      />
-    </>
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: IMAGE_ACCENT,
+          colorPrimaryHover: IMAGE_ACCENT_STRONG,
+          colorLink: IMAGE_ACCENT,
+          colorInfo: IMAGE_ACCENT,
+        },
+      }}
+    >
+      <div className="image-theme">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,image/*"
+          hidden
+          onChange={handleInputChange}
+        />
+        <ToolWorkspace
+          preview={
+            <ImageWorkbench
+              image={image}
+              crop={crop}
+              ratio={image ? getRatioValue(ratioId, image.width, image.height) : null}
+              shape={settings.shape}
+              cornerRadius={settings.cornerRadius}
+              loading={loading}
+              canReset={canReset}
+              onCropChange={applyCrop}
+              onChooseFile={chooseFile}
+              onDropFile={(file) => {
+                void openFile(file);
+              }}
+              onReset={resetAll}
+            />
+          }
+          settings={
+            <SettingsPanel
+              image={image}
+              crop={crop}
+              ratioId={ratioId}
+              output={output}
+              lockOutputRatio={lockOutputRatio}
+              format={settings.format}
+              shape={settings.shape}
+              cornerRadius={settings.cornerRadius}
+              burstKey={exportBurst}
+              exporting={exporting}
+              onRatioChange={changeRatio}
+              onResetCrop={resetCrop}
+              onOutputWidthChange={changeOutputWidth}
+              onOutputHeightChange={changeOutputHeight}
+              onLockOutputRatioChange={changeLockOutputRatio}
+              onScalePreset={applyScalePreset}
+              onFormatChange={changeFormat}
+              onShapeChange={changeShape}
+              onCornerRadiusChange={changeCornerRadius}
+              onExport={handleExport}
+            />
+          }
+        />
+      </div>
+    </ConfigProvider>
   );
 }

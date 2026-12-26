@@ -76,6 +76,10 @@ body {
   transform: translateX(-50%);
 }
 
+.header-tool-name-text {
+  display: inline-block;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -160,7 +164,7 @@ body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 48px clamp(24px, 6vw, 96px) 64px;
+  padding: 40px clamp(24px, 6vw, 96px) 64px;
   background:
     radial-gradient(circle at 1px 1px, rgba(31, 41, 55, 0.06) 1px, transparent 0) 0 0 / 18px
       18px,
@@ -277,14 +281,12 @@ body {
   cursor: pointer;
   transition:
     border-color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
+    box-shadow 0.15s ease;
 }
 
 .tool-card:hover:not(:disabled) {
   border-color: #b9dfc8;
-  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.08);
-  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(16, 24, 40, 0.1);
 }
 
 .tool-card:disabled {
@@ -418,7 +420,7 @@ body {
   display: flex;
   gap: 10px;
   max-width: 960px;
-  margin: 0 auto 24px;
+  margin: 40px auto 0;
   padding: 14px 16px;
   font-size: 12.5px;
   line-height: 1.65;
@@ -456,6 +458,30 @@ body {
   justify-content: center;
 }
 
+.tool-loading-dots {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+}
+
+.tool-loading-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--wc-green);
+  border-radius: 50%;
+}
+
+/* Each routed page (launcher or tool) fills the shell below the header. */
+.app-page {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 /* ---------- Floating social links ---------- */
 
 .floating-social {
@@ -491,21 +517,15 @@ body {
     0 2px 6px rgba(15, 23, 42, 0.12);
   pointer-events: auto;
   transition:
-    transform 0.18s ease,
     box-shadow 0.18s ease,
     filter 0.18s ease;
 }
 
 .floating-social-link:hover {
   filter: brightness(1.08);
-  transform: translateY(-2px);
   box-shadow:
     0 10px 24px rgba(15, 23, 42, 0.24),
     0 2px 6px rgba(15, 23, 42, 0.14);
-}
-
-.floating-social-link:active {
-  transform: translateY(0) scale(0.97);
 }
 
 .floating-social-link:focus-visible {

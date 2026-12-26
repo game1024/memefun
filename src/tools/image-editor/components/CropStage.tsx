@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useSize } from 'ahooks';
-import { Image as KonvaImage, Layer, Line, Rect, Stage } from 'react-konva';
+import { motion } from 'motion/react';
+import { Image as KonvaImage, Layer, Line, Rect, Shape, Stage } from 'react-konva';
 
 import {
   clamp,
@@ -14,7 +15,9 @@ import {
   type HandleId,
   type NudgeDirection,
 } from '../crop';
-import type { CropRect, LoadedImage } from '../types';
+import { traceCropShape } from '../shapes';
+import { IMAGE_ACCENT } from '../theme';
+import type { CropRect, CropShape, LoadedImage } from '../types';
 
 /** Space kept around the fitted image so edge handles stay inside the viewport. */
 const FIT_PADDING = 20;
@@ -50,7 +53,15 @@ interface CropStageProps {
   crop: CropRect;
   /** Locked crop aspect ratio (width / height), or null for free resizing. */
   ratio: number | null;
+  shape: CropShape;
+  /** Rounded-rectangle radius as a percentage (0-50) of the shorter side. */
+  cornerRadius: number;
   onCropChange: (crop: CropRect) => void;
+}
+
+/** Konva's Context wraps the native 2D context; custom paths need the latter. */
+function nativeContextOf(context: unknown): CanvasRenderingContext2D {
+  return (context as { _context: CanvasRenderingContext2D })._context;
 }
 
 interface DragSession {
@@ -65,7 +76,14 @@ interface DragSession {
  * visual; pointer handling lives on the wrapper div so mouse, touch and pen
  * drags share one deterministic hit-test / resize path.
  */
-export default function CropStage({ image, crop, ratio, onCropChange }: CropStageProps) {
+export default function CropStage({
+  image,
+  crop,
+  ratio,
+  shape,
+  cornerRadius,
+  onCropChange,
+}: CropStageProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const size = useSize(wrapperRef);
   const dragRef = useRef<DragSession | null>(null);
@@ -320,9 +338,38 @@ export default function CropStage({ image, crop, ratio, onCropChange }: CropStag
     { id: 'w', x: selection.x, y: midY },
   ];
 
-  const showGrid = selection.width >= 48 && selection.height >= 48;
+  const showGrid = shape === 'rect' && selection.width >= 48 && selection.height >= 48;
+  const cornerRatio = clamp(cornerRadius / 100, 0, 0.5);
   const badgeLeft = clamp(selection.x + 8, 6, Math.max(6, stageWidth - 104));
   const badgeTop = clamp(selection.y + 8, 6, Math.max(6, stageHeight - 32));
+
+  // Custom canvas paths for the mask and outline (shared with the exporter).
+  const drawMask = (context: unknown) => {
+    const native = nativeContextOf(context);
+    native.save();
+    native.beginPath();
+    native.rect(0, 0, stageWidth, stageHeight);
+    traceCropShape(native, selection.x, selection.y, selection.width, selection.height, shape, cornerRatio);
+    native.fillStyle = MASK_COLOR;
+    native.fill('evenodd');
+    native.restore();
+  };
+
+  const drawOutline = (context: unknown) => {
+    const native = nativeContextOf(context);
+    native.save();
+    native.beginPath();
+    traceCropShape(native, selection.x, selection.y, selection.width, selection.height, shape, cornerRatio);
+    native.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+    native.lineWidth = 3;
+    native.stroke();
+    native.beginPath();
+    traceCropShape(native, selection.x, selection.y, selection.width, selection.height, shape, cornerRatio);
+    native.strokeStyle = '#ffffff';
+    native.lineWidth = 1.5;
+    native.stroke();
+    native.restore();
+  };
 
   return (
     <div
@@ -348,47 +395,10 @@ export default function CropStage({ image, crop, ratio, onCropChange }: CropStag
                 height={displayHeight}
               />
 
-              {/* Dimmed area outside the crop selection. */}
-              <Rect x={0} y={0} width={stageWidth} height={Math.max(0, selection.y)} fill={MASK_COLOR} />
-              <Rect
-                x={0}
-                y={bottom}
-                width={stageWidth}
-                height={Math.max(0, stageHeight - bottom)}
-                fill={MASK_COLOR}
-              />
-              <Rect
-                x={0}
-                y={selection.y}
-                width={Math.max(0, selection.x)}
-                height={selection.height}
-                fill={MASK_COLOR}
-              />
-              <Rect
-                x={right}
-                y={selection.y}
-                width={Math.max(0, stageWidth - right)}
-                height={selection.height}
-                fill={MASK_COLOR}
-              />
-
-              {/* Selection border: dark halo + crisp white line for contrast. */}
-              <Rect
-                x={selection.x}
-                y={selection.y}
-                width={selection.width}
-                height={selection.height}
-                stroke="rgba(15, 23, 42, 0.45)"
-                strokeWidth={3}
-              />
-              <Rect
-                x={selection.x}
-                y={selection.y}
-                width={selection.width}
-                height={selection.height}
-                stroke="#ffffff"
-                strokeWidth={1.5}
-              />
+              {/* Dimmed area outside the crop shape (even-odd hole across the stage). */}
+              <Shape sceneFunc={drawMask} />
+              {/* Shape outline: dark halo + crisp white line for contrast. */}
+              <Shape sceneFunc={drawOutline} />
 
               {showGrid && (
                 <>
@@ -443,7 +453,7 @@ export default function CropStage({ image, crop, ratio, onCropChange }: CropStag
                   width={HANDLE_SIZE}
                   height={HANDLE_SIZE}
                   fill="#ffffff"
-                  stroke="#07c160"
+                  stroke={IMAGE_ACCENT}
                   strokeWidth={2}
                   cornerRadius={2}
                   shadowColor="rgba(15, 23, 42, 0.35)"
@@ -457,8 +467,16 @@ export default function CropStage({ image, crop, ratio, onCropChange }: CropStag
             {crop.width} × {crop.height}
           </div>
           {hint && (
-            <div className="image-crop-hint" role="status">
-              {hint}
+            <div className="image-crop-hint-anchor">
+              <motion.div
+                className="image-crop-hint"
+                role="status"
+                initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 26 }}
+              >
+                {hint}
+              </motion.div>
             </div>
           )}
         </>

@@ -2,7 +2,8 @@ import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 
 import { canvasToBmpBlob } from '@/shared/lib/bmp';
 
-import type { CropRect, ImageExportFormat } from './types';
+import { traceCropShape } from './shapes';
+import type { CropRect, CropShape, ImageExportFormat } from './types';
 
 export const FORMAT_MIME: Record<ImageExportFormat, string> = {
   png: 'image/png',
@@ -50,6 +51,9 @@ export interface RenderImageOptions {
   width: number;
   height: number;
   format: ImageExportFormat;
+  shape: CropShape;
+  /** Rounded-rectangle radius as a percentage (0-50) of the shorter side. */
+  cornerRadius: number;
 }
 
 export interface RenderedImage {
@@ -64,7 +68,7 @@ export interface RenderedImage {
  * resolution. Formats without an alpha channel get a white background.
  */
 function createProcessedCanvas(options: RenderImageOptions): HTMLCanvasElement {
-  const { image, crop, width, height, format } = options;
+  const { image, crop, width, height, format, shape, cornerRadius } = options;
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -79,7 +83,18 @@ function createProcessedCanvas(options: RenderImageOptions): HTMLCanvasElement {
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, width, height);
   }
-  context.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, width, height);
+
+  if (shape !== 'rect') {
+    // Clip to the chosen shape: pixels outside stay transparent (or white for JPG/BMP).
+    context.save();
+    context.beginPath();
+    traceCropShape(context, 0, 0, width, height, shape, cornerRadius / 100);
+    context.clip();
+    context.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, width, height);
+    context.restore();
+  } else {
+    context.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, width, height);
+  }
   return canvas;
 }
 

@@ -1,5 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { Button, Spin } from 'antd';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   FileImageOutlined,
   MacCommandOutlined,
@@ -9,7 +10,7 @@ import {
 
 import { formatFileSize } from '@/shared/lib/format';
 
-import type { CropRect, LoadedImage } from '../types';
+import type { CropRect, CropShape, LoadedImage } from '../types';
 import CropStage from './CropStage';
 
 interface ImageWorkbenchProps {
@@ -17,6 +18,8 @@ interface ImageWorkbenchProps {
   crop: CropRect;
   /** Locked crop aspect ratio, or null for free resizing. */
   ratio: number | null;
+  shape: CropShape;
+  cornerRadius: number;
   loading: boolean;
   canReset: boolean;
   onCropChange: (crop: CropRect) => void;
@@ -47,6 +50,8 @@ export default function ImageWorkbench({
   image,
   crop,
   ratio,
+  shape,
+  cornerRadius,
   loading,
   canReset,
   onCropChange,
@@ -129,16 +134,38 @@ export default function ImageWorkbench({
           </div>
 
           {image ? (
-            <CropStage image={image} crop={crop} ratio={ratio} onCropChange={onCropChange} />
+            <CropStage
+              image={image}
+              crop={crop}
+              ratio={ratio}
+              shape={shape}
+              cornerRadius={cornerRadius}
+              onCropChange={onCropChange}
+            />
           ) : (
-            <button
+            <motion.button
               type="button"
               className={`image-dropzone${dragOver ? ' is-dragover' : ''}`}
               onClick={onChooseFile}
+              whileHover={{ scale: 1.008 }}
+              whileTap={{ scale: 0.995 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 26 }}
             >
-              <span className="image-dropzone-icon">
+              <motion.span
+                className="image-dropzone-icon"
+                animate={
+                  dragOver
+                    ? { y: -6, scale: 1.14, rotate: -6 }
+                    : { y: [0, -5, 0], scale: 1, rotate: 0 }
+                }
+                transition={
+                  dragOver
+                    ? { type: 'spring', stiffness: 480, damping: 13 }
+                    : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
+                }
+              >
                 <FileImageOutlined />
-              </span>
+              </motion.span>
               <span className="image-dropzone-title">点击、拖拽或粘贴图片到这里</span>
               <span className="image-dropzone-desc">
                 支持 PNG、JPG、WebP、GIF、BMP、AVIF，单张不超过 50MB
@@ -147,27 +174,57 @@ export default function ImageWorkbench({
               <span className="image-dropzone-hint">
                 也可以直接按 Ctrl / Cmd + V 粘贴剪贴板中的图片
               </span>
-            </button>
+            </motion.button>
           )}
 
-          {dragOver && image && (
-            <div className="image-drop-overlay">
-              <SwapOutlined />
-              <span>松开以替换当前图片</span>
-            </div>
-          )}
+          <AnimatePresence>
+            {dragOver && image && (
+              <motion.div
+                key="drop-overlay"
+                className="image-drop-overlay"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+              >
+                <motion.span
+                  animate={{ y: [0, -5, 0] }}
+                  transition={{ duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <SwapOutlined />
+                </motion.span>
+                <span>松开以替换当前图片</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {loading && (
-            <div className="image-loading-overlay">
-              <Spin size="large" />
-              <span>正在读取图片…</span>
-            </div>
-          )}
+          <AnimatePresence>
+            {loading && (
+              <motion.div
+                key="loading-overlay"
+                className="image-loading-overlay"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                <Spin size="large" />
+                <span>正在读取图片…</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
       {image && (
-        <aside className="image-shortcut-rail" role="note" aria-label="键盘快捷键">
+        <motion.aside
+          className="image-shortcut-rail"
+          role="note"
+          aria-label="键盘快捷键"
+          initial={{ opacity: 0, x: 18 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 28, delay: 0.05 }}
+        >
           <div className="image-shortcut-rail-title">
             <MacCommandOutlined />
             <span>快捷键</span>
@@ -197,7 +254,7 @@ export default function ImageWorkbench({
               <ArrowKeyCluster />
             </span>
           </div>
-        </aside>
+        </motion.aside>
       )}
     </div>
   );
