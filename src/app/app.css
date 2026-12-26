@@ -506,16 +506,26 @@ body {
   text-decoration: none;
 }
 
+.floating-social-item {
+  position: relative;
+  display: flex;
+  pointer-events: auto;
+}
+
 .floating-social-link {
   display: inline-flex;
   align-items: center;
   height: 42px;
   padding: 0 11px;
+  font: inherit;
+  border: 0;
   border-radius: 999px;
   box-shadow:
     0 8px 20px rgba(15, 23, 42, 0.18),
     0 2px 6px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
   pointer-events: auto;
+  appearance: none;
   transition:
     box-shadow 0.18s ease,
     filter 0.18s ease;
@@ -539,6 +549,14 @@ body {
 
 .floating-social-link.is-bilibili {
   background: linear-gradient(135deg, #ff8ab0 0%, #f25d94 100%);
+}
+
+.floating-social-link.is-wechat {
+  background: linear-gradient(135deg, #25d27b 0%, #07b95d 100%);
+}
+
+.floating-social-link.is-wechat:active {
+  filter: brightness(0.96);
 }
 
 .floating-social-icon {
@@ -575,8 +593,131 @@ body {
 }
 
 .floating-social-link:hover .floating-social-label,
-.floating-social-link:focus-visible .floating-social-label {
+.floating-social-link:focus-visible .floating-social-label,
+.floating-social-item.is-open .floating-social-label {
   max-width: 96px;
   margin-left: 8px;
   opacity: 1;
+}
+
+/* ---------- Floating WeChat QR card ---------- */
+
+.floating-qr {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 14px);
+  width: min(248px, calc(100vw - 84px));
+  padding: 15px 16px 13px;
+  color: var(--text-main);
+  background: #fff;
+  border: 1px solid rgba(16, 26, 20, 0.1);
+  border-radius: 18px;
+  box-shadow:
+    0 22px 52px rgba(15, 23, 42, 0.2),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+  transform-origin: left bottom;
+  pointer-events: auto;
+}
+
+.floating-qr::before {
+  position: absolute;
+  bottom: 15px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  content: '';
+  background: #fff;
+  border-bottom: 1px solid rgba(16, 26, 20, 0.1);
+  border-left: 1px solid rgba(16, 26, 20, 0.1);
+  transform: rotate(45deg);
+}
+
+.floating-qr-close {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 11px;
+  color: #8a9099;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.floating-qr-close:hover {
+  color: var(--text-main);
+  background: #f2f4f7;
+}
+
+.floating-qr-close:focus-visible {
+  outline: 2px solid var(--wc-green);
+  outline-offset: 1px;
+}
+
+.floating-qr-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 26px;
+}
+
+.floating-qr-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-main);
+}
+
+.floating-qr-title::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  content: '';
+  background: var(--wc-green);
+  border-radius: 50%;
+}
+
+.floating-qr-account {
+  padding-left: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-sub);
+}
+
+.floating-qr-code {
+  margin-top: 10px;
+  padding: 8px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(16, 24, 40, 0.06);
+}
+
+.floating-qr-code img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  user-select: none;
+}
+
+.floating-qr-hint {
+  margin: 9px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-sub);
+  text-align: center;
 }
