@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Button, Popover } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 
+import { useAppLanguage } from '@/i18n';
+
 import { AVATAR_PRESETS } from '../lib/avatarPresets';
 
 import '../styles/avatar.css';
@@ -17,11 +19,12 @@ export default function AvatarPresetPopover({
   onUpload,
   children,
 }: AvatarPresetPopoverProps) {
+  const { t } = useAppLanguage();
   const [open, setOpen] = useState(false);
 
   const content = (
     <div className="avatar-preset-popover">
-      <div className="avatar-preset-title">预置头像</div>
+      <div className="avatar-preset-title">{t('预置头像')}</div>
       <div className="avatar-preset-grid">
         {AVATAR_PRESETS.map((preset) => (
           <button
@@ -49,7 +52,7 @@ export default function AvatarPresetPopover({
           onUpload();
         }}
       >
-        上传图片
+        {t('上传图片')}
       </Button>
     </div>
   );

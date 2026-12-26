@@ -2,13 +2,13 @@ import { useRef, type ChangeEvent } from 'react';
 import { App as AntdApp, Button, Input, InputNumber, Popconfirm, Progress } from 'antd';
 import { CloseOutlined, DownloadOutlined, PlusOutlined } from '@ant-design/icons';
 
+import { useAppLanguage } from '@/i18n';
 import AvatarPresetPopover from '@/shared/components/AvatarPresetPopover';
 import ExportSettings from '@/shared/components/ExportSettings';
 import ImageEstimate from '@/shared/components/ImageEstimate';
 import PhoneStatusFields from '@/shared/components/PhoneStatusFields';
 import VideoEstimate from '@/shared/components/VideoEstimate';
 import { makePaletteAvatar } from '@/shared/lib/avatar';
-import { AVATAR_PRESETS } from '@/shared/lib/avatarPresets';
 import { readAvatarFile } from '@/shared/lib/image';
 import type { ExportFormat, ExportMode, ExportResolution } from '@/shared/types/export';
 
@@ -51,6 +51,8 @@ export default function SettingsPanel({
   onExportFormatChange,
   onExportResolutionChange,
 }: SettingsPanelProps) {
+  const { t } = useAppLanguage();
+
   const updateMember = (letter: string, patch: Partial<FeishuGroupMember>) => {
     onChange({
       members: config.members.map((member) =>
@@ -69,16 +71,13 @@ export default function SettingsPanel({
     );
     if (!letter) return;
 
-    const usedAvatars = new Set(config.members.map((member) => member.avatar));
-    const nextPreset = AVATAR_PRESETS.find((preset) => !usedAvatars.has(preset.src));
-
     onChange({
       members: [
         ...config.members,
         {
           letter,
           name: `成员${letter}`,
-          avatar: nextPreset?.src ?? makePaletteAvatar(config.members.length),
+          avatar: makePaletteAvatar(config.members.length),
           signature: '',
         },
       ],
@@ -95,10 +94,10 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">群聊信息</span>
+            <span className="panel-section-title">{t('群聊信息')}</span>
           </div>
           <div className="field">
-            <label className="field-label">群名称</label>
+            <label className="field-label">{t('群名称')}</label>
             <Input
               value={config.groupName}
               maxLength={40}
@@ -109,7 +108,7 @@ export default function SettingsPanel({
           </div>
           <div className="field-row-2">
             <div className="field">
-              <label className="field-label">群成员数</label>
+              <label className="field-label">{t('群成员数')}</label>
               <InputNumber
                 min={1}
                 max={500}
@@ -125,7 +124,7 @@ export default function SettingsPanel({
               />
             </div>
             <div className="field">
-              <label className="field-label">机器人数</label>
+              <label className="field-label">{t('机器人数')}</label>
               <InputNumber
                 min={0}
                 max={50}
@@ -145,38 +144,39 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">群置顶消息</span>
+            <span className="panel-section-title">{t('群置顶消息')}</span>
           </div>
           <div className="field">
-            <label className="field-label">置顶内容</label>
+            <label className="field-label">{t('置顶内容')}</label>
             <Input
               value={config.pinnedText}
               maxLength={60}
               allowClear
-              placeholder="留空则不显示置顶栏"
+              placeholder={t('留空则不显示置顶栏')}
               onChange={(event) => onChange({ pinnedText: event.target.value })}
             />
           </div>
           <div className="field">
-            <label className="field-label">置顶人</label>
+            <label className="field-label">{t('置顶人')}</label>
             <Input
               value={config.pinnedBy}
               maxLength={24}
               allowClear
-              placeholder="成员字母或昵称，如 D / 绿间"
+              placeholder={t('成员字母或昵称，如 D / 绿间')}
               onChange={(event) => onChange({ pinnedBy: event.target.value })}
             />
           </div>
           <div className="editor-note">
-            置顶栏显示在标签栏下方，包含橙色置顶图标、置顶内容与「由 X
-            置顶」；置顶内容清空后整条置顶消息隐藏。
+            {t(
+              '置顶栏显示在标签栏下方，包含橙色置顶图标、置顶内容与「由 X 置顶」；置顶内容清空后整条置顶消息隐藏。',
+            )}
           </div>
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">群成员</span>
-            <span className="field-value">{config.members.length} 人可发言</span>
+            <span className="panel-section-title">{t('群成员')}</span>
+            <span className="field-value">{t('{{count}} 人可发言', { count: config.members.length })}</span>
           </div>
           <div className="fg-member-list">
             {config.members.map((member) => (
@@ -198,40 +198,42 @@ export default function SettingsPanel({
             disabled={config.members.length >= LETTERS.length}
             onClick={addMember}
           >
-            添加成员
+            {t('添加成员')}
           </Button>
           <div className="fg-member-hint">
-            语法里用 A、B、C… 对应成员；A 为我（蓝色气泡，显示已读勾选）。每位成员可设置昵称、头像与签名，签名显示在昵称后（网址与手机号自动显示为蓝色）。
+            {t(
+              '语法里用 A、B、C… 对应成员；A 为我（蓝色气泡，显示已读勾选）。每位成员可设置昵称、头像与签名，签名显示在昵称后（网址与手机号自动显示为蓝色）。',
+            )}
           </div>
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">对话内容</span>
+            <span className="panel-section-title">{t('对话内容')}</span>
           </div>
           <div className="editor-toolbar">
-            <span className="editor-hint">A ＝ 我 · B–Z ＝ 其他群成员</span>
+            <span className="editor-hint">{t('A ＝ 我 · B–Z ＝ 其他群成员')}</span>
             <span className="editor-actions">
               <Popconfirm
-                title="用示例对话替换当前内容？"
-                okText="替换"
-                cancelText="取消"
+                title={t('用示例对话替换当前内容？')}
+                okText={t('替换')}
+                cancelText={t('取消')}
                 onConfirm={onFillSample}
                 disabled={config.text === SAMPLE_TEXT}
               >
                 <Button type="link" size="small">
-                  填入示例
+                  {t('填入示例')}
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title="清空全部对话？"
-                okText="清空"
-                cancelText="取消"
+                title={t('清空全部对话？')}
+                okText={t('清空')}
+                cancelText={t('取消')}
                 onConfirm={onClearText}
                 disabled={!config.text}
               >
                 <Button type="link" size="small" danger>
-                  清空
+                  {t('清空')}
                 </Button>
               </Popconfirm>
             </span>
@@ -247,13 +249,25 @@ export default function SettingsPanel({
             spellCheck={false}
           />
           <div className="editor-note">
-            每行一条：<b>A说：</b> / <b>加急：B</b>（给上一条气泡加红色闪电加急角标与加急提示） /{' '}
-            <b>回复数：1</b> / <b>已读：7</b> 或 <b>已读：7/10</b>（我发出的消息：达到总人数显示绿色对勾，
-            部分已读显示圆形进度条，不写默认全部已读；分母省略时取群成员数） / <b>表情回复：OK</b>（或{' '}
-            <b>C表情回复：赞</b>、<b>表情回复[D]：DONE</b>；不写回复人时默认由另一位成员回复） /{' '}
-            <b>邀请：B 新成员</b> / <b>日期：</b> / <b>时间：</b> / <b>撤回：</b>。消息里可直接写{' '}
-            <b>@A</b>、<b>@昵称</b>、<b>@所有人</b>（@ 我 显示为蓝底胶囊，@ 其他人显示为蓝色文字）；气泡开头可写{' '}
-            <b>[引用：A：原消息]</b> 生成引用回复块。
+            {t('每行一条：')}
+            <b>A说：</b> / <b>加急：B</b>{' '}
+            {t('（给上一条气泡加红色闪电加急角标与加急提示）')} / <b>回复数：1</b> /{' '}
+            <b>已读：7</b> {t('或')} <b>已读：7/10</b>{' '}
+            {t(
+              '（我发出的消息：达到总人数显示绿色对勾，部分已读显示圆形进度条，不写默认全部已读；分母省略时取群成员数）',
+            )}{' '}
+            / <b>表情回复：OK</b> {t('（或')} <b>C表情回复：赞</b>
+            {t('、')}
+            <b>表情回复[D]：DONE</b>
+            {t('；不写回复人时默认由另一位成员回复）')} / <b>邀请：B 新成员</b> /{' '}
+            <b>日期：</b> / <b>时间：</b> / <b>撤回：</b>
+            {t('。消息里可直接写')} <b>@A</b>
+            {t('、')}
+            <b>@昵称</b>
+            {t('、')}
+            <b>@所有人</b>
+            {t('（@ 我 显示为蓝底胶囊，@ 其他人显示为蓝色文字）；气泡开头可写')}{' '}
+            <b>[引用：A：原消息]</b> {t('生成引用回复块。')}
           </div>
         </section>
       </div>
@@ -276,10 +290,10 @@ export default function SettingsPanel({
           onClick={onExport}
         >
           {exportFormat === 'gif'
-            ? '导出 GIF'
+            ? t('导出 GIF')
             : exportMode === 'video'
-              ? '导出视频'
-              : '导出图片'}
+              ? t('导出视频')
+              : t('导出图片')}
         </Button>
         {exportMode === 'video' ? (
           exporting && exportProgress !== null ? (
@@ -292,8 +306,8 @@ export default function SettingsPanel({
               />
               <span className="export-progress-hint">
                 {exportFormat === 'gif'
-                  ? '正在生成 GIF，请保持页面在前台'
-                  : '正在生成视频，请保持页面在前台'}
+                  ? t('正在生成 GIF，请保持页面在前台')
+                  : t('正在生成视频，请保持页面在前台')}
               </span>
             </div>
           ) : (
@@ -320,6 +334,7 @@ function MemberEditor({
   onChange: (patch: Partial<FeishuGroupMember>) => void;
   onRemove?: () => void;
 }) {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -329,17 +344,17 @@ function MemberEditor({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      message.error('请选择图片文件');
+      message.error(t('请选择图片文件'));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      message.error('图片不能超过 10MB');
+      message.error(t('图片不能超过 10MB'));
       return;
     }
 
     readAvatarFile(file)
       .then((avatar) => onChange({ avatar }))
-      .catch(() => message.error('读取图片失败，请换一张试试'));
+      .catch(() => message.error(t('读取图片失败，请换一张试试')));
   };
 
   return (
@@ -350,21 +365,21 @@ function MemberEditor({
           onSelect={(avatar) => onChange({ avatar })}
           onUpload={() => fileInputRef.current?.click()}
         >
-          <button type="button" className="fg-member-avatar" title="选择或上传头像">
+          <button type="button" className="fg-member-avatar" title={t('选择或上传头像')}>
             <img
               className={isPresetAvatar(member.avatar) ? 'is-preset' : undefined}
               src={member.avatar}
               alt={member.name || member.letter}
               draggable={false}
             />
-            <span className="fg-member-avatar-mask">换</span>
+            <span className="fg-member-avatar-mask">{t('换')}</span>
           </button>
         </AvatarPresetPopover>
         <Input
           className="fg-member-name"
           value={member.name}
           maxLength={24}
-          placeholder="昵称"
+          placeholder={t('昵称')}
           onChange={(event) => onChange({ name: event.target.value })}
         />
         <span className="fg-member-trailing">
@@ -374,7 +389,7 @@ function MemberEditor({
               size="small"
               danger
               icon={<CloseOutlined />}
-              aria-label={`移除成员 ${member.letter}`}
+              aria-label={t('移除成员 {{letter}}', { letter: member.letter })}
               onClick={onRemove}
             />
           ) : null}
@@ -385,7 +400,7 @@ function MemberEditor({
         value={member.signature}
         maxLength={60}
         allowClear
-        placeholder="个性签名（可选，显示在昵称后）"
+        placeholder={t('个性签名（可选，显示在昵称后）')}
         onChange={(event) => onChange({ signature: event.target.value })}
       />
       <input

@@ -2,12 +2,12 @@ import { useRef, type ChangeEvent } from 'react';
 import { App as AntdApp, Button, Input, InputNumber, Popconfirm, Progress } from 'antd';
 import { CloseOutlined, DownloadOutlined, PlusOutlined } from '@ant-design/icons';
 
+import { useAppLanguage } from '@/i18n';
 import ExportSettings from '@/shared/components/ExportSettings';
 import ImageEstimate from '@/shared/components/ImageEstimate';
 import PhoneStatusFields from '@/shared/components/PhoneStatusFields';
 import VideoEstimate from '@/shared/components/VideoEstimate';
 import { makePaletteAvatar } from '@/shared/lib/avatar';
-import { AVATAR_PRESETS } from '@/shared/lib/avatarPresets';
 import { readAvatarFile } from '@/shared/lib/image';
 import type { ExportFormat, ExportMode, ExportResolution } from '@/shared/types/export';
 
@@ -54,6 +54,8 @@ export default function SettingsPanel({
   onExportFormatChange,
   onExportResolutionChange,
 }: SettingsPanelProps) {
+  const { t } = useAppLanguage();
+
   const updateFriend = (id: string, patch: Partial<FriendItem>) => {
     onChange({
       friends: config.friends.map((friend) =>
@@ -69,9 +71,6 @@ export default function SettingsPanel({
   const addFriend = () => {
     if (config.friends.length >= MAX_FRIENDS) return;
 
-    const usedAvatars = new Set(config.friends.map((friend) => friend.avatar));
-    const nextPreset = AVATAR_PRESETS.find((preset) => !usedAvatars.has(preset.src));
-
     onChange({
       friends: [
         ...config.friends,
@@ -79,7 +78,7 @@ export default function SettingsPanel({
           id: createFriendId(),
           name: NEW_FRIEND_NAME,
           subtitle: '',
-          avatar: nextPreset?.src ?? makePaletteAvatar(config.friends.length),
+          avatar: makePaletteAvatar(config.friends.length),
         },
       ],
     });
@@ -95,15 +94,15 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">页面信息</span>
+            <span className="panel-section-title">{t('页面信息')}</span>
           </div>
           <div className="field">
             <label className="field-label" htmlFor="wfr-wechat-unread-input">
-              <span>底部「微信」标签未读数</span>
+              <span>{t('底部「微信」标签未读数')}</span>
             </label>
             <InputNumber
               id="wfr-wechat-unread-input"
-              prefix={<span className="wfr-field-prefix">未读</span>}
+              prefix={<span className="wfr-field-prefix">{t('未读')}</span>}
               value={config.wechatUnread}
               min={0}
               max={999}
@@ -120,38 +119,38 @@ export default function SettingsPanel({
             />
           </div>
           <div className="editor-note">
-            显示在底部「微信」图标右上角；填 0 不显示角标，超过 99 显示 99+。
+            {t('显示在底部「微信」图标右上角；填 0 不显示角标，超过 99 显示 99+。')}
           </div>
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">好友列表</span>
-            <span className="field-value">共 {config.friends.length} 位</span>
+            <span className="panel-section-title">{t('好友列表')}</span>
+            <span className="field-value">{t('共 {{count}} 位', { count: config.friends.length })}</span>
           </div>
           <div className="editor-toolbar">
-            <span className="editor-hint">按首字拼音首字母自动归类</span>
+            <span className="editor-hint">{t('按首字拼音首字母自动归类')}</span>
             <span className="editor-actions">
               <Popconfirm
-                title="用示例好友替换当前列表？"
-                okText="替换"
-                cancelText="取消"
+                title={t('用示例好友替换当前列表？')}
+                okText={t('替换')}
+                cancelText={t('取消')}
                 onConfirm={onFillSample}
                 disabled={isSampleFriends(config.friends)}
               >
                 <Button type="link" size="small">
-                  填入示例
+                  {t('填入示例')}
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title="清空全部好友？"
-                okText="清空"
-                cancelText="取消"
+                title={t('清空全部好友？')}
+                okText={t('清空')}
+                cancelText={t('取消')}
                 onConfirm={onClearFriends}
                 disabled={config.friends.length === 0}
               >
                 <Button type="link" size="small" danger>
-                  清空
+                  {t('清空')}
                 </Button>
               </Popconfirm>
             </span>
@@ -168,7 +167,7 @@ export default function SettingsPanel({
               />
             ))}
             {config.friends.length === 0 && (
-              <div className="wfr-empty-hint">列表为空，点击下方按钮添加好友。</div>
+              <div className="wfr-empty-hint">{t('列表为空，点击下方按钮添加好友。')}</div>
             )}
           </div>
 
@@ -180,10 +179,12 @@ export default function SettingsPanel({
             disabled={config.friends.length >= MAX_FRIENDS}
             onClick={addFriend}
           >
-            添加好友
+            {t('添加好友')}
           </Button>
           <div className="wfr-add-hint">
-            好友按名称首字拼音首字母自动归入 A–Z 分组（跳过开头的标点/表情，数字或纯符号归入 #）；名称右侧的字母标签会实时显示分组结果。
+            {t(
+              '好友按名称首字拼音首字母自动归入 A–Z 分组（跳过开头的标点/表情，数字或纯符号归入 #）；名称右侧的字母标签会实时显示分组结果。',
+            )}
           </div>
         </section>
       </div>
@@ -206,10 +207,10 @@ export default function SettingsPanel({
           onClick={onExport}
         >
           {exportFormat === 'gif'
-            ? '导出 GIF'
+            ? t('导出 GIF')
             : exportMode === 'video'
-              ? '导出视频'
-              : '导出图片'}
+              ? t('导出视频')
+              : t('导出图片')}
         </Button>
         {exportMode === 'video' ? (
           exporting && exportProgress !== null ? (
@@ -222,8 +223,8 @@ export default function SettingsPanel({
               />
               <span className="export-progress-hint">
                 {exportFormat === 'gif'
-                  ? '正在生成 GIF，请保持页面在前台'
-                  : '正在生成视频，请保持页面在前台'}
+                  ? t('正在生成 GIF，请保持页面在前台')
+                  : t('正在生成视频，请保持页面在前台')}
               </span>
             </div>
           ) : (
@@ -252,6 +253,7 @@ function FriendEditor({
   onChange: (patch: Partial<FriendItem>) => void;
   onRemove: () => void;
 }) {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const group = getFriendGroup(friend.name);
@@ -262,17 +264,17 @@ function FriendEditor({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      message.error('请选择图片文件');
+      message.error(t('请选择图片文件'));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      message.error('图片不能超过 10MB');
+      message.error(t('图片不能超过 10MB'));
       return;
     }
 
     readAvatarFile(file)
       .then((avatar) => onChange({ avatar }))
-      .catch(() => message.error('读取图片失败，请换一张试试'));
+      .catch(() => message.error(t('读取图片失败，请换一张试试')));
   };
 
   return (
@@ -287,12 +289,12 @@ function FriendEditor({
           className="wfr-friend-name"
           value={friend.name}
           maxLength={32}
-          placeholder="好友名称"
+          placeholder={t('好友名称')}
           onChange={(event) => onChange({ name: event.target.value })}
         />
         <span
           className={`wfr-group-chip${group === '#' ? ' is-symbol' : ''}`}
-          title={`按首字拼音归入 ${group} 组`}
+          title={t('按首字拼音归入 {{group}} 组', { group })}
           data-group={group}
         >
           {group}
@@ -302,16 +304,16 @@ function FriendEditor({
           size="small"
           danger
           icon={<CloseOutlined />}
-          aria-label={`移除好友 ${friend.name || index + 1}`}
+          aria-label={t('移除好友 {{name}}', { name: friend.name || String(index + 1) })}
           onClick={onRemove}
         />
       </div>
 
       <Input
-        prefix={<span className="wfr-field-prefix">备注</span>}
+        prefix={<span className="wfr-field-prefix">{t('备注')}</span>}
         value={friend.subtitle}
         maxLength={24}
-        placeholder="副标题（可选，如：河南）"
+        placeholder={t('副标题（可选，如：河南）')}
         onChange={(event) => onChange({ subtitle: event.target.value })}
       />
 

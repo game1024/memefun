@@ -689,6 +689,12 @@
   gap: 6px 8px;
 }
 
+/* The main post packs a full timestamp next to the view count; give the
+ * timestamp extra room so English labels and full dates are not clipped. */
+.x-edit-card > .x-card-row-2 {
+  grid-template-columns: 1.5fr 1fr;
+}
+
 .x-card-row-wrap {
   display: flex;
   align-items: center;

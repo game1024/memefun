@@ -1,6 +1,7 @@
 import { PictureOutlined, VideoCameraOutlined } from '@ant-design/icons';
 import { Segmented } from 'antd';
 
+import { useAppLanguage } from '@/i18n';
 import type {
   ExportFormat,
   ExportImageFormat,
@@ -10,27 +11,6 @@ import type {
 } from '../types/export';
 
 import '../styles/export.css';
-
-const MODE_OPTIONS = [
-  {
-    value: 'image',
-    label: (
-      <span className="export-mode-label">
-        <PictureOutlined />
-        <span>图片</span>
-      </span>
-    ),
-  },
-  {
-    value: 'video',
-    label: (
-      <span className="export-mode-label">
-        <VideoCameraOutlined />
-        <span>视频</span>
-      </span>
-    ),
-  },
-];
 
 const IMAGE_FORMAT_OPTIONS = [
   { label: 'PNG', value: 'png' },
@@ -47,11 +27,11 @@ const VIDEO_FORMAT_OPTIONS = [
   { label: 'WebM', value: 'webm' },
 ];
 
-const RESOLUTION_OPTIONS = [
-  { label: '普清', value: 'standard' },
-  { label: '高清', value: 'hd' },
-  { label: '超清', value: 'ultra' },
-  { label: '原图', value: 'max' },
+const RESOLUTION_VALUES: { labelKey: string; value: ExportResolution }[] = [
+  { labelKey: '普清', value: 'standard' },
+  { labelKey: '高清', value: 'hd' },
+  { labelKey: '超清', value: 'ultra' },
+  { labelKey: '原图', value: 'max' },
 ];
 
 interface ExportSettingsProps {
@@ -74,25 +54,50 @@ export default function ExportSettings({
   onFormatChange,
   onResolutionChange,
 }: ExportSettingsProps) {
+  const { t } = useAppLanguage();
   const formatOptions =
     imageOnly || mode === 'image' ? IMAGE_FORMAT_OPTIONS : VIDEO_FORMAT_OPTIONS;
+  const modeOptions = [
+    {
+      value: 'image',
+      label: (
+        <span className="export-mode-label">
+          <PictureOutlined />
+          <span>{t('图片')}</span>
+        </span>
+      ),
+    },
+    {
+      value: 'video',
+      label: (
+        <span className="export-mode-label">
+          <VideoCameraOutlined />
+          <span>{t('视频')}</span>
+        </span>
+      ),
+    },
+  ];
+  const resolutionOptions = RESOLUTION_VALUES.map((option) => ({
+    label: t(option.labelKey),
+    value: option.value,
+  }));
 
   return (
     <div className="export-settings">
       {!imageOnly && (
         <div className="export-setting-field export-mode-field">
-          <span className="export-setting-label">导出类型</span>
+          <span className="export-setting-label">{t('导出类型')}</span>
           <Segmented
             block
             size="large"
-            options={MODE_OPTIONS}
+            options={modeOptions}
             value={mode}
             onChange={(value) => onModeChange?.(value as ExportMode)}
           />
         </div>
       )}
       <div className="export-setting-field">
-        <span className="export-setting-label">格式</span>
+        <span className="export-setting-label">{t('格式')}</span>
         <Segmented
           block
           size="middle"
@@ -104,11 +109,11 @@ export default function ExportSettings({
         />
       </div>
       <div className="export-setting-field">
-        <span className="export-setting-label">清晰度</span>
+        <span className="export-setting-label">{t('清晰度')}</span>
         <Segmented
           block
           size="middle"
-          options={RESOLUTION_OPTIONS}
+          options={resolutionOptions}
           value={resolution}
           onChange={(value) => onResolutionChange(value as ExportResolution)}
         />

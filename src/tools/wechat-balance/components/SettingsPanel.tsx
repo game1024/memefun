@@ -1,6 +1,7 @@
 import { Button, Input } from 'antd';
 import { DownloadOutlined } from '@ant-design/icons';
 
+import { useAppLanguage } from '@/i18n';
 import ExportSettings from '@/shared/components/ExportSettings';
 import ImageEstimate from '@/shared/components/ImageEstimate';
 import type { ExportFormat, ExportResolution } from '@/shared/types/export';
@@ -28,16 +29,18 @@ export default function SettingsPanel({
   onExportFormatChange,
   onExportResolutionChange,
 }: SettingsPanelProps) {
+  const { t } = useAppLanguage();
+
   return (
     <aside className="form-panel">
       <div className="form-scroll">
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">零钱余额</span>
+            <span className="panel-section-title">{t('零钱余额')}</span>
           </div>
           <div className="field">
             <label className="field-label" htmlFor="wcb-balance-input">
-              余额
+              {t('余额')}
             </label>
             <Input
               id="wcb-balance-input"
@@ -51,7 +54,9 @@ export default function SettingsPanel({
             />
           </div>
           <div className="editor-note">
-            输入余额后实时更新预览，最多保留两位小数，大额会自动添加千分位；留空时显示 ¥0.00。
+            {t(
+              '输入余额后实时更新预览，最多保留两位小数，大额会自动添加千分位；留空时显示 ¥0.00。',
+            )}
           </div>
         </section>
       </div>
@@ -72,7 +77,7 @@ export default function SettingsPanel({
           icon={<DownloadOutlined />}
           onClick={onExport}
         >
-          导出图片
+          {t('导出图片')}
         </Button>
         <ImageEstimate format={exportFormat} resolution={exportResolution} />
       </div>

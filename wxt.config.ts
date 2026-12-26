@@ -13,10 +13,11 @@ export default defineConfig({
   srcDir: 'src',
   modules: ['@wxt-dev/module-react'],
   manifest: {
-    name: 'memefun',
-    description: '向世界分享有趣的梗',
+    default_locale: 'zh_CN',
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
     action: {
-      default_title: '打开 memefun',
+      default_title: '__MSG_actionTitle__',
     },
     // The image editor's AVIF encoder is WebAssembly (@jsquash/avif), which
     // requires 'wasm-unsafe-eval' in addition to the default MV3 CSP.

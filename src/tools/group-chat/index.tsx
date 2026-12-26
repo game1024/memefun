@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { App as AntdApp } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 
+import { useAppLanguage } from '@/i18n';
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { useExportAgreement } from '@/shared/hooks/useExportAgreement';
 import { useExportSettings } from '@/shared/hooks/useExportSettings';
@@ -110,6 +111,7 @@ function loadConfig(): GroupChatConfig {
 }
 
 export default function GroupChatTool() {
+  const { t } = useAppLanguage();
   const { state: config, setState: setConfig } = useConfigHistory<GroupChatConfig>(loadConfig);
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<number | null>(null);
@@ -130,14 +132,14 @@ export default function GroupChatTool() {
   const fillSample = useMemoizedFn(() => {
     setConfig((prev) => ({ ...prev, text: SAMPLE_TEXT }), {
       coalesce: false,
-      label: '填入示例',
+      label: t('填入示例'),
     });
   });
 
   const clearText = useMemoizedFn(() => {
     setConfig((prev) => ({ ...prev, text: '' }), {
       coalesce: false,
-      label: '清空内容',
+      label: t('清空内容'),
     });
   });
 
@@ -153,25 +155,25 @@ export default function GroupChatTool() {
       const result = await exportElement(node, {
         format: exportSettings.format,
         resolution: exportSettings.resolution,
-        fileName: `微信群聊-${formatTimestamp(new Date())}`,
+        fileName: `${t('file.wechatGroupChat', { defaultValue: '微信群聊' })}-${formatTimestamp(new Date())}`,
         onProgress: isVideo ? setExportProgress : undefined,
       });
 
       if (result.mime !== result.requestedMime) {
         const actualFormat = result.fileName.split('.').pop()?.toUpperCase() ?? 'PNG';
-        message.warning(`当前浏览器不支持所选格式，已按 ${actualFormat} 导出`);
+        message.warning(t('当前浏览器不支持所选格式，已按 {{format}} 导出', { format: actualFormat }));
       } else {
         message.success(
           exportSettings.format === 'gif'
-            ? 'GIF 已导出'
+            ? t('GIF 已导出')
             : exportSettings.mode === 'video'
-              ? '视频已导出'
-              : '图片已导出',
+              ? t('视频已导出')
+              : t('图片已导出'),
         );
       }
     } catch (error) {
       console.error('Failed to export group chat', error);
-      message.error('导出失败，请重试');
+      message.error(t('导出失败，请重试'));
     } finally {
       setExportProgress(null);
       setExporting(false);

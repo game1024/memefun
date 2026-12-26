@@ -1,6 +1,8 @@
 import { useRef, type ChangeEvent } from 'react';
 import { App as AntdApp } from 'antd';
 
+import { useAppLanguage } from '@/i18n';
+
 import { AVATAR_PRESETS } from '../lib/avatarPresets';
 import { readAvatarFile } from '../lib/image';
 
@@ -13,6 +15,7 @@ interface AvatarRowProps {
 }
 
 export default function AvatarRow({ label, value, onChange }: AvatarRowProps) {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -22,17 +25,17 @@ export default function AvatarRow({ label, value, onChange }: AvatarRowProps) {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      message.error('请选择图片文件');
+      message.error(t('请选择图片文件'));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      message.error('图片不能超过 10MB');
+      message.error(t('图片不能超过 10MB'));
       return;
     }
 
     readAvatarFile(file)
       .then(onChange)
-      .catch(() => message.error('读取图片失败，请换一张试试'));
+      .catch(() => message.error(t('读取图片失败，请换一张试试')));
   };
 
   return (
@@ -43,10 +46,10 @@ export default function AvatarRow({ label, value, onChange }: AvatarRowProps) {
           type="button"
           className="avatar-single"
           onClick={() => fileInputRef.current?.click()}
-          title="上传自定义头像"
+          title={t('上传自定义头像')}
         >
           <img src={value} alt={label} draggable={false} />
-          <span className="avatar-single-mask">更换</span>
+          <span className="avatar-single-mask">{t('更换')}</span>
         </button>
 
         <div className="avatar-presets-inline">

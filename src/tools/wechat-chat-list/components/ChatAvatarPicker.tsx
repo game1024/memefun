@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Popover } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 
+import { useAppLanguage } from '@/i18n';
 import { AVATAR_PRESETS } from '@/shared/lib/avatarPresets';
 
 import type { ChatListItem, OfficialAvatarId } from '../types';
@@ -20,11 +21,12 @@ export default function ChatAvatarPicker({
   onSelectAvatar,
   onUpload,
 }: ChatAvatarPickerProps) {
+  const { t } = useAppLanguage();
   const [open, setOpen] = useState(false);
 
   const content = (
     <div className="wcl-avatar-popover">
-      <div className="wcl-avatar-popover-title">官方预置</div>
+      <div className="wcl-avatar-popover-title">{t('官方预置')}</div>
       <div className="wcl-official-grid">
         {OFFICIAL_AVATAR_PRESETS.map((preset) => (
           <button
@@ -45,7 +47,7 @@ export default function ChatAvatarPicker({
         ))}
       </div>
 
-      <div className="wcl-avatar-popover-title is-second">角色头像</div>
+      <div className="wcl-avatar-popover-title is-second">{t('角色头像')}</div>
       <div className="wcl-preset-grid">
         {AVATAR_PRESETS.map((preset) => (
           <button
@@ -76,7 +78,7 @@ export default function ChatAvatarPicker({
           onUpload();
         }}
       >
-        上传图片
+        {t('上传图片')}
       </Button>
     </div>
   );
@@ -93,15 +95,15 @@ export default function ChatAvatarPicker({
       <button
         type="button"
         className="wcl-chat-avatar"
-        title="选择头像（官方预置 / 角色头像 / 上传）"
-        aria-label={`更换 ${chat.name || '会话'} 的头像`}
+        title={t('选择头像（官方预置 / 角色头像 / 上传）')}
+        aria-label={t('更换 {{name}} 的头像', { name: chat.name || t('会话') })}
       >
         {chat.official ? (
           <OfficialAvatar id={chat.official} />
         ) : (
           <img src={chat.avatar} alt="" draggable={false} />
         )}
-        <span className="wcl-chat-avatar-mask">换</span>
+        <span className="wcl-chat-avatar-mask">{t('换')}</span>
       </button>
     </Popover>
   );

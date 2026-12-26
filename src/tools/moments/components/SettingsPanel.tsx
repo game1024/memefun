@@ -2,13 +2,13 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { App as AntdApp, Button, Input, Popconfirm, Progress } from 'antd';
 import { CloseOutlined, DownloadOutlined, PlusOutlined } from '@ant-design/icons';
 
+import { useAppLanguage } from '@/i18n';
 import AvatarPresetPopover from '@/shared/components/AvatarPresetPopover';
 import ExportSettings from '@/shared/components/ExportSettings';
 import ImageEstimate from '@/shared/components/ImageEstimate';
 import PhoneStatusFields from '@/shared/components/PhoneStatusFields';
 import VideoEstimate from '@/shared/components/VideoEstimate';
 import { makePaletteAvatar } from '@/shared/lib/avatar';
-import { AVATAR_PRESETS } from '@/shared/lib/avatarPresets';
 import { readAvatarFile } from '@/shared/lib/image';
 import type { ExportFormat, ExportMode, ExportResolution } from '@/shared/types/export';
 
@@ -51,6 +51,8 @@ export default function SettingsPanel({
   onExportFormatChange,
   onExportResolutionChange,
 }: SettingsPanelProps) {
+  const { t } = useAppLanguage();
+
   const updateMember = (letter: string, patch: Partial<MomentMember>) => {
     onChange({
       members: config.members.map((member) =>
@@ -69,16 +71,13 @@ export default function SettingsPanel({
     );
     if (!letter) return;
 
-    const usedAvatars = new Set(config.members.map((member) => member.avatar));
-    const nextPreset = AVATAR_PRESETS.find((preset) => !usedAvatars.has(preset.src));
-
     onChange({
       members: [
         ...config.members,
         {
           letter,
           name: `成员${letter}`,
-          avatar: nextPreset?.src ?? makePaletteAvatar(config.members.length),
+          avatar: makePaletteAvatar(config.members.length),
         },
       ],
     });
@@ -94,8 +93,8 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">成员</span>
-            <span className="field-value">{config.members.length} 人可发布</span>
+            <span className="panel-section-title">{t('成员')}</span>
+            <span className="field-value">{t('{{count}} 人可发布', { count: config.members.length })}</span>
           </div>
           <div className="member-list">
             {config.members.map((member) => (
@@ -117,16 +116,18 @@ export default function SettingsPanel({
             disabled={config.members.length >= LETTERS.length}
             onClick={addMember}
           >
-            添加成员
+            {t('添加成员')}
           </Button>
           <div className="member-hint">
-            语法里用 A、B、C… 对应成员；每个 X内容： 会开始一条新动态，后续同字母的图片、时间、点赞和评论归入最近一条。
+            {t(
+              '语法里用 A、B、C… 对应成员；每个 X内容： 会开始一条新动态，后续同字母的图片、时间、点赞和评论归入最近一条。',
+            )}
           </div>
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">朋友圈图片</span>
+            <span className="panel-section-title">{t('朋友圈图片')}</span>
           </div>
           <MomentImageUploader
             images={config.images}
@@ -136,31 +137,31 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">朋友圈内容</span>
+            <span className="panel-section-title">{t('朋友圈内容')}</span>
           </div>
           <div className="editor-toolbar">
-            <span className="editor-hint">A/B/C… ＝ 成员</span>
+            <span className="editor-hint">{t('A/B/C… ＝ 成员')}</span>
             <span className="editor-actions">
               <Popconfirm
-                title="用示例内容替换当前内容？"
-                okText="替换"
-                cancelText="取消"
+                title={t('用示例内容替换当前内容？')}
+                okText={t('替换')}
+                cancelText={t('取消')}
                 onConfirm={onFillSample}
                 disabled={config.text === SAMPLE_TEXT}
               >
                 <Button type="link" size="small">
-                  填入示例
+                  {t('填入示例')}
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title="清空全部内容？"
-                okText="清空"
-                cancelText="取消"
+                title={t('清空全部内容？')}
+                okText={t('清空')}
+                cancelText={t('取消')}
                 onConfirm={onClearText}
                 disabled={!config.text}
               >
                 <Button type="link" size="small" danger>
-                  清空
+                  {t('清空')}
                 </Button>
               </Popconfirm>
             </span>
@@ -176,9 +177,11 @@ export default function SettingsPanel({
             spellCheck={false}
           />
           <div className="editor-note">
-            每行一条：<b>A内容：</b> / <b>A图片：[1][2]</b> / <b>A时间：</b> /{' '}
+            {t('每行一条：')}
+            <b>A内容：</b> / <b>A图片：[1][2]</b> / <b>A时间：</b> /{' '}
             <b>A点赞：[昵称][昵称]</b> / <b>A评论：[昵称]内容</b> /{' '}
-            <b>A评论：[昵称] 回复 [昵称]内容</b>，A/B/C… 对应成员，中英文冒号均可。
+            <b>A评论：[昵称] 回复 [昵称]内容</b>
+            {t('，A/B/C… 对应成员，中英文冒号均可。')}
           </div>
         </section>
       </div>
@@ -201,10 +204,10 @@ export default function SettingsPanel({
           onClick={onExport}
         >
           {exportFormat === 'gif'
-            ? '导出 GIF'
+            ? t('导出 GIF')
             : exportMode === 'video'
-              ? '导出视频'
-              : '导出图片'}
+              ? t('导出视频')
+              : t('导出图片')}
         </Button>
         {exportMode === 'video' ? (
           exporting && exportProgress !== null ? (
@@ -217,8 +220,8 @@ export default function SettingsPanel({
               />
               <span className="export-progress-hint">
                 {exportFormat === 'gif'
-                  ? '正在生成 GIF，请保持页面在前台'
-                  : '正在生成视频，请保持页面在前台'}
+                  ? t('正在生成 GIF，请保持页面在前台')
+                  : t('正在生成视频，请保持页面在前台')}
               </span>
             </div>
           ) : (
@@ -245,6 +248,7 @@ function MemberEditor({
   onChange: (patch: Partial<MomentMember>) => void;
   onRemove?: () => void;
 }) {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -254,17 +258,17 @@ function MemberEditor({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      message.error('请选择图片文件');
+      message.error(t('请选择图片文件'));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      message.error('图片不能超过 10MB');
+      message.error(t('图片不能超过 10MB'));
       return;
     }
 
     readAvatarFile(file)
       .then((avatar) => onChange({ avatar }))
-      .catch(() => message.error('读取图片失败，请换一张试试'));
+      .catch(() => message.error(t('读取图片失败，请换一张试试')));
   };
 
   return (
@@ -274,16 +278,16 @@ function MemberEditor({
         onSelect={(avatar) => onChange({ avatar })}
         onUpload={() => fileInputRef.current?.click()}
       >
-        <button type="button" className="member-avatar" title="选择或上传头像">
+        <button type="button" className="member-avatar" title={t('选择或上传头像')}>
           <img src={member.avatar} alt={member.name || member.letter} draggable={false} />
-          <span className="member-avatar-mask">换</span>
+          <span className="member-avatar-mask">{t('换')}</span>
         </button>
       </AvatarPresetPopover>
       <Input
         className="member-name"
         value={member.name}
         maxLength={12}
-        placeholder="昵称"
+        placeholder={t('昵称')}
         onChange={(event) => onChange({ name: event.target.value })}
       />
       <span className="member-trailing">
@@ -293,7 +297,7 @@ function MemberEditor({
             size="small"
             danger
             icon={<CloseOutlined />}
-            aria-label={`移除成员 ${member.letter}`}
+            aria-label={t('移除成员 {{letter}}', { letter: member.letter })}
             onClick={onRemove}
           />
         ) : null}
@@ -316,6 +320,7 @@ function MomentImageUploader({
   images: MomentImage[];
   onChange: (images: MomentImage[]) => void;
 }) {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const inputRef = useRef<HTMLInputElement>(null);
   const [processing, setProcessing] = useState(false);
@@ -327,7 +332,7 @@ function MomentImageUploader({
 
     const remaining = 9 - images.length;
     if (remaining <= 0) {
-      message.warning('最多上传 9 张图片');
+      message.warning(t('最多上传 9 张图片'));
       return;
     }
 
@@ -336,17 +341,17 @@ function MomentImageUploader({
 
     for (const file of files.slice(0, remaining)) {
       if (!file.type.startsWith('image/')) {
-        message.error('请选择图片文件');
+        message.error(t('请选择图片文件'));
         continue;
       }
       if (file.size > 10 * 1024 * 1024) {
-        message.error(`${file.name} 超过 10MB`);
+        message.error(t('{{name}} 超过 10MB', { name: file.name }));
         continue;
       }
       try {
         additions.push(await readMomentImage(file));
       } catch {
-        message.error('读取图片失败，请换一张试试');
+        message.error(t('读取图片失败，请换一张试试'));
       }
     }
 
@@ -354,7 +359,7 @@ function MomentImageUploader({
       onChange([...images, ...additions]);
     }
     if (files.length > remaining) {
-      message.warning('最多上传 9 张图片');
+      message.warning(t('最多上传 9 张图片'));
     }
     setProcessing(false);
   };
@@ -366,7 +371,7 @@ function MomentImageUploader({
   return (
     <div className="field">
       <label className="field-label">
-        <span>图片列表</span>
+        <span>{t('图片列表')}</span>
         <span className="field-value">{images.length} / 9</span>
       </label>
       <div className="moment-image-uploader">
@@ -377,7 +382,7 @@ function MomentImageUploader({
             <button
               type="button"
               className="moment-image-remove"
-              aria-label={`移除第 ${index + 1} 张图片`}
+              aria-label={t('移除第 {{index}} 张图片', { index: index + 1 })}
               onClick={() => removeImage(index)}
             >
               <CloseOutlined />
@@ -393,7 +398,7 @@ function MomentImageUploader({
             onClick={() => inputRef.current?.click()}
           >
             <PlusOutlined />
-            <span>{processing ? '处理中' : '添加'}</span>
+            <span>{processing ? t('处理中') : t('添加')}</span>
           </button>
         )}
       </div>
@@ -406,8 +411,9 @@ function MomentImageUploader({
         onChange={handleFiles}
       />
       <div className="moment-image-hint">
-        语法中用 [1]…[9] 引用对应图片；删除后序号会重新排列。单张图片保留原比例，2–9
-        张显示为 1:1 方图。
+        {t(
+          '语法中用 [1]…[9] 引用对应图片；删除后序号会重新排列。单张图片保留原比例，2–9 张显示为 1:1 方图。',
+        )}
       </div>
     </div>
   );

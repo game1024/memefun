@@ -10,6 +10,8 @@ import type {
 import { Button, Popconfirm } from 'antd';
 import { UndoOutlined } from '@ant-design/icons';
 
+import { useAppLanguage } from '@/i18n';
+
 import {
   applyStyleToRange,
   getRunStyleAtOffset,
@@ -266,6 +268,7 @@ export default function MemePreview({
   isDefault,
   ref,
 }: MemePreviewProps) {
+  const { t } = useAppLanguage();
   const stageRef = useRef<HTMLDivElement>(null);
   const [canvasWidth, setCanvasWidth] = useState(0);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -583,9 +586,9 @@ export default function MemePreview({
 
   const resetControl = (
     <Popconfirm
-      title="恢复当前模板的预设文案、样式和位置？"
-      okText="恢复"
-      cancelText="取消"
+      title={t('恢复当前模板的预设文案、样式和位置？')}
+      okText={t('恢复')}
+      cancelText={t('取消')}
       onConfirm={onReset}
       disabled={isDefault}
     >
@@ -593,8 +596,8 @@ export default function MemePreview({
         size="small"
         className="meme-preview-reset"
         icon={<UndoOutlined />}
-        aria-label="恢复默认"
-        title="恢复默认文案、样式与位置"
+        aria-label={t('恢复默认')}
+        title={t('恢复默认文案、样式与位置')}
         disabled={isDefault}
       />
     </Popconfirm>
@@ -606,7 +609,7 @@ export default function MemePreview({
         {editingId ? (
           <>
             <div className="meme-toolbar-row">
-              <span className="meme-font-label">字体</span>
+              <span className="meme-font-label">{t('字体')}</span>
               <div className="meme-font-options">
                 {FONT_OPTIONS.map((option) => (
                   <button
@@ -615,22 +618,22 @@ export default function MemePreview({
                     className={`meme-font-chip${activeStyle.font === option.value ? ' is-active' : ''}`}
                     style={option.value ? { fontFamily: option.value } : undefined}
                     disabled={controlsDisabled}
-                    title={`将选中的文字设为 ${option.label}`}
+                    title={t('将选中的文字设为 {{font}}', { font: t(option.label) })}
                     onMouseDown={keepSelection}
                     onClick={() => applyFont(option.value)}
                   >
-                    {option.label}
+                    {t(option.label)}
                   </button>
                 ))}
               </div>
             </div>
             <div className="meme-toolbar-row">
-              <span className="meme-font-label">字号</span>
+              <span className="meme-font-label">{t('字号')}</span>
               <button
                 type="button"
                 className="meme-style-btn"
                 disabled={controlsDisabled}
-                title="减小字号"
+                title={t('减小字号')}
                 onMouseDown={keepSelection}
                 onClick={() => adjustFontSize(-FONT_SIZE_STEP)}
               >
@@ -643,7 +646,7 @@ export default function MemePreview({
                 type="button"
                 className="meme-style-btn"
                 disabled={controlsDisabled}
-                title="增大字号"
+                title={t('增大字号')}
                 onMouseDown={keepSelection}
                 onClick={() => adjustFontSize(FONT_SIZE_STEP)}
               >
@@ -654,7 +657,7 @@ export default function MemePreview({
                 type="button"
                 className={`meme-style-btn meme-style-bold${activeStyle.bold ? ' is-active' : ''}`}
                 disabled={controlsDisabled}
-                title="粗体"
+                title={t('粗体')}
                 onMouseDown={keepSelection}
                 onClick={() => toggleStyle('bold')}
               >
@@ -664,7 +667,7 @@ export default function MemePreview({
                 type="button"
                 className={`meme-style-btn meme-style-italic${activeStyle.italic ? ' is-active' : ''}`}
                 disabled={controlsDisabled}
-                title="斜体"
+                title={t('斜体')}
                 onMouseDown={keepSelection}
                 onClick={() => toggleStyle('italic')}
               >
@@ -674,7 +677,7 @@ export default function MemePreview({
                 type="button"
                 className={`meme-style-btn meme-style-underline${activeStyle.underline ? ' is-active' : ''}`}
                 disabled={controlsDisabled}
-                title="下划线"
+                title={t('下划线')}
                 onMouseDown={keepSelection}
                 onClick={() => toggleStyle('underline')}
               >
@@ -684,19 +687,19 @@ export default function MemePreview({
                 type="button"
                 className={`meme-style-btn meme-style-strike${activeStyle.strike ? ' is-active' : ''}`}
                 disabled={controlsDisabled}
-                title="删除线"
+                title={t('删除线')}
                 onMouseDown={keepSelection}
                 onClick={() => toggleStyle('strike')}
               >
                 S
               </button>
-              <span className="meme-toolbar-tip">先拖选文字再设置样式</span>
+              <span className="meme-toolbar-tip">{t('先拖选文字再设置样式')}</span>
             </div>
           </>
         ) : (
           <div className="meme-toolbar-row">
             <span className="meme-preview-hint">
-              点击文字直接编辑 · 选中文字可设置字体、字号、粗体、斜体、下划线、删除线 · 按住文字拖动调整位置
+              {t('点击文字直接编辑 · 选中文字可设置字体、字号、粗体、斜体、下划线、删除线 · 按住文字拖动调整位置')}
             </span>
           </div>
         )}
@@ -743,7 +746,7 @@ export default function MemePreview({
                           contentEditable
                           suppressContentEditableWarning
                           spellCheck={false}
-                          data-placeholder="点击输入"
+                          data-placeholder={t('点击输入')}
                           onBlur={() => commitEditing()}
                           onKeyDown={(event) => handleEditKeyDown(event, field)}
                           onPaste={(event) => handleEditPaste(event, field)}
@@ -756,13 +759,13 @@ export default function MemePreview({
                         key={field.id}
                         className={className}
                         style={style}
-                        title="点击编辑 · 拖动调整位置"
+                        title={t('点击编辑 · 拖动调整位置')}
                         onPointerDown={startDrag(field.id, x, y)}
                         onPointerMove={moveDrag}
                         onPointerUp={endDrag}
                         onPointerCancel={endDrag}
                       >
-                        {placeholder ? '点击输入' : renderRuns(runs)}
+                        {placeholder ? t('点击输入') : renderRuns(runs)}
                       </div>
                     );
                   })}

@@ -1,6 +1,6 @@
 {
   "name": "memefun",
-  "version": "0.1.9",
+  "version": "0.2.0",
   "private": true,
   "license": "GPL-3.0-only",
   "description": "向世界分享有趣的梗",
@@ -27,11 +27,13 @@
     "antd": "^6.7.3",
     "gifenc": "^1.0.3",
     "html-to-image": "^1.11.13",
+    "i18next": "^27.2.17",
     "konva": "^10.14.0",
     "mediabunny": "^1.66.7",
     "motion": "^15.0.3",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "react-i18next": "^18.0.5",
     "react-konva": "^19.3.2"
   },
   "devDependencies": {

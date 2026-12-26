@@ -1,5 +1,5 @@
 import { makePaletteAvatar } from '@/shared/lib/avatar';
-import { AVATAR_PRESETS, getAvatarPreset } from '@/shared/lib/avatarPresets';
+import { getAvatarPreset } from '@/shared/lib/avatarPresets';
 
 import {
   X_POSTER_MAIN,
@@ -207,14 +207,11 @@ export function createXId(prefix: string): string {
 }
 
 export function makeNewUser(existing: XUser[]): XUser {
-  const usedAvatars = new Set(existing.map((user) => user.avatar));
-  const nextPreset = AVATAR_PRESETS.find((preset) => !usedAvatars.has(preset.src));
-
   return {
     id: createXId('user'),
     name: '新用户',
     handle: '@new_user',
-    avatar: nextPreset?.src ?? makePaletteAvatar(existing.length),
+    avatar: makePaletteAvatar(existing.length),
     verified: 'none',
   };
 }

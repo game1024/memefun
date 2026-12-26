@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useSize } from 'ahooks';
+
+import { tr } from '@/i18n';
 import { motion } from 'motion/react';
 import { Image as KonvaImage, Layer, Line, Rect, Shape, Stage } from 'react-konva';
 
@@ -298,12 +300,12 @@ export default function CropStage({
           const fillsImage = crop.width === image.width && crop.height === image.height;
           showHint(
             fillsImage
-              ? '当前选区铺满整张图片，先用 Ctrl / ⌘ + ← ↑ ↓ → 或拖动手柄缩小后再移动'
-              : '选区已到达图片边缘',
+              ? tr('当前选区铺满整张图片，先用 Ctrl / ⌘ + ← ↑ ↓ → 或拖动手柄缩小后再移动')
+              : tr('选区已到达图片边缘'),
           );
         } else {
           const growing = direction === 'right' || direction === 'down';
-          showHint(growing ? '选区已到达图片边缘' : '选区已达到最小尺寸');
+          showHint(growing ? tr('选区已到达图片边缘') : tr('选区已达到最小尺寸'));
         }
         return;
       }

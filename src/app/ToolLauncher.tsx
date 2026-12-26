@@ -2,6 +2,8 @@ import { ArrowRightOutlined, ExclamationCircleFilled } from '@ant-design/icons';
 import { Tag } from 'antd';
 import { motion, type Variants } from 'motion/react';
 
+import { useAppLanguage } from '@/i18n';
+
 import type { ToolDefinition } from './tools';
 import { TOOL_CATEGORIES } from './tools';
 
@@ -62,11 +64,13 @@ function iconHoverVariants(toolId: string): Variants {
 }
 
 export default function ToolLauncher({ tools, onOpen, onPrefetch }: ToolLauncherProps) {
+  const { t } = useAppLanguage();
+
   return (
     <main className="tool-launcher">
       <div className="tool-launcher-head">
-        <h1>选择要制作的梗图</h1>
-        <p>所有内容都在浏览器本地生成，不上传服务器。支持微信、飞书、B 站、知乎与 X 风格，按平台分类展示，更多工具会陆续加入。</p>
+        <h1>{t('选择要制作的梗图')}</h1>
+        <p>{t('所有内容都在浏览器本地生成，不上传服务器。支持微信、飞书、B 站、知乎与 X 风格，按平台分类展示，更多工具会陆续加入。')}</p>
       </div>
 
       <div className="tool-categories">
@@ -90,10 +94,10 @@ export default function ToolLauncher({ tools, onOpen, onPrefetch }: ToolLauncher
             >
               <div className="tool-category-head">
                 <h2 className="tool-category-title" id={`tool-category-${category.id}`}>
-                  {category.label}
+                  {t(category.label)}
                 </h2>
-                <span className="tool-category-count">{categoryTools.length} 个工具</span>
-                <span className="tool-category-desc">{category.description}</span>
+                <span className="tool-category-count">{t('{{count}} 个工具', { count: categoryTools.length })}</span>
+                <span className="tool-category-desc">{t(category.description)}</span>
               </div>
 
               <motion.div
@@ -141,10 +145,10 @@ export default function ToolLauncher({ tools, onOpen, onPrefetch }: ToolLauncher
                       </motion.span>
                       <span className="tool-card-body">
                         <span className="tool-card-title-row">
-                          <span className="tool-card-title">{tool.title}</span>
-                          {disabled && <Tag variant="filled">即将上线</Tag>}
+                          <span className="tool-card-title">{t(tool.title)}</span>
+                          {disabled && <Tag variant="filled">{t('即将上线')}</Tag>}
                         </span>
-                        <span className="tool-card-desc">{tool.description}</span>
+                        <span className="tool-card-desc">{t(tool.description)}</span>
                       </span>
                       {!disabled && (
                         <motion.span className="tool-card-arrow" variants={arrowVariants}>
@@ -163,9 +167,9 @@ export default function ToolLauncher({ tools, onOpen, onPrefetch }: ToolLauncher
       <div className="tool-notice" role="note">
         <ExclamationCircleFilled className="tool-notice-icon" />
         <div className="tool-notice-body">
-          <div className="tool-notice-title">注意事项</div>
+          <div className="tool-notice-title">{t('注意事项')}</div>
           <p>
-            本工具仅供娱乐、创作与学习使用，生成内容均为虚构。严禁将本工具及导出内容用于诈骗、伪造证据、冒充他人、造谣诽谤等任何违法违规用途；因滥用产生的一切后果及法律责任由使用者自行承担。
+            {t('本工具仅供娱乐、创作与学习使用，生成内容均为虚构。严禁将本工具及导出内容用于诈骗、伪造证据、冒充他人、造谣诽谤等任何违法违规用途；因滥用产生的一切后果及法律责任由使用者自行承担。')}
           </p>
         </div>
       </div>

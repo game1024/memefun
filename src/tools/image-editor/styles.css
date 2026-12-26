@@ -679,3 +679,19 @@
 .image-export-burst-particle.is-round {
   border-radius: 50%;
 }
+
+/* English labels are longer than the two-character Chinese chips; wrap the
+ * pickers onto extra rows so no label is clipped. */
+html[lang='en'] .image-ratio-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+html[lang='en'] .image-shape-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+html[lang='en'] .image-shape-chip-label {
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}

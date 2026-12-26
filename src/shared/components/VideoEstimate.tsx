@@ -1,3 +1,4 @@
+import { tr, useAppLanguage } from '@/i18n';
 import { formatFileSize } from '../lib/format';
 import {
   getGifSizeEstimateBytes,
@@ -20,6 +21,7 @@ export default function VideoEstimate({
   resolution,
   scrollRange,
 }: VideoEstimateProps) {
+  const { t } = useAppLanguage();
   const timing = getVideoTiming(scrollRange);
   const isGif = format === 'gif';
   const estimatedSize = isGif
@@ -33,11 +35,12 @@ export default function VideoEstimate({
   return (
     <div className="export-estimate">
       <span>
-        {isGif ? '动画时长' : '视频时长'}{' '}
+        {t(isGif ? '动画时长' : '视频时长')}{' '}
         <strong>{formatDuration(timing.totalSeconds)}</strong>
       </span>
       <span>
-        预计体积 <strong>约 {formatFileSize(estimatedSize)}</strong>
+        {t('预计体积')}{' '}
+        <strong>{t('约 {{size}}', { size: formatFileSize(estimatedSize) })}</strong>
       </span>
     </div>
   );
@@ -47,6 +50,7 @@ function formatDuration(totalSeconds: number): string {
   const seconds = Math.max(1, Math.round(totalSeconds));
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
-  return minutes > 0 ? `${minutes} 分 ${rest} 秒` : `${seconds} 秒`;
+  return minutes > 0
+    ? tr('{{minutes}} 分 {{seconds}} 秒', { minutes, seconds: rest })
+    : tr('{{seconds}} 秒', { seconds });
 }
-

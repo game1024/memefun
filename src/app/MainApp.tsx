@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { motion } from 'motion/react';
 
+import { useAppLanguage } from '@/i18n';
+
 import AppHeader from './AppHeader';
 import FloatingSocialLinks from './FloatingSocialLinks';
 import ToolLauncher from './ToolLauncher';
@@ -54,8 +56,10 @@ function useDelayedFlag(active: boolean, delay: number): boolean {
 }
 
 function ToolLoading() {
+  const { t } = useAppLanguage();
+
   return (
-    <div className="tool-loading" role="status" aria-label="正在加载工具">
+    <div className="tool-loading" role="status" aria-label={t('正在加载工具')}>
       <div className="tool-loading-dots" aria-hidden="true">
         {[0, 1, 2].map((index) => (
           <motion.span
@@ -76,9 +80,14 @@ function ToolLoading() {
 }
 
 export default function MainApp() {
+  const { t, language } = useAppLanguage();
   const { path, navigate } = useHashRoute();
   const tool = TOOLS.find((item) => item.path === path && item.status === 'ready');
   const [loaded, setLoaded] = useState<{ id: string; Component: ComponentType } | null>(null);
+
+  useEffect(() => {
+    document.title = tool ? `${t(tool.title)} · memefun` : 'memefun';
+  }, [tool, t, language]);
 
   // Load the requested tool chunk directly (no Suspense) so React's 300ms
   // fallback throttle never holds back an already-available tool page.

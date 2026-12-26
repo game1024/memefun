@@ -1,5 +1,5 @@
 import { makePaletteAvatar } from '@/shared/lib/avatar';
-import { AVATAR_PRESETS, getAvatarPreset } from '@/shared/lib/avatarPresets';
+import { getAvatarPreset } from '@/shared/lib/avatarPresets';
 
 import type { ZhihuAnswer, ZhihuComment, ZhihuConfig } from './types';
 
@@ -109,13 +109,10 @@ export function createZhihuId(prefix: string): string {
 }
 
 export function makeNewAnswer(existing: ZhihuAnswer[]): ZhihuAnswer {
-  const usedAvatars = new Set(existing.map((answer) => answer.avatar));
-  const nextPreset = AVATAR_PRESETS.find((preset) => !usedAvatars.has(preset.src));
-
   return {
     id: createZhihuId('answer'),
     name: '新答主',
-    avatar: nextPreset?.src ?? makePaletteAvatar(existing.length),
+    avatar: makePaletteAvatar(existing.length),
     headline: '',
     badges: [],
     likes: 0,
@@ -130,13 +127,10 @@ export function makeNewAnswer(existing: ZhihuAnswer[]): ZhihuAnswer {
 }
 
 export function makeNewComment(existing: ZhihuComment[]): ZhihuComment {
-  const usedAvatars = new Set(existing.map((comment) => comment.avatar));
-  const nextPreset = AVATAR_PRESETS.find((preset) => !usedAvatars.has(preset.src));
-
   return {
     id: createZhihuId('comment'),
     name: '新评论',
-    avatar: nextPreset?.src ?? makePaletteAvatar(existing.length),
+    avatar: makePaletteAvatar(existing.length),
     badge: false,
     content: '',
     time: '刚刚',

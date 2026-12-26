@@ -12,6 +12,8 @@ import {
   canEncodeVideo,
 } from 'mediabunny';
 
+import { tr } from '@/i18n';
+
 import type { ExportResolution, ExportVideoFormat } from '../types/export';
 
 import { getCaptureStyle } from './captureStyle';
@@ -116,7 +118,7 @@ export async function exportChatVideo(
   const scrollContainer = node.querySelector<HTMLElement>('[data-export-scroll]');
   const scrollInner = node.querySelector<HTMLElement>('[data-export-inner]');
   if (!scrollContainer || !scrollInner) {
-    throw new Error('没有找到可滚动的聊天内容');
+    throw new Error(tr('没有找到可滚动的聊天内容'));
   }
 
   const requestedMime =
@@ -158,12 +160,12 @@ export async function exportChatVideo(
   // Keep the recording canvas opaque: MediaRecorder can flatten alpha canvases
   // to white, which hides white bubbles and other light surfaces.
   const ctx = videoCanvas.getContext('2d', { alpha: false });
-  if (!ctx) throw new Error('当前浏览器不支持 Canvas');
+  if (!ctx) throw new Error(tr('当前浏览器不支持 Canvas'));
 
   const phoneRect = node.getBoundingClientRect();
   const bodyRect = scrollContainer.getBoundingClientRect();
   if (bodyRect.width <= 0 || bodyRect.height <= 0) {
-    throw new Error('聊天区域为空');
+    throw new Error(tr('聊天区域为空'));
   }
 
   const scale = videoCanvas.width / phoneRect.width;
@@ -270,7 +272,7 @@ export async function exportChatVideo(
 
       reportProgress(99);
       await output.finalize();
-      if (!target.buffer) throw new Error('视频生成失败');
+      if (!target.buffer) throw new Error(tr('视频生成失败'));
 
       return {
         blob: new Blob([target.buffer], { type: outputFormat.mimeType }),
@@ -293,7 +295,7 @@ export async function exportChatVideo(
     gifCanvas.width = gifWidth;
     gifCanvas.height = gifHeight;
     const gifCtx = gifCanvas.getContext('2d', { willReadFrequently: true });
-    if (!gifCtx) throw new Error('当前浏览器不支持 Canvas');
+    if (!gifCtx) throw new Error(tr('当前浏览器不支持 Canvas'));
 
     const renderGifFrame = (time: number) => {
       drawFrame(scrollAt(time));
@@ -356,7 +358,7 @@ export async function exportChatVideo(
   }
 
   const mimeType = pickMimeType(options.format);
-  if (!mimeType) throw new Error('当前浏览器不支持视频录制');
+  if (!mimeType) throw new Error(tr('当前浏览器不支持视频录制'));
 
   drawFrame(0);
   const stream = videoCanvas.captureStream(VIDEO_FPS);
@@ -370,7 +372,7 @@ export async function exportChatVideo(
   };
   const stopped = new Promise<void>((resolve, reject) => {
     recorder.onstop = () => resolve();
-    recorder.onerror = () => reject(new Error('视频录制失败'));
+    recorder.onerror = () => reject(new Error(tr('视频录制失败')));
   });
 
   recorder.start();
@@ -399,7 +401,7 @@ export async function exportChatVideo(
   reportProgress(100);
 
   let blob = new Blob(chunks, { type: mimeType });
-  if (blob.size === 0) throw new Error('视频内容为空');
+  if (blob.size === 0) throw new Error(tr('视频内容为空'));
 
   const isMp4 = mimeType.startsWith('video/mp4');
   const isMatroska = mimeType.startsWith('video/x-matroska');

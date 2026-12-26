@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 import type { CropRect, RatioPresetId } from './types';
 
 export type HandleId = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
@@ -415,13 +417,16 @@ export function deriveOutputWidth(height: number, crop: CropRect): number {
 
 export function validateOutputSize(width: number, height: number): string | null {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) {
-    return '输出尺寸需大于 0';
+    return tr('输出尺寸需大于 0');
   }
   if (width > MAX_OUTPUT_DIMENSION || height > MAX_OUTPUT_DIMENSION) {
-    return `单边最大支持 ${MAX_OUTPUT_DIMENSION}px`;
+    return tr('单边最大支持 {{max}}px', { max: MAX_OUTPUT_DIMENSION });
   }
   if (width * height > MAX_OUTPUT_PIXELS) {
-    return `输出总像素不能超过 ${MAX_OUTPUT_PIXELS / 10_000} 万像素，请调小尺寸`;
+    return tr('image.maxPixels', {
+      defaultValue: `输出总像素不能超过 ${MAX_OUTPUT_PIXELS / 10_000} 万像素，请调小尺寸`,
+      mp: MAX_OUTPUT_PIXELS / 1_000_000,
+    });
   }
   return null;
 }

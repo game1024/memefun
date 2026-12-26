@@ -137,6 +137,43 @@ body {
   gap: 16px;
 }
 
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #4b5563;
+  white-space: nowrap;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.language-toggle:hover {
+  color: var(--wc-green);
+  background: #f6fbf8;
+  border-color: #b9dfc8;
+}
+
+.language-toggle:focus-visible {
+  outline: 2px solid var(--wc-green);
+  outline-offset: 2px;
+}
+
+.language-toggle .anticon {
+  font-size: 13px;
+}
+
 .header-hint {
   display: flex;
   align-items: center;

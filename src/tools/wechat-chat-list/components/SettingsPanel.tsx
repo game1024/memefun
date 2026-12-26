@@ -24,12 +24,12 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
+import { useAppLanguage } from '@/i18n';
 import ExportSettings from '@/shared/components/ExportSettings';
 import ImageEstimate from '@/shared/components/ImageEstimate';
 import PhoneStatusFields from '@/shared/components/PhoneStatusFields';
 import VideoEstimate from '@/shared/components/VideoEstimate';
 import { makePaletteAvatar } from '@/shared/lib/avatar';
-import { AVATAR_PRESETS } from '@/shared/lib/avatarPresets';
 import { readAvatarFile } from '@/shared/lib/image';
 import type { ExportFormat, ExportMode, ExportResolution } from '@/shared/types/export';
 
@@ -73,6 +73,7 @@ export default function SettingsPanel({
   onExportFormatChange,
   onExportResolutionChange,
 }: SettingsPanelProps) {
+  const { t } = useAppLanguage();
   const sensors = useSensors(
     // Require a small movement before dragging so clicks on the handle still work normally.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -81,7 +82,7 @@ export default function SettingsPanel({
 
   const chatIds = config.chats.map((chat) => chat.id);
   const chatLabel = (id: UniqueIdentifier) =>
-    config.chats.find((chat) => chat.id === id)?.name || '会话';
+    config.chats.find((chat) => chat.id === id)?.name || t('会话');
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
@@ -90,11 +91,11 @@ export default function SettingsPanel({
 
   const accessibility = {
     screenReaderInstructions: {
-      draggable: '按空格键拿起会话卡片，使用上下方向键移动，再次按空格键放下，按 Esc 键取消。',
+      draggable: t('按空格键拿起会话卡片，使用上下方向键移动，再次按空格键放下，按 Esc 键取消。'),
     },
     announcements: {
       onDragStart: ({ active }: { active: { id: UniqueIdentifier } }) =>
-        `已拿起「${chatLabel(active.id)}」。`,
+        t('已拿起「{{name}}」。', { name: chatLabel(active.id) }),
       onDragOver: ({
         active,
         over,
@@ -103,7 +104,7 @@ export default function SettingsPanel({
         over: { id: UniqueIdentifier } | null;
       }) =>
         over
-          ? `「${chatLabel(active.id)}」移动到「${chatLabel(over.id)}」的位置。`
+          ? t('「{{active}}」移动到「{{over}}」的位置。', { active: chatLabel(active.id), over: chatLabel(over.id) })
           : undefined,
       onDragEnd: ({
         active,
@@ -113,10 +114,10 @@ export default function SettingsPanel({
         over: { id: UniqueIdentifier } | null;
       }) =>
         over
-          ? `「${chatLabel(active.id)}」已放到「${chatLabel(over.id)}」的位置。`
-          : `已放下「${chatLabel(active.id)}」。`,
+          ? t('「{{active}}」已放到「{{over}}」的位置。', { active: chatLabel(active.id), over: chatLabel(over.id) })
+          : t('已放下「{{name}}」。', { name: chatLabel(active.id) }),
       onDragCancel: ({ active }: { active: { id: UniqueIdentifier } }) =>
-        `已取消移动「${chatLabel(active.id)}」。`,
+        t('已取消移动「{{name}}」。', { name: chatLabel(active.id) }),
     },
   };
 
@@ -133,9 +134,6 @@ export default function SettingsPanel({
   const addChat = () => {
     if (config.chats.length >= MAX_CHATS) return;
 
-    const usedAvatars = new Set(config.chats.map((chat) => chat.avatar));
-    const nextPreset = AVATAR_PRESETS.find((preset) => !usedAvatars.has(preset.src));
-
     onChange({
       chats: [
         ...config.chats,
@@ -146,7 +144,7 @@ export default function SettingsPanel({
           time: '',
           unread: 0,
           official: null,
-          avatar: nextPreset?.src ?? makePaletteAvatar(config.chats.length),
+          avatar: makePaletteAvatar(config.chats.length),
         },
       ],
     });
@@ -162,32 +160,32 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">聊天列表</span>
-            <span className="field-value">共 {config.chats.length} 条</span>
+            <span className="panel-section-title">{t('聊天列表')}</span>
+            <span className="field-value">{t('共 {{count}} 条', { count: config.chats.length })}</span>
           </div>
           <div className="editor-toolbar">
-            <span className="editor-hint">未读数自动汇总到标题与底部角标</span>
+            <span className="editor-hint">{t('未读数自动汇总到标题与底部角标')}</span>
             <span className="editor-actions">
               <Popconfirm
-                title="用示例列表替换当前聊天？"
-                okText="替换"
-                cancelText="取消"
+                title={t('用示例列表替换当前聊天？')}
+                okText={t('替换')}
+                cancelText={t('取消')}
                 onConfirm={onFillSample}
                 disabled={isSampleChats(config.chats)}
               >
                 <Button type="link" size="small">
-                  填入示例
+                  {t('填入示例')}
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title="清空全部聊天？"
-                okText="清空"
-                cancelText="取消"
+                title={t('清空全部聊天？')}
+                okText={t('清空')}
+                cancelText={t('取消')}
                 onConfirm={onClearChats}
                 disabled={config.chats.length === 0}
               >
                 <Button type="link" size="small" danger>
-                  清空
+                  {t('清空')}
                 </Button>
               </Popconfirm>
             </span>
@@ -211,7 +209,7 @@ export default function SettingsPanel({
                   />
                 ))}
                 {config.chats.length === 0 && (
-                  <div className="wcl-empty-hint">列表为空，点击下方按钮添加会话。</div>
+                  <div className="wcl-empty-hint">{t('列表为空，点击下方按钮添加会话。')}</div>
                 )}
               </div>
             </SortableContext>
@@ -225,10 +223,12 @@ export default function SettingsPanel({
             disabled={config.chats.length >= MAX_CHATS}
             onClick={addChat}
           >
-            添加会话
+            {t('添加会话')}
           </Button>
           <div className="wcl-add-hint">
-            拖动卡片左侧手柄可调整会话顺序（聚焦手柄后按空格 + 上下方向键也可排序）；点击头像可选择官方预置（腾讯新闻、文件传输助手、公众号、服务号、客服消息、微信团队、折叠的聊天、微信支付）、角色头像或上传图片；未读填 0 不显示角标。
+            {t(
+              '拖动卡片左侧手柄可调整会话顺序（聚焦手柄后按空格 + 上下方向键也可排序）；点击头像可选择官方预置（腾讯新闻、文件传输助手、公众号、服务号、客服消息、微信团队、折叠的聊天、微信支付）、角色头像或上传图片；未读填 0 不显示角标。',
+            )}
           </div>
         </section>
       </div>
@@ -251,10 +251,10 @@ export default function SettingsPanel({
           onClick={onExport}
         >
           {exportFormat === 'gif'
-            ? '导出 GIF'
+            ? t('导出 GIF')
             : exportMode === 'video'
-              ? '导出视频'
-              : '导出图片'}
+              ? t('导出视频')
+              : t('导出图片')}
         </Button>
         {exportMode === 'video' ? (
           exporting && exportProgress !== null ? (
@@ -267,8 +267,8 @@ export default function SettingsPanel({
               />
               <span className="export-progress-hint">
                 {exportFormat === 'gif'
-                  ? '正在生成 GIF，请保持页面在前台'
-                  : '正在生成视频，请保持页面在前台'}
+                  ? t('正在生成 GIF，请保持页面在前台')
+                  : t('正在生成视频，请保持页面在前台')}
               </span>
             </div>
           ) : (
@@ -297,6 +297,7 @@ function ChatEditor({
   onChange: (patch: Partial<ChatListItem>) => void;
   onRemove: () => void;
 }) {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const {
@@ -314,17 +315,17 @@ function ChatEditor({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      message.error('请选择图片文件');
+      message.error(t('请选择图片文件'));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      message.error('图片不能超过 10MB');
+      message.error(t('图片不能超过 10MB'));
       return;
     }
 
     readAvatarFile(file)
       .then((avatar) => onChange({ avatar, official: null }))
-      .catch(() => message.error('读取图片失败，请换一张试试'));
+      .catch(() => message.error(t('读取图片失败，请换一张试试')));
   };
 
   return (
@@ -340,8 +341,8 @@ function ChatEditor({
         <button
           type="button"
           className="wcl-drag-handle"
-          aria-label={`拖动排序：${chat.name || index + 1}`}
-          title="拖动调整顺序（也可聚焦后按空格 + 上下方向键）"
+          aria-label={t('拖动排序：{{name}}', { name: chat.name || String(index + 1) })}
+          title={t('拖动调整顺序（也可聚焦后按空格 + 上下方向键）')}
           {...attributes}
           {...listeners}
         >
@@ -358,7 +359,7 @@ function ChatEditor({
           size="small"
           value={chat.name}
           maxLength={24}
-          placeholder="会话名称"
+          placeholder={t('会话名称')}
           onChange={(event) => onChange({ name: event.target.value })}
         />
         <Button
@@ -366,7 +367,7 @@ function ChatEditor({
           size="small"
           danger
           icon={<CloseOutlined />}
-          aria-label={`移除会话 ${chat.name || index + 1}`}
+          aria-label={t('移除会话 {{name}}', { name: chat.name || String(index + 1) })}
           onClick={onRemove}
         />
       </div>
@@ -375,14 +376,14 @@ function ChatEditor({
         size="small"
         value={chat.preview}
         maxLength={120}
-        placeholder="消息预览文本"
+        placeholder={t('消息预览文本')}
         onChange={(event) => onChange({ preview: event.target.value })}
       />
 
       <div className="wcl-chat-fields">
         <Input
           size="small"
-          prefix={<span className="wcl-field-prefix">时间</span>}
+          prefix={<span className="wcl-field-prefix">{t('时间')}</span>}
           value={chat.time}
           maxLength={16}
           placeholder="12:42 / 周日"
@@ -390,7 +391,7 @@ function ChatEditor({
         />
         <InputNumber
           size="small"
-          prefix={<span className="wcl-field-prefix">未读</span>}
+          prefix={<span className="wcl-field-prefix">{t('未读')}</span>}
           value={chat.unread}
           min={0}
           max={999}

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { App as AntdApp } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 
+import { useAppLanguage } from '@/i18n';
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { useExportAgreement } from '@/shared/hooks/useExportAgreement';
 import { useExportSettings } from '@/shared/hooks/useExportSettings';
@@ -36,6 +37,7 @@ function loadConfig(): WalletConfig {
 }
 
 export default function WechatBalanceTool() {
+  const { t } = useAppLanguage();
   const { state: config, setState: setConfig } = useConfigHistory<WalletConfig>(loadConfig);
   const [exporting, setExporting] = useState(false);
   const phoneRef = useRef<HTMLDivElement>(null);
@@ -65,18 +67,18 @@ export default function WechatBalanceTool() {
       const result = await exportElement(node, {
         format: exportSettings.imageFormat,
         resolution: exportSettings.resolution,
-        fileName: `微信零钱-${formatTimestamp(new Date())}`,
+        fileName: `${t('file.wechatBalance', { defaultValue: '微信零钱' })}-${formatTimestamp(new Date())}`,
       });
 
       if (result.mime !== result.requestedMime) {
         const actualFormat = result.fileName.split('.').pop()?.toUpperCase() ?? 'PNG';
-        message.warning(`当前浏览器不支持所选格式，已按 ${actualFormat} 导出`);
+        message.warning(t('当前浏览器不支持所选格式，已按 {{format}} 导出', { format: actualFormat }));
       } else {
-        message.success('图片已导出');
+        message.success(t('图片已导出'));
       }
     } catch (error) {
       console.error('Failed to export WeChat balance', error);
-      message.error('导出失败，请重试');
+      message.error(t('导出失败，请重试'));
     } finally {
       setExporting(false);
     }

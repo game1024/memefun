@@ -438,3 +438,10 @@
 .meme-export-panel .export-settings {
   margin-bottom: 16px;
 }
+
+/* Keep the four quality options readable inside the narrower export panel. */
+html[lang='en'] .meme-export-panel .ant-segmented-item-label {
+  padding-inline: 3px;
+  font-size: 12px;
+  letter-spacing: -0.1px;
+}

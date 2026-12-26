@@ -2,6 +2,7 @@ import { Button, InputNumber, Segmented, Slider, Switch } from 'antd';
 import { DownloadOutlined } from '@ant-design/icons';
 import { motion } from 'motion/react';
 
+import { useAppLanguage } from '@/i18n';
 import { formatFileSize } from '@/shared/lib/format';
 
 import {
@@ -172,6 +173,7 @@ export default function SettingsPanel({
   onCornerRadiusChange,
   onExport,
 }: SettingsPanelProps) {
+  const { t } = useAppLanguage();
   const sizeError = image ? validateOutputSize(output.width, output.height) : null;
   const cropIsDefault = !image || (ratioId === 'free' && isFullCrop(crop, image.width, image.height));
 
@@ -187,7 +189,7 @@ export default function SettingsPanel({
       <div className="form-scroll">
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">原图</span>
+            <span className="panel-section-title">{t('image.sourceImage', { defaultValue: '原图' })}</span>
           </div>
           {image ? (
             <div className="image-origin">
@@ -204,25 +206,25 @@ export default function SettingsPanel({
             </div>
           ) : (
             <div className="image-empty-hint">
-              还没有选择图片。点击中间区域上传，或把图片拖拽、粘贴到画布中，即可开始裁剪。
+              {t('还没有选择图片。点击中间区域上传，或把图片拖拽、粘贴到画布中，即可开始裁剪。')}
             </div>
           )}
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">裁剪</span>
+            <span className="panel-section-title">{t('裁剪')}</span>
             <Button
               type="link"
               size="small"
               disabled={!image || cropIsDefault}
               onClick={onResetCrop}
             >
-              重置裁剪
+              {t('重置裁剪')}
             </Button>
           </div>
           <div className="field">
-            <label className="field-label">比例</label>
+            <label className="field-label">{t('比例')}</label>
             <div className="image-ratio-grid">
               {RATIO_OPTIONS.map((option) => {
                 const active = ratioId === option.id;
@@ -238,14 +240,14 @@ export default function SettingsPanel({
                     transition={{ type: 'spring', stiffness: 520, damping: 24 }}
                     onClick={() => onRatioChange(option.id)}
                   >
-                    {option.label}
+                    {t(option.label)}
                   </motion.button>
                 );
               })}
             </div>
           </div>
           <div className="field">
-            <label className="field-label">形状</label>
+            <label className="field-label">{t('形状')}</label>
             <div className="image-shape-grid">
               {CROP_SHAPE_OPTIONS.map((option) => {
                 const active = shape === option.id;
@@ -255,8 +257,8 @@ export default function SettingsPanel({
                     type="button"
                     className={`image-chip image-shape-chip${active ? ' is-active' : ''}`}
                     disabled={!image}
-                    title={option.label}
-                    aria-label={option.label}
+                    title={t(option.label)}
+                    aria-label={t(option.label)}
                     aria-pressed={active}
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.94 }}
@@ -270,7 +272,7 @@ export default function SettingsPanel({
                     >
                       <ShapeIcon shape={option.id} />
                     </motion.span>
-                    <span className="image-shape-chip-label">{option.label}</span>
+                    <span className="image-shape-chip-label">{t(option.label)}</span>
                   </motion.button>
                 );
               })}
@@ -279,7 +281,7 @@ export default function SettingsPanel({
           {shape === 'rounded' && (
             <div className="field image-corner-field">
               <label className="field-label">
-                圆角大小
+                {t('圆角大小')}
                 <span className="field-value">{cornerRadius}%</span>
               </label>
               <Slider
@@ -294,23 +296,25 @@ export default function SettingsPanel({
           )}
           <div className="image-crop-stats">
             <span>
-              选区{' '}
+              {t('选区')}{' '}
               <b>
                 {image ? `${crop.width} × ${crop.height}` : '—'}
               </b>
             </span>
             <span>
-              位置 <b>{image ? `(${crop.x}, ${crop.y})` : '—'}</b>
+              {t('位置')} <b>{image ? `(${crop.x}, ${crop.y})` : '—'}</b>
             </span>
           </div>
           <div className="editor-note">
-            拖动选区或手柄调整裁剪；非矩形形状内切于选区，形状外区域导出为透明（JPG / BMP 为白色）；圆形自动锁定 1:1 比例，切换到其他比例会改为椭圆。
+            {t(
+              '拖动选区或手柄调整裁剪；非矩形形状内切于选区，形状外区域导出为透明（JPG / BMP 为白色）；圆形自动锁定 1:1 比例，切换到其他比例会改为椭圆。',
+            )}
           </div>
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">输出尺寸</span>
+            <span className="panel-section-title">{t('输出尺寸')}</span>
             <span className="image-lock-toggle">
               <Switch
                 size="small"
@@ -318,12 +322,12 @@ export default function SettingsPanel({
                 disabled={!image}
                 onChange={onLockOutputRatioChange}
               />
-              <span>锁定比例</span>
+              <span>{t('锁定比例')}</span>
             </span>
           </div>
           <div className="image-size-row">
             <InputNumber
-              prefix={<span className="image-field-prefix">宽</span>}
+              prefix={<span className="image-field-prefix">{t('宽')}</span>}
               min={1}
               max={MAX_OUTPUT_DIMENSION}
               step={1}
@@ -332,7 +336,7 @@ export default function SettingsPanel({
               disabled={!image}
               value={image ? output.width : null}
               placeholder={image ? undefined : '—'}
-              aria-label="输出宽度"
+              aria-label={t('输出宽度')}
               onChange={(value) => {
                 const num = toNumber(value);
                 if (num !== null) onOutputWidthChange(num);
@@ -340,7 +344,7 @@ export default function SettingsPanel({
             />
             <span className="image-size-x">×</span>
             <InputNumber
-              prefix={<span className="image-field-prefix">高</span>}
+              prefix={<span className="image-field-prefix">{t('高')}</span>}
               min={1}
               max={MAX_OUTPUT_DIMENSION}
               step={1}
@@ -349,7 +353,7 @@ export default function SettingsPanel({
               disabled={!image}
               value={image ? output.height : null}
               placeholder={image ? undefined : '—'}
-              aria-label="输出高度"
+              aria-label={t('输出高度')}
               onChange={(value) => {
                 const num = toNumber(value);
                 if (num !== null) onOutputHeightChange(num);
@@ -377,14 +381,16 @@ export default function SettingsPanel({
             })}
           </div>
           <div className="editor-note">
-            默认输出等于裁剪尺寸（<b>100%</b>）；百分比按裁剪尺寸缩放，放大超过 100% 会变模糊。
+            {t('默认输出等于裁剪尺寸（')}
+            <b>100%</b>
+            {t('）；百分比按裁剪尺寸缩放，放大超过 100% 会变模糊。')}
           </div>
           {sizeError && <div className="image-error-note">{sizeError}</div>}
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">导出格式</span>
+            <span className="panel-section-title">{t('导出格式')}</span>
           </div>
           <Segmented
             block
@@ -395,7 +401,7 @@ export default function SettingsPanel({
               if (isImageExportFormat(value)) onFormatChange(value);
             }}
           />
-          <div className="editor-note">{FORMAT_NOTES[format]}</div>
+          <div className="editor-note">{t(FORMAT_NOTES[format])}</div>
         </section>
       </div>
 
@@ -404,7 +410,7 @@ export default function SettingsPanel({
         {image ? (
           <div className="image-export-summary">
             <span>
-              输出{' '}
+              {t('输出')}{' '}
               <strong>
                 {output.width} × {output.height}
               </strong>
@@ -415,7 +421,7 @@ export default function SettingsPanel({
           </div>
         ) : (
           <div className="image-export-summary">
-            <span>上传图片后即可导出</span>
+            <span>{t('上传图片后即可导出')}</span>
             <span>{FORMAT_LABEL[format]}</span>
           </div>
         )}
@@ -428,7 +434,7 @@ export default function SettingsPanel({
           disabled={!image || !!sizeError}
           onClick={onExport}
         >
-          导出 {FORMAT_LABEL[format]}
+          {t('导出 {{format}}', { format: FORMAT_LABEL[format] })}
         </Button>
       </div>
     </aside>

@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 
 import { canvasToBmpBlob } from '@/shared/lib/bmp';
@@ -39,10 +41,10 @@ const CANVAS_ENCODED_FORMATS: ReadonlySet<ImageExportFormat> = new Set(['png', '
 const EXPORT_QUALITY = 100;
 
 export function formatQualitySummary(format: ImageExportFormat): string {
-  if (format === 'png') return '无损';
-  if (format === 'gif') return '256 色';
-  if (format === 'bmp') return '24 位';
-  return `质量 ${EXPORT_QUALITY}%`;
+  if (format === 'png') return tr('无损');
+  if (format === 'gif') return tr('256 色');
+  if (format === 'bmp') return tr('24 位');
+  return tr('质量 {{quality}}%', { quality: EXPORT_QUALITY });
 }
 
 export interface RenderImageOptions {
@@ -209,7 +211,7 @@ export function describeImageType(type: string, name: string): string {
   const known = byMime[normalized];
   if (known) return known;
   const dot = name.lastIndexOf('.');
-  return dot > 0 ? name.slice(dot + 1).toUpperCase() : '图片';
+  return dot > 0 ? name.slice(dot + 1).toUpperCase() : tr('图片');
 }
 
 export function buildOutputFileName(

@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 import type { LoadedImage } from './types';
 
 export const MAX_IMAGE_FILE_BYTES = 50 * 1024 * 1024;
@@ -27,12 +29,12 @@ export function isSupportedImageType(type: string): boolean {
 export function describeImageLoadError(error: unknown): string {
   if (error instanceof ImageLoadError) {
     if (error.code === 'unsupported-type') {
-      return '仅支持 PNG、JPG、WebP、GIF、BMP、AVIF 等位图格式';
+      return tr('仅支持 PNG、JPG、WebP、GIF、BMP、AVIF 等位图格式');
     }
-    if (error.code === 'too-large') return '图片不能超过 50MB';
-    return '无法解析这张图片，请换一张试试（暂不支持 HEIC 等格式）';
+    if (error.code === 'too-large') return tr('图片不能超过 50MB');
+    return tr('无法解析这张图片，请换一张试试（暂不支持 HEIC 等格式）');
   }
-  return '读取图片失败，请重试';
+  return tr('读取图片失败，请重试');
 }
 
 /**

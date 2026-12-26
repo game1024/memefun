@@ -8,6 +8,7 @@ import {
   SwapOutlined,
 } from '@ant-design/icons';
 
+import { useAppLanguage } from '@/i18n';
 import { formatFileSize } from '@/shared/lib/format';
 
 import type { CropRect, CropShape, LoadedImage } from '../types';
@@ -34,8 +35,10 @@ function hasDraggedFiles(event: DragEvent<HTMLElement>): boolean {
 
 /** Inverted-T arrow cluster laid out like the arrow keys on a physical keyboard. */
 function ArrowKeyCluster() {
+  const { t } = useAppLanguage();
+
   return (
-    <span className="image-arrow-keys" role="img" aria-label="箭头键：上、左、下、右">
+    <span className="image-arrow-keys" role="img" aria-label={t('箭头键：上、左、下、右')}>
       <kbd className="image-keys image-arrow-key">↑</kbd>
       <span className="image-arrow-row">
         <kbd className="image-keys image-arrow-key">←</kbd>
@@ -59,6 +62,7 @@ export default function ImageWorkbench({
   onDropFile,
   onReset,
 }: ImageWorkbenchProps) {
+  const { t } = useAppLanguage();
   const dragDepthRef = useRef(0);
   const [dragOver, setDragOver] = useState(false);
 
@@ -113,7 +117,7 @@ export default function ImageWorkbench({
                   <span className="image-file-tag">{formatFileSize(image.size)}</span>
                 </>
               ) : (
-                <span className="image-file-name is-empty">图片处理</span>
+                <span className="image-file-name is-empty">{t('图片处理')}</span>
               )}
             </div>
             <div className="image-workbench-actions">
@@ -124,11 +128,11 @@ export default function ImageWorkbench({
                   disabled={!canReset || loading}
                   onClick={onReset}
                 >
-                  还原
+                  {t('还原')}
                 </Button>
               )}
               <Button size="small" icon={<SwapOutlined />} disabled={loading} onClick={onChooseFile}>
-                {image ? '更换图片' : '选择图片'}
+                {image ? t('更换图片') : t('选择图片')}
               </Button>
             </div>
           </div>
@@ -166,13 +170,13 @@ export default function ImageWorkbench({
               >
                 <FileImageOutlined />
               </motion.span>
-              <span className="image-dropzone-title">点击、拖拽或粘贴图片到这里</span>
+              <span className="image-dropzone-title">{t('点击、拖拽或粘贴图片到这里')}</span>
               <span className="image-dropzone-desc">
-                支持 PNG、JPG、WebP、GIF、BMP、AVIF，单张不超过 50MB
+                {t('支持 PNG、JPG、WebP、GIF、BMP、AVIF，单张不超过 50MB')}
               </span>
-              <span className="image-dropzone-cta">选择图片</span>
+              <span className="image-dropzone-cta">{t('选择图片')}</span>
               <span className="image-dropzone-hint">
-                也可以直接按 Ctrl / Cmd + V 粘贴剪贴板中的图片
+                {t('也可以直接按 Ctrl / Cmd + V 粘贴剪贴板中的图片')}
               </span>
             </motion.button>
           )}
@@ -193,7 +197,7 @@ export default function ImageWorkbench({
                 >
                   <SwapOutlined />
                 </motion.span>
-                <span>松开以替换当前图片</span>
+                <span>{t('松开以替换当前图片')}</span>
               </motion.div>
             )}
           </AnimatePresence>
@@ -209,7 +213,7 @@ export default function ImageWorkbench({
                 transition={{ duration: 0.18 }}
               >
                 <Spin size="large" />
-                <span>正在读取图片…</span>
+                <span>{t('正在读取图片…')}</span>
               </motion.div>
             )}
           </AnimatePresence>
@@ -220,25 +224,25 @@ export default function ImageWorkbench({
         <motion.aside
           className="image-shortcut-rail"
           role="note"
-          aria-label="键盘快捷键"
+          aria-label={t('键盘快捷键')}
           initial={{ opacity: 0, x: 18 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ type: 'spring', stiffness: 320, damping: 28, delay: 0.05 }}
         >
           <div className="image-shortcut-rail-title">
             <MacCommandOutlined />
-            <span>快捷键</span>
+            <span>{t('快捷键')}</span>
           </div>
           <div className="image-shortcut-rail-divider" aria-hidden="true" />
           <div className="image-shortcut-row">
-            <span className="image-shortcut-label">移动选区 1px</span>
+            <span className="image-shortcut-label">{t('移动选区 1px')}</span>
             <span className="image-shortcut-combo">
               <ArrowKeyCluster />
             </span>
           </div>
           <div className="image-shortcut-separator" aria-hidden="true" />
           <div className="image-shortcut-row">
-            <span className="image-shortcut-label">移动 10px</span>
+            <span className="image-shortcut-label">{t('移动 10px')}</span>
             <span className="image-shortcut-combo">
               <kbd className="image-keys">Shift</kbd>
               <span className="image-shortcut-plus">+</span>
@@ -247,7 +251,7 @@ export default function ImageWorkbench({
           </div>
           <div className="image-shortcut-separator" aria-hidden="true" />
           <div className="image-shortcut-row">
-            <span className="image-shortcut-label">调整大小</span>
+            <span className="image-shortcut-label">{t('调整大小')}</span>
             <span className="image-shortcut-combo">
               <kbd className="image-keys">Ctrl / ⌘</kbd>
               <span className="image-shortcut-plus">+</span>

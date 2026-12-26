@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Fragment, type ReactNode, type Ref } from 'react';
 
 import PhoneFrame from '@/shared/components/PhoneFrame';
@@ -48,7 +49,7 @@ function resolveUser(
   return (
     users.get(userId) ?? {
       id: userId,
-      name: '已移除用户',
+      name: tr('已移除用户'),
       handle: '',
       avatar: makePaletteAvatar(fallbackIndex),
       verified: 'none',
@@ -86,7 +87,7 @@ export default function XPreview({ config, ref }: XPreviewProps) {
 
             <div className="x-replies">
               {config.replies.length === 0 ? (
-                <div className="x-empty">还没有回复，点击右侧「添加回复」开始编辑</div>
+                <div className="x-empty">{tr('还没有回复，点击右侧「添加回复」开始编辑')}</div>
               ) : (
                 config.replies.map((reply, index) => (
                   <Fragment key={reply.id}>
@@ -217,7 +218,7 @@ function ActionRow({
 }
 
 function MainPost({ post, user }: { post: XMainPost; user: XUser }) {
-  const name = user.name.trim() || '匿名用户';
+  const name = user.name.trim() || tr('匿名用户');
   const handle = formatHandle(user.handle);
   const timeText = post.timeText.trim();
   const views = post.views.trim();
@@ -282,7 +283,7 @@ function MainPost({ post, user }: { post: XMainPost; user: XUser }) {
 }
 
 function QuoteCard({ quote, user }: { quote: XQuote; user: XUser }) {
-  const name = user.name.trim() || '匿名用户';
+  const name = user.name.trim() || tr('匿名用户');
   const handle = formatHandle(user.handle);
   const replyTo = formatHandle(quote.replyTo);
   const time = quote.time.trim();
@@ -321,7 +322,7 @@ function ReplyItem({
   quoteUser: XUser | null;
   threadLine: boolean;
 }) {
-  const name = user.name.trim() || '匿名用户';
+  const name = user.name.trim() || tr('匿名用户');
   const handle = formatHandle(user.handle);
   const isAd = Boolean(reply.adFrom.trim());
   const time = reply.time.trim();

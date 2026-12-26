@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "memefun",
+    "description": "Extension name shown in the browser and stores."
+  },
+  "extDescription": {
+    "message": "Share the fun with the world",
+    "description": "Short extension description shown in the browser and stores."
+  },
+  "actionTitle": {
+    "message": "Open memefun",
+    "description": "Tooltip for the browser toolbar button."
+  }
+}

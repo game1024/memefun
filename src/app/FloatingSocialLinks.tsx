@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import wechatQr from '@/assets/wechat-qr.png';
+import { useAppLanguage } from '@/i18n';
 
 interface SocialLink {
   id: 'github' | 'bilibili';
@@ -72,6 +73,7 @@ function iconVariants(id: SocialLink['id']): Variants {
 
 /** Floating traffic buttons pinned to the bottom-left of the main app shell. */
 export default function FloatingSocialLinks() {
+  const { t } = useAppLanguage();
   const [qrPinned, setQrPinned] = useState(false);
   const [qrHovered, setQrHovered] = useState(false);
   const wechatRef = useRef<HTMLDivElement>(null);
@@ -170,7 +172,7 @@ export default function FloatingSocialLinks() {
   };
 
   return (
-    <nav className="floating-social" aria-label="关注作者">
+    <nav className="floating-social" aria-label={t('关注作者')}>
       {SOCIAL_LINKS.map((link) => (
         <motion.a
           key={link.id}
@@ -178,7 +180,7 @@ export default function FloatingSocialLinks() {
           href={link.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={link.hint}
+          aria-label={t(link.hint)}
           variants={linkVariants}
           initial="rest"
           animate="rest"
@@ -188,7 +190,7 @@ export default function FloatingSocialLinks() {
           <motion.span className="floating-social-icon" aria-hidden="true" variants={iconVariants(link.id)}>
             {link.id === 'github' ? <GithubFilled /> : <BilibiliFilled />}
           </motion.span>
-          <span className="floating-social-label">{link.label}</span>
+          <span className="floating-social-label">{t(link.label)}</span>
         </motion.a>
       ))}
 
@@ -203,7 +205,7 @@ export default function FloatingSocialLinks() {
           ref={wechatTriggerRef}
           type="button"
           className="floating-social-link is-wechat"
-          aria-label="添加微信好友"
+          aria-label={t('添加微信好友')}
           aria-haspopup="dialog"
           aria-expanded={qrOpen}
           aria-controls="floating-wechat-qr"
@@ -212,7 +214,7 @@ export default function FloatingSocialLinks() {
           <span className="floating-social-icon" aria-hidden="true">
             <WechatFilled />
           </span>
-          <span className="floating-social-label">微信</span>
+          <span className="floating-social-label">{t('微信')}</span>
         </button>
 
         <AnimatePresence>
@@ -221,7 +223,7 @@ export default function FloatingSocialLinks() {
               id="floating-wechat-qr"
               className="floating-qr"
               role="dialog"
-              aria-label="添加微信好友"
+              aria-label={t('添加微信好友')}
               variants={qrVariants}
               initial="hidden"
               animate="visible"
@@ -230,25 +232,25 @@ export default function FloatingSocialLinks() {
               <button
                 type="button"
                 className="floating-qr-close"
-                aria-label="关闭二维码"
+                aria-label={t('关闭二维码')}
                 onClick={handleQrCloseClick}
               >
                 <CloseOutlined />
               </button>
               <div className="floating-qr-head">
-                <span className="floating-qr-title">扫码添加微信</span>
+                <span className="floating-qr-title">{t('扫码添加微信')}</span>
                 <span className="floating-qr-account">game1024</span>
               </div>
               <div className="floating-qr-code">
                 <img
                   src={wechatQr}
-                  alt="game1024 的微信添加好友二维码"
+                  alt={t('game1024 的微信添加好友二维码')}
                   width={712}
                   height={712}
                   draggable={false}
                 />
               </div>
-              <p className="floating-qr-hint">打开微信扫一扫，加我好友</p>
+              <p className="floating-qr-hint">{t('打开微信扫一扫，加我好友')}</p>
             </motion.div>
           )}
         </AnimatePresence>

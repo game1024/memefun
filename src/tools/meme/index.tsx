@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { App as AntdApp } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 
+import { useAppLanguage } from '@/i18n';
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { useExportAgreement } from '@/shared/hooks/useExportAgreement';
 import { useExportSettings } from '@/shared/hooks/useExportSettings';
@@ -28,6 +29,7 @@ import type { MemeConfig, MemeRichText } from './types';
 import './styles.css';
 
 export default function MemeTool() {
+  const { t } = useAppLanguage();
   const { state: config, setState: setConfig } = useConfigHistory<MemeConfig>(loadMemeConfig);
   const [exporting, setExporting] = useState(false);
   const memeRef = useRef<HTMLDivElement>(null);
@@ -61,7 +63,7 @@ export default function MemeTool() {
           },
         },
       }),
-      { coalesce: false, label: '编辑文字' },
+      { coalesce: false, label: t('编辑文字') },
     );
   });
 
@@ -98,7 +100,7 @@ export default function MemeTool() {
           },
         },
       }),
-      { coalesce: false, label: '切换模板' },
+      { coalesce: false, label: t('切换模板') },
     );
   });
 
@@ -115,7 +117,7 @@ export default function MemeTool() {
           [prev.templateId]: getDefaultPositions(prev.templateId),
         },
       }),
-      { coalesce: false, label: '恢复默认' },
+      { coalesce: false, label: t('恢复默认') },
     );
   });
 
@@ -136,18 +138,18 @@ export default function MemeTool() {
       const result = await exportElement(node, {
         format: exportSettings.imageFormat,
         resolution: exportSettings.resolution,
-        fileName: `表情包-${template.name}-${formatTimestamp(new Date())}`,
+        fileName: `${t('meme-file-prefix', { defaultValue: '表情包' })}-${template.name}-${formatTimestamp(new Date())}`,
       });
 
       if (result.mime !== result.requestedMime) {
         const actualFormat = result.fileName.split('.').pop()?.toUpperCase() ?? 'PNG';
-        message.warning(`当前浏览器不支持所选格式，已按 ${actualFormat} 导出`);
+        message.warning(t('当前浏览器不支持所选格式，已按 {{format}} 导出', { format: actualFormat }));
       } else {
-        message.success('表情包已导出');
+        message.success(t('表情包已导出'));
       }
     } catch (error) {
       console.error('Failed to export meme', error);
-      message.error('导出失败，请重试');
+      message.error(t('导出失败，请重试'));
     } finally {
       node.classList.remove('is-exporting');
       setExporting(false);

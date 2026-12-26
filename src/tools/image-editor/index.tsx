@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 
+import { useAppLanguage } from '@/i18n';
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { usePersistConfig } from '@/shared/hooks/usePersistConfig';
 import { formatFileSize } from '@/shared/lib/format';
@@ -40,6 +41,7 @@ import type {
 import './styles.css';
 
 export default function ImageEditorTool() {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const [image, setImage] = useState<LoadedImage | null>(null);
   const [crop, setCrop] = useState<CropRect>({ x: 0, y: 0, width: 1, height: 1 });
@@ -88,7 +90,7 @@ export default function ImageEditorTool() {
       setLockOutputRatio(true);
 
       if (loaded.type === 'image/gif') {
-        message.info('动图（GIF）仅会导出当前一帧');
+        message.info(t('动图（GIF）仅会导出当前一帧'));
       }
     } catch (error) {
       if (loadSeqRef.current !== seq) return;
@@ -265,14 +267,23 @@ export default function ImageEditorTool() {
 
       if (actualFormat !== settings.format) {
         message.warning(
-          `当前浏览器不支持 ${FORMAT_LABEL[settings.format]} 编码，已按 ${FORMAT_LABEL[actualFormat]} 导出`,
+          t('当前浏览器不支持 {{requested}} 编码，已按 {{actual}} 导出', {
+            requested: FORMAT_LABEL[settings.format],
+            actual: FORMAT_LABEL[actualFormat],
+          }),
         );
       } else {
-        message.success(`已导出 ${output.width} × ${output.height} · ${formatFileSize(blob.size)}`);
+        message.success(
+          t('已导出 {{width}} × {{height}} · {{size}}', {
+            width: output.width,
+            height: output.height,
+            size: formatFileSize(blob.size),
+          }),
+        );
       }
     } catch (error) {
       console.error('Failed to export image', error);
-      message.error('导出失败，请重试');
+      message.error(t('导出失败，请重试'));
     } finally {
       setExporting(false);
     }

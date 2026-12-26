@@ -25,6 +25,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
+import { useAppLanguage, tr } from '@/i18n';
 import AvatarPresetPopover from '@/shared/components/AvatarPresetPopover';
 import ExportSettings from '@/shared/components/ExportSettings';
 import ImageEstimate from '@/shared/components/ImageEstimate';
@@ -89,13 +90,13 @@ function findUser(users: XUser[], userId: string): XUser | undefined {
 
 function userDisplayName(users: XUser[], userId: string): string {
   const user = findUser(users, userId);
-  return user?.name.trim() || '匿名用户';
+  return user?.name.trim() || tr('匿名用户');
 }
 
 function userSelectOptions(users: XUser[], currentId: string) {
   const options = users.map((user) => {
-    const name = user.name.trim() || '匿名用户';
-    const handle = formatHandle(user.handle) || '无账号';
+    const name = user.name.trim() || tr('匿名用户');
+    const handle = formatHandle(user.handle) || tr('无账号');
     return {
       value: user.id,
       label: (
@@ -116,10 +117,10 @@ function userSelectOptions(users: XUser[], currentId: string) {
           <span className="x-user-option-avatar is-empty" aria-hidden>
             <UserOutlined />
           </span>
-          <span className="x-user-option-name">已移除用户</span>
+          <span className="x-user-option-name">{tr('已移除用户')}</span>
         </span>
       ),
-      searchText: '已移除用户',
+      searchText: tr('已移除用户'),
     });
   }
   return options;
@@ -132,14 +133,14 @@ function SelectedUserLabel({ user }: { user: XUser | undefined }) {
         <span className="x-user-option-avatar is-empty" aria-hidden>
           <UserOutlined />
         </span>
-        <span className="x-user-option-name">已移除用户</span>
+        <span className="x-user-option-name">{tr('已移除用户')}</span>
       </span>
     );
   }
   return (
     <span className="x-user-option is-selected">
       <img className="x-user-option-avatar" src={user.avatar} alt="" draggable={false} />
-      <span className="x-user-option-name">{user.name.trim() || '匿名用户'}</span>
+      <span className="x-user-option-name">{user.name.trim() || tr('匿名用户')}</span>
     </span>
   );
 }
@@ -161,6 +162,7 @@ export default function SettingsPanel({
   exportResolution,
   scrollRange,
 }: SettingsPanelProps) {
+  const { t } = useAppLanguage();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
 
   const replyIds = config.replies.map((reply) => reply.id);
@@ -174,7 +176,7 @@ export default function SettingsPanel({
 
   const replyLabel = (id: UniqueIdentifier) => {
     const reply = config.replies.find((item) => item.id === id);
-    return reply ? userDisplayName(config.users, reply.userId) : '回复';
+    return reply ? userDisplayName(config.users, reply.userId) : t('回复');
   };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
@@ -184,11 +186,11 @@ export default function SettingsPanel({
 
   const accessibility = {
     screenReaderInstructions: {
-      draggable: '按空格键拿起回复卡片，使用上下方向键移动，再次按空格键放下，按 Esc 键取消。',
+      draggable: t('按空格键拿起回复卡片，使用上下方向键移动，再次按空格键放下，按 Esc 键取消。'),
     },
     announcements: {
       onDragStart: ({ active }: { active: { id: UniqueIdentifier } }) =>
-        `已拿起「${replyLabel(active.id)}」。`,
+        t('已拿起「{{name}}」。', { name: replyLabel(active.id) }),
       onDragOver: ({
         active,
         over,
@@ -197,7 +199,7 @@ export default function SettingsPanel({
         over: { id: UniqueIdentifier } | null;
       }) =>
         over
-          ? `「${replyLabel(active.id)}」移动到「${replyLabel(over.id)}」的位置。`
+          ? t('「{{active}}」移动到「{{over}}」的位置。', { active: replyLabel(active.id), over: replyLabel(over.id) })
           : undefined,
       onDragEnd: ({
         active,
@@ -207,10 +209,10 @@ export default function SettingsPanel({
         over: { id: UniqueIdentifier } | null;
       }) =>
         over
-          ? `「${replyLabel(active.id)}」已放到「${replyLabel(over.id)}」的位置。`
-          : `已放下「${replyLabel(active.id)}」。`,
+          ? t('「{{active}}」已放到「{{over}}」的位置。', { active: replyLabel(active.id), over: replyLabel(over.id) })
+          : t('已放下「{{name}}」。', { name: replyLabel(active.id) }),
       onDragCancel: ({ active }: { active: { id: UniqueIdentifier } }) =>
-        `已取消移动「${replyLabel(active.id)}」。`,
+        t('已取消移动「{{name}}」。', { name: replyLabel(active.id) }),
     },
   };
 
@@ -286,8 +288,8 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">用户</span>
-            <span className="field-value">{config.users.length} 位可发言</span>
+            <span className="panel-section-title">{t('用户')}</span>
+            <span className="field-value">{t('{{count}} 位可发言', { count: config.users.length })}</span>
           </div>
           <div className="x-user-list">
             {config.users.map((user) => (
@@ -309,22 +311,24 @@ export default function SettingsPanel({
             disabled={config.users.length >= MAX_USERS}
             onClick={addUser}
           >
-            添加用户
+            {t('添加用户')}
           </Button>
           <div className="x-user-hint">
-            主帖、回复与引用帖子通过「用户」下拉选择作者；修改昵称、@账号、头像或蓝标 / 金标认证会同步到该用户的全部内容。
+            {t(
+              '主帖、回复与引用帖子通过「用户」下拉选择作者；修改昵称、@账号、头像或蓝标 / 金标认证会同步到该用户的全部内容。',
+            )}
           </div>
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">主帖</span>
+            <span className="panel-section-title">{t('主帖')}</span>
           </div>
           <div className="x-edit-card">
             <UserSelect
               value={config.main.userId}
               users={config.users}
-              ariaLabel="主帖作者"
+              ariaLabel={t('主帖作者')}
               onChange={(userId) => updateMain({ userId })}
             />
             <div className="x-card-row-wrap">
@@ -332,7 +336,7 @@ export default function SettingsPanel({
                 active={config.main.pinned}
                 onClick={() => updateMain({ pinned: !config.main.pinned })}
               >
-                置顶 Pinned
+                {t('置顶 Pinned')}
               </ToggleChip>
               <ToggleChip
                 active={config.main.aiLabel}
@@ -343,12 +347,12 @@ export default function SettingsPanel({
             </div>
             <div className="x-mini-field">
               <span className="x-mini-label">
-                帖子正文（保留换行与空行；@提及、#话题、链接自动显示为蓝色）
+                {t('帖子正文（保留换行与空行；@提及、#话题、链接自动显示为蓝色）')}
               </span>
               <Input.TextArea
                 className="chat-editor"
                 value={config.main.text}
-                placeholder="帖子正文…"
+                placeholder={t('帖子正文…')}
                 autoSize={{ minRows: 5, maxRows: 16 }}
                 spellCheck={false}
                 onChange={(event) => updateMain({ text: event.target.value })}
@@ -361,7 +365,7 @@ export default function SettingsPanel({
             <div className="x-card-row-2">
               <Input
                 size="small"
-                prefix={<span className="x-field-prefix">时间</span>}
+                prefix={<span className="x-field-prefix">{t('时间')}</span>}
                 value={config.main.timeText}
                 maxLength={40}
                 placeholder="2:00 PM · Nov 25, 2026"
@@ -369,7 +373,7 @@ export default function SettingsPanel({
               />
               <Input
                 size="small"
-                prefix={<span className="x-field-prefix">浏览</span>}
+                prefix={<span className="x-field-prefix">{t('浏览')}</span>}
                 value={config.main.views}
                 maxLength={16}
                 placeholder="128.6K"
@@ -382,28 +386,28 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">回复</span>
+            <span className="panel-section-title">{t('x.replies', { defaultValue: '回复' })}</span>
             <span className="editor-actions">
               <Popconfirm
-                title="用示例回复替换当前全部回复？"
-                okText="替换"
-                cancelText="取消"
+                title={t('用示例回复替换当前全部回复？')}
+                okText={t('替换')}
+                cancelText={t('取消')}
                 onConfirm={handleFillSample}
                 disabled={isSampleReplies(config.replies)}
               >
                 <Button type="link" size="small">
-                  填入示例
+                  {t('填入示例')}
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title="清空全部回复？"
-                okText="清空"
-                cancelText="取消"
+                title={t('清空全部回复？')}
+                okText={t('清空')}
+                cancelText={t('取消')}
                 onConfirm={handleClearReplies}
                 disabled={config.replies.length === 0}
               >
                 <Button type="link" size="small" danger>
-                  清空
+                  {t('清空')}
                 </Button>
               </Popconfirm>
             </span>
@@ -430,7 +434,7 @@ export default function SettingsPanel({
                   />
                 ))}
                 {config.replies.length === 0 && (
-                  <div className="x-empty-hint">还没有回复，点击下方「添加回复」开始编辑。</div>
+                  <div className="x-empty-hint">{t('还没有回复，点击下方「添加回复」开始编辑。')}</div>
                 )}
               </div>
             </SortableContext>
@@ -444,10 +448,12 @@ export default function SettingsPanel({
             disabled={config.replies.length >= MAX_REPLIES}
             onClick={addReply}
           >
-            添加回复
+            {t('添加回复')}
           </Button>
           <div className="editor-note">
-            拖动回复卡片左侧手柄可调整顺序（聚焦手柄后按空格 + 上下方向键也可排序），预览实时同步，Ctrl + Z 可撤销；点击卡片可展开编辑。回复作者与引用帖子作者都从上方「用户」下拉选择，新增回复默认使用主帖作者。「线程线」开启后头像下方会显示连接线连到下一条回复，关闭则与下一条之间显示分割线。「广告」填写域名后显示为 Ad from … 并隐藏时间与 Grok 图标；可为回复附加「引用帖子」卡片。
+            {t(
+              '拖动回复卡片左侧手柄可调整顺序（聚焦手柄后按空格 + 上下方向键也可排序），预览实时同步，Ctrl + Z 可撤销；点击卡片可展开编辑。回复作者与引用帖子作者都从上方「用户」下拉选择，新增回复默认使用主帖作者。「线程线」开启后头像下方会显示连接线连到下一条回复，关闭则与下一条之间显示分割线。「广告」填写域名后显示为 Ad from … 并隐藏时间与 Grok 图标；可为回复附加「引用帖子」卡片。',
+            )}
           </div>
         </section>
       </div>
@@ -470,10 +476,10 @@ export default function SettingsPanel({
           onClick={onExport}
         >
           {exportFormat === 'gif'
-            ? '导出 GIF'
+            ? t('导出 GIF')
             : exportMode === 'video'
-              ? '导出视频'
-              : '导出图片'}
+              ? t('导出视频')
+              : t('导出图片')}
         </Button>
         {exportMode === 'video' ? (
           exporting && exportProgress !== null ? (
@@ -486,8 +492,8 @@ export default function SettingsPanel({
               />
               <span className="export-progress-hint">
                 {exportFormat === 'gif'
-                  ? '正在生成 GIF，请保持页面在前台'
-                  : '正在生成视频，请保持页面在前台'}
+                  ? t('正在生成 GIF，请保持页面在前台')
+                  : t('正在生成视频，请保持页面在前台')}
               </span>
             </div>
           ) : (
@@ -514,13 +520,15 @@ function UserEditor({
   onChange: (patch: Partial<XUser>) => void;
   onRemove?: () => void;
 }) {
+  const { t } = useAppLanguage();
+
   return (
     <div className="x-user">
       <div className="x-user-row">
         <AvatarButton
           src={user.avatar}
           size={32}
-          label={`${user.name.trim() || '用户'}头像`}
+          label={t('{{name}}头像', { name: user.name.trim() || t('用户') })}
           onChange={(avatar) => onChange({ avatar })}
         />
         <Input
@@ -528,8 +536,8 @@ function UserEditor({
           size="small"
           value={user.name}
           maxLength={24}
-          placeholder="昵称"
-          prefix={<span className="x-field-prefix">昵称</span>}
+          placeholder={t('昵称')}
+          prefix={<span className="x-field-prefix">{t('昵称')}</span>}
           onChange={(event) => onChange({ name: event.target.value })}
         />
         <span className="x-user-trailing">
@@ -539,7 +547,7 @@ function UserEditor({
               size="small"
               danger
               icon={<CloseOutlined />}
-              aria-label={`移除用户 ${user.name.trim() || '未命名'}`}
+              aria-label={t('移除用户 {{name}}', { name: user.name.trim() || t('未命名') })}
               onClick={onRemove}
             />
           ) : null}
@@ -552,7 +560,7 @@ function UserEditor({
           value={user.handle}
           maxLength={24}
           placeholder="@handle"
-          prefix={<span className="x-field-prefix">账号</span>}
+          prefix={<span className="x-field-prefix">{t('账号')}</span>}
           onChange={(event) => onChange({ handle: event.target.value })}
         />
         <VerifyToggles
@@ -568,7 +576,7 @@ function UserSelect({
   value,
   users,
   onChange,
-  ariaLabel = '选择用户',
+  ariaLabel,
 }: {
   value: string;
   users: XUser[];
@@ -580,7 +588,7 @@ function UserSelect({
       className="x-user-select"
       size="small"
       value={value}
-      prefix={<span className="x-field-prefix">用户</span>}
+      prefix={<span className="x-field-prefix">{tr('x.userField', { defaultValue: '用户' })}</span>}
       options={userSelectOptions(users, value)}
       showSearch={{
         filterOption: (input, option) =>
@@ -592,7 +600,7 @@ function UserSelect({
       labelRender={(props) => (
         <SelectedUserLabel user={findUser(users, String(props.value))} />
       )}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? tr('选择用户')}
       onChange={(userId: string) => onChange(userId)}
     />
   );
@@ -615,6 +623,7 @@ function ReplyEditor({
   onChange: (patch: Partial<XReply>) => void;
   onRemove: () => void;
 }) {
+  const { t } = useAppLanguage();
   const summary = userDisplayName(users, reply.userId);
   const author = findUser(users, reply.userId);
   const isAd = Boolean(reply.adFrom.trim());
@@ -640,8 +649,8 @@ function ReplyEditor({
         <button
           type="button"
           className="x-drag-handle"
-          aria-label={`拖动排序：回复 ${index + 1} ${summary}`}
-          title="拖动调整顺序（也可聚焦后按空格 + 上下方向键）"
+          aria-label={t('拖动排序：回复 {{index}} {{summary}}', { index: index + 1, summary })}
+          title={t('拖动调整顺序（也可聚焦后按空格 + 上下方向键）')}
           {...attributes}
           {...listeners}
         >
@@ -656,18 +665,18 @@ function ReplyEditor({
           <span className={`x-chevron${expanded ? ' is-open' : ''}`}>
             <ChevronDownIcon size={14} />
           </span>
-          <span className="x-reply-card-index">回复 {index + 1}</span>
+          <span className="x-reply-card-index">{t('回复 {{index}}', { index: index + 1 })}</span>
           <span className="x-reply-card-summary">{summary}</span>
-          {isAd && <span className="x-mini-tag is-ad">广告</span>}
-          {reply.quote && <span className="x-mini-tag">引用</span>}
-          {reply.media.length > 0 && <span className="x-mini-tag">媒体</span>}
+          {isAd && <span className="x-mini-tag is-ad">{t('广告')}</span>}
+          {reply.quote && <span className="x-mini-tag">{t('引用')}</span>}
+          {reply.media.length > 0 && <span className="x-mini-tag">{t('媒体')}</span>}
         </button>
         <Button
           type="text"
           size="small"
           danger
           icon={<CloseOutlined />}
-          aria-label={`移除回复 ${index + 1}`}
+          aria-label={t('移除回复 {{index}}', { index: index + 1 })}
           onClick={onRemove}
         />
       </div>
@@ -678,12 +687,12 @@ function ReplyEditor({
             <UserSelect
               value={reply.userId}
               users={users}
-              ariaLabel="回复作者"
+              ariaLabel={t('回复作者')}
               onChange={(userId) => onChange({ userId })}
             />
             <Input
               size="small"
-              prefix={<span className="x-field-prefix">时间</span>}
+              prefix={<span className="x-field-prefix">{t('时间')}</span>}
               value={reply.time}
               maxLength={16}
               placeholder="Nov 25"
@@ -693,10 +702,10 @@ function ReplyEditor({
           <div className="x-card-row-wrap">
             <ToggleChip
               active={reply.thread}
-              title="在头像下方显示连接到下一条回复的线程线"
+              title={t('在头像下方显示连接到下一条回复的线程线')}
               onClick={() => onChange({ thread: !reply.thread })}
             >
-              线程线
+              {t('线程线')}
             </ToggleChip>
             <ToggleChip
               active={reply.aiLabel}
@@ -706,11 +715,11 @@ function ReplyEditor({
             </ToggleChip>
           </div>
           <div className="x-mini-field">
-            <span className="x-mini-label">回复正文</span>
+            <span className="x-mini-label">{t('回复正文')}</span>
             <Input.TextArea
               className="chat-editor"
               value={reply.text}
-              placeholder="回复正文…"
+              placeholder={t('回复正文…')}
               autoSize={{ minRows: 3, maxRows: 12 }}
               spellCheck={false}
               onChange={(event) => onChange({ text: event.target.value })}
@@ -719,10 +728,10 @@ function ReplyEditor({
           <MediaEditor media={reply.media} onChange={(media) => onChange({ media })} />
           <Input
             size="small"
-            prefix={<span className="x-field-prefix">广告</span>}
+            prefix={<span className="x-field-prefix">{t('广告')}</span>}
             value={reply.adFrom}
             maxLength={40}
-            placeholder="留空为普通回复；填域名显示 Ad from，如 tactiboard.example"
+            placeholder={t('留空为普通回复；填域名显示 Ad from，如 tactiboard.example')}
             onChange={(event) => onChange({ adFrom: event.target.value })}
           />
           <div className="x-quote-block">
@@ -742,7 +751,7 @@ function ReplyEditor({
                 })
               }
             >
-              引用帖子
+              {t('引用帖子')}
             </ToggleChip>
             {reply.quote && (
               <QuoteEditor
@@ -773,18 +782,20 @@ function QuoteEditor({
   users: XUser[];
   onChange: (patch: Partial<XQuote>) => void;
 }) {
+  const { t } = useAppLanguage();
+
   return (
     <div className="x-quote-editor">
       <div className="x-card-row-2">
         <UserSelect
           value={quote.userId}
           users={users}
-          ariaLabel="引用帖子作者"
+          ariaLabel={t('引用帖子作者')}
           onChange={(userId) => onChange({ userId })}
         />
         <Input
           size="small"
-          prefix={<span className="x-field-prefix">时间</span>}
+          prefix={<span className="x-field-prefix">{t('时间')}</span>}
           value={quote.time}
           maxLength={16}
           placeholder="Nov 25"
@@ -793,18 +804,18 @@ function QuoteEditor({
       </div>
       <Input
         size="small"
-        prefix={<span className="x-field-prefix">回复</span>}
+        prefix={<span className="x-field-prefix">{t('x.replyTo', { defaultValue: '回复' })}</span>}
         value={quote.replyTo}
         maxLength={24}
         placeholder="Replying to @handle"
         onChange={(event) => onChange({ replyTo: event.target.value })}
       />
       <div className="x-mini-field">
-        <span className="x-mini-label">引用正文</span>
+        <span className="x-mini-label">{t('引用正文')}</span>
         <Input.TextArea
           className="chat-editor"
           value={quote.text}
-          placeholder="引用帖子的正文…"
+          placeholder={t('引用帖子的正文…')}
           autoSize={{ minRows: 2, maxRows: 8 }}
           spellCheck={false}
           onChange={(event) => onChange({ text: event.target.value })}
@@ -822,29 +833,31 @@ function VerifyToggles({
   value: XVerified;
   onChange: (value: XVerified) => void;
 }) {
+  const { t } = useAppLanguage();
+
   return (
     <div className="x-verify-toggles">
       <button
         type="button"
         className={`x-verify-btn is-blue${value === 'blue' ? ' is-active' : ''}`}
         aria-pressed={value === 'blue'}
-        aria-label="蓝标认证"
-        title="蓝标认证"
+        aria-label={t('蓝标认证')}
+        title={t('蓝标认证')}
         onClick={() => onChange(value === 'blue' ? 'none' : 'blue')}
       >
         <VerifiedBadge kind="blue" size={15} />
-        蓝标
+        {t('蓝标')}
       </button>
       <button
         type="button"
         className={`x-verify-btn is-gold${value === 'gold' ? ' is-active' : ''}`}
         aria-pressed={value === 'gold'}
-        aria-label="金标认证"
-        title="金标认证"
+        aria-label={t('金标认证')}
+        title={t('金标认证')}
         onClick={() => onChange(value === 'gold' ? 'none' : 'gold')}
       >
         <VerifiedBadge kind="gold" size={16} />
-        金标
+        {t('金标')}
       </button>
     </div>
   );
@@ -881,6 +894,7 @@ function CountsEditor({
   counts: XCounts;
   onChange: (patch: Partial<XCounts>) => void;
 }) {
+  const { t } = useAppLanguage();
   const field = (key: keyof XCounts, label: string, icon: ReactNode) => (
     <Input
       size="small"
@@ -899,10 +913,10 @@ function CountsEditor({
 
   return (
     <div className="x-counts-grid">
-      {field('replies', '回复', <ReplyIcon size={14} />)}
-      {field('reposts', '转发', <RepostIcon size={14} />)}
-      {field('likes', '喜欢', <LikeIcon size={14} />)}
-      {field('bookmarks', '书签', <BookmarkIcon size={14} />)}
+      {field('replies', t('x.countReplies', { defaultValue: '回复' }), <ReplyIcon size={14} />)}
+      {field('reposts', t('转发'), <RepostIcon size={14} />)}
+      {field('likes', t('喜欢', { defaultValue: '喜欢' }), <LikeIcon size={14} />)}
+      {field('bookmarks', t('书签'), <BookmarkIcon size={14} />)}
     </div>
   );
 }
@@ -916,6 +930,7 @@ function MediaEditor({
   onChange: (media: XMediaItem[]) => void;
   compact?: boolean;
 }) {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const targetIndexRef = useRef<number>(-1);
@@ -931,11 +946,11 @@ function MediaEditor({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      message.error('请选择图片文件');
+      message.error(t('请选择图片文件'));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      message.error('图片不能超过 10MB');
+      message.error(t('图片不能超过 10MB'));
       return;
     }
 
@@ -948,13 +963,13 @@ function MediaEditor({
           onChange(media.map((item, i) => (i === index ? { ...item, image } : item)));
         }
       })
-      .catch(() => message.error('读取图片失败，请换一张试试'));
+      .catch(() => message.error(t('读取图片失败，请换一张试试')));
   };
 
   return (
     <div className={`x-media-editor${compact ? ' is-compact' : ''}`}>
       <div className="x-media-editor-head">
-        <span className="x-mini-label">媒体图片（最多 {MAX_MEDIA} 张，2 张时双列展示）</span>
+        <span className="x-mini-label">{t('媒体图片（最多 {{max}} 张，2 张时双列展示）', { max: MAX_MEDIA })}</span>
         <Button
           type="dashed"
           size="small"
@@ -962,22 +977,22 @@ function MediaEditor({
           disabled={media.length >= MAX_MEDIA}
           onClick={() => pickImage(-1)}
         >
-          添加媒体
+          {t('添加媒体')}
         </Button>
       </div>
 
       {media.map((item, index) => (
         <div className="x-media-item" key={index}>
           <div className="x-media-thumb">
-            {item.image ? <img src={item.image} alt="" draggable={false} /> : <span>无图</span>}
+            {item.image ? <img src={item.image} alt="" draggable={false} /> : <span>{t('无图')}</span>}
           </div>
           <div className="x-media-item-main">
             <Input
               size="small"
-              prefix={<span className="x-field-prefix">时长</span>}
+              prefix={<span className="x-field-prefix">{t('时长')}</span>}
               value={item.duration}
               maxLength={8}
-              placeholder="如 0:17（留空为静态图片）"
+              placeholder={t('如 0:17（留空为静态图片）')}
               onChange={(event) =>
                 onChange(
                   media.map((entry, i) =>
@@ -992,7 +1007,7 @@ function MediaEditor({
                 icon={<UploadOutlined />}
                 onClick={() => pickImage(index)}
               >
-                更换图片
+                {t('更换图片')}
               </Button>
               <Button
                 size="small"
@@ -1001,7 +1016,7 @@ function MediaEditor({
                 icon={<CloseOutlined />}
                 onClick={() => onChange(media.filter((_, i) => i !== index))}
               >
-                移除
+                {t('移除')}
               </Button>
             </div>
           </div>
@@ -1009,7 +1024,7 @@ function MediaEditor({
       ))}
 
       {media.length === 0 && (
-        <div className="x-media-empty">暂无媒体，点击「添加媒体」上传图片。</div>
+        <div className="x-media-empty">{t('暂无媒体，点击「添加媒体」上传图片。')}</div>
       )}
 
       <input
@@ -1034,6 +1049,7 @@ function AvatarButton({
   label: string;
   size?: number;
 }) {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -1043,17 +1059,17 @@ function AvatarButton({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      message.error('请选择图片文件');
+      message.error(t('请选择图片文件'));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      message.error('图片不能超过 10MB');
+      message.error(t('图片不能超过 10MB'));
       return;
     }
 
     readAvatarFile(file)
       .then((avatar) => onChange(avatar))
-      .catch(() => message.error('读取图片失败，请换一张试试'));
+      .catch(() => message.error(t('读取图片失败，请换一张试试')));
   };
 
   return (
@@ -1063,8 +1079,8 @@ function AvatarButton({
           type="button"
           className="x-avatar-btn"
           style={{ width: size, height: size }}
-          title={`更换${label}`}
-          aria-label={`更换${label}`}
+          title={tr('更换{{label}}', { label })}
+          aria-label={tr('更换{{label}}', { label })}
         >
           <img
             className={isPresetAvatar(src) ? 'is-preset' : undefined}
@@ -1072,7 +1088,7 @@ function AvatarButton({
             alt={label}
             draggable={false}
           />
-          <span className="x-avatar-btn-mask">换</span>
+          <span className="x-avatar-btn-mask">{tr('换')}</span>
         </button>
       </AvatarPresetPopover>
       <input

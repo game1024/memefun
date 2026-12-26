@@ -3,6 +3,7 @@ import { App as AntdApp } from 'antd';
 import { useMemoizedFn } from 'ahooks';
 import { arrayMove } from '@dnd-kit/sortable';
 
+import { useAppLanguage } from '@/i18n';
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
 import { useConfigHistory } from '@/shared/hooks/useConfigHistory';
 import { useExportAgreement } from '@/shared/hooks/useExportAgreement';
@@ -347,6 +348,7 @@ function loadConfig(): XPostConfig {
 }
 
 export default function XPostTool() {
+  const { t } = useAppLanguage();
   const { state: config, setState: setConfig } = useConfigHistory<XPostConfig>(loadConfig);
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<number | null>(null);
@@ -371,7 +373,7 @@ export default function XPostTool() {
       }),
       {
         coalesce: false,
-        label: '填入示例',
+        label: t('填入示例'),
       },
     );
   });
@@ -379,7 +381,7 @@ export default function XPostTool() {
   const clearReplies = useMemoizedFn(() => {
     setConfig((prev) => ({ ...prev, replies: [] }), {
       coalesce: false,
-      label: '清空回复',
+      label: t('清空回复'),
     });
   });
 
@@ -391,7 +393,7 @@ export default function XPostTool() {
         if (from < 0 || to < 0 || from === to) return prev;
         return { ...prev, replies: arrayMove(prev.replies, from, to) };
       },
-      { coalesce: false, key: 'replies:reorder', label: '调整回复顺序' },
+      { coalesce: false, key: 'replies:reorder', label: t('调整回复顺序') },
     );
   });
 
@@ -407,25 +409,25 @@ export default function XPostTool() {
       const result = await exportElement(node, {
         format: exportSettings.format,
         resolution: exportSettings.resolution,
-        fileName: `X帖子-${formatTimestamp(new Date())}`,
+        fileName: `${t('X帖子')}-${formatTimestamp(new Date())}`,
         onProgress: isVideo ? setExportProgress : undefined,
       });
 
       if (result.mime !== result.requestedMime) {
         const actualFormat = result.fileName.split('.').pop()?.toUpperCase() ?? 'PNG';
-        message.warning(`当前浏览器不支持所选格式，已按 ${actualFormat} 导出`);
+        message.warning(t('当前浏览器不支持所选格式，已按 {{format}} 导出', { format: actualFormat }));
       } else {
         message.success(
           exportSettings.format === 'gif'
-            ? 'GIF 已导出'
+            ? t('GIF 已导出')
             : exportSettings.mode === 'video'
-              ? '视频已导出'
-              : '图片已导出',
+              ? t('视频已导出')
+              : t('图片已导出'),
         );
       }
     } catch (error) {
       console.error('Failed to export X post', error);
-      message.error('导出失败，请重试');
+      message.error(t('导出失败，请重试'));
     } finally {
       setExportProgress(null);
       setExporting(false);

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Fragment, type ReactNode, type Ref } from 'react';
 
 import PhoneFrame from '@/shared/components/PhoneFrame';
@@ -62,7 +63,7 @@ export default function ZhihuPreview({ config, ref }: ZhihuPreviewProps) {
             </header>
 
             {config.answers.length === 0 ? (
-              <div className="zh-empty">还没有回答，点击右侧「添加回答」开始编辑</div>
+              <div className="zh-empty">{tr('还没有回答，点击右侧「添加回答」开始编辑')}</div>
             ) : (
               config.answers.map((answer, index) => (
                 <Fragment key={answer.id}>

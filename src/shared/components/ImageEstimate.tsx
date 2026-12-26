@@ -1,3 +1,4 @@
+import { useAppLanguage } from '@/i18n';
 import { formatFileSize } from '../lib/format';
 import { getImageSizeEstimateBytes } from '../lib/videoEstimate';
 import type { ExportFormat, ExportImageFormat, ExportResolution } from '../types/export';
@@ -10,6 +11,7 @@ interface ImageEstimateProps {
 }
 
 export default function ImageEstimate({ format, resolution }: ImageEstimateProps) {
+  const { t } = useAppLanguage();
   const estimatedSize = getImageSizeEstimateBytes(
     format as ExportImageFormat,
     resolution,
@@ -17,8 +19,8 @@ export default function ImageEstimate({ format, resolution }: ImageEstimateProps
 
   return (
     <div className="export-estimate">
-      <span>预计体积</span>
-      <strong>约 {formatFileSize(estimatedSize)}</strong>
+      <span>{t('预计体积')}</span>
+      <strong>{t('约 {{size}}', { size: formatFileSize(estimatedSize) })}</strong>
     </div>
   );
 }

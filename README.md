@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.9-brightgreen?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-0.2.0-brightgreen?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge" alt="License">
   <br/>
 
@@ -25,6 +25,7 @@
 # 🚀 特性
 
 - 浏览器本地渲染，文字、图片和头像不会上传服务器
+- 界面支持简体中文与 English：默认跟随浏览器语言，可在右上角随时切换并自动记住；生成的中文平台界面与示例内容保持原语言
 - 微信私聊、微信群聊、微信朋友圈、微信零钱、微信聊天列表、微信好友列表、飞书私聊、飞书群聊、B站评论、知乎提问、X 帖子、表情包、图片处理十三种工具，统一工具中心入口；工具中心按「微信 / 飞书 / 其他平台」分组展示
 - 表单编辑 + 实时手机预览，手机高度固定，内容过长时可在预览中滚动
 - 自定义手机状态栏：时间、信号强度、网络（3G / 4G / 5G）、剩余电量

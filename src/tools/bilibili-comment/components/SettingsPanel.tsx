@@ -32,13 +32,13 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
+import { useAppLanguage } from '@/i18n';
 import AvatarPresetPopover from '@/shared/components/AvatarPresetPopover';
 import ExportSettings from '@/shared/components/ExportSettings';
 import ImageEstimate from '@/shared/components/ImageEstimate';
 import PhoneStatusFields from '@/shared/components/PhoneStatusFields';
 import VideoEstimate from '@/shared/components/VideoEstimate';
 import { makePaletteAvatar } from '@/shared/lib/avatar';
-import { AVATAR_PRESETS } from '@/shared/lib/avatarPresets';
 import { readAvatarFile } from '@/shared/lib/image';
 import { createCenteredKeyboardCoordinates } from '@/shared/lib/keyboardSort';
 import type { ExportFormat, ExportMode, ExportResolution } from '@/shared/types/export';
@@ -118,6 +118,7 @@ export default function SettingsPanel({
   onExportFormatChange,
   onExportResolutionChange,
 }: SettingsPanelProps) {
+  const { t } = useAppLanguage();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
 
   const replyIds = config.replies.map((reply) => reply.id);
@@ -130,7 +131,7 @@ export default function SettingsPanel({
   );
   const replyLabel = (id: UniqueIdentifier) => {
     const reply = config.replies.find((item) => item.id === id);
-    return reply ? replySummary(reply, config.members) : '回复';
+    return reply ? replySummary(reply, config.members) : t('回复');
   };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
@@ -140,11 +141,11 @@ export default function SettingsPanel({
 
   const accessibility = {
     screenReaderInstructions: {
-      draggable: '按空格键拿起回复卡片，使用上下方向键移动，再次按空格键放下，按 Esc 键取消。',
+      draggable: t('按空格键拿起回复卡片，使用上下方向键移动，再次按空格键放下，按 Esc 键取消。'),
     },
     announcements: {
       onDragStart: ({ active }: { active: { id: UniqueIdentifier } }) =>
-        `已拿起「${replyLabel(active.id)}」。`,
+        t('已拿起「{{name}}」。', { name: replyLabel(active.id) }),
       onDragOver: ({
         active,
         over,
@@ -153,7 +154,7 @@ export default function SettingsPanel({
         over: { id: UniqueIdentifier } | null;
       }) =>
         over
-          ? `「${replyLabel(active.id)}」移动到「${replyLabel(over.id)}」的位置。`
+          ? t('「{{active}}」移动到「{{over}}」的位置。', { active: replyLabel(active.id), over: replyLabel(over.id) })
           : undefined,
       onDragEnd: ({
         active,
@@ -163,10 +164,10 @@ export default function SettingsPanel({
         over: { id: UniqueIdentifier } | null;
       }) =>
         over
-          ? `「${replyLabel(active.id)}」已放到「${replyLabel(over.id)}」的位置。`
-          : `已放下「${replyLabel(active.id)}」。`,
+          ? t('「{{active}}」已放到「{{over}}」的位置。', { active: replyLabel(active.id), over: replyLabel(over.id) })
+          : t('已放下「{{name}}」。', { name: replyLabel(active.id) }),
       onDragCancel: ({ active }: { active: { id: UniqueIdentifier } }) =>
-        `已取消移动「${replyLabel(active.id)}」。`,
+        t('已取消移动「{{name}}」。', { name: replyLabel(active.id) }),
     },
   };
 
@@ -188,16 +189,13 @@ export default function SettingsPanel({
     );
     if (!letter) return;
 
-    const usedAvatars = new Set(config.members.map((member) => member.avatar));
-    const nextPreset = AVATAR_PRESETS.find((preset) => !usedAvatars.has(preset.src));
-
     onChange({
       members: [
         ...config.members,
         {
           letter,
           name: `成员${letter}`,
-          avatar: nextPreset?.src ?? makePaletteAvatar(config.members.length),
+          avatar: makePaletteAvatar(config.members.length),
           level: 3,
           up: false,
           vip: false,
@@ -258,8 +256,8 @@ export default function SettingsPanel({
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">成员</span>
-            <span className="field-value">{config.members.length} 人可发言</span>
+            <span className="panel-section-title">{t('成员')}</span>
+            <span className="field-value">{t('{{count}} 人可发言', { count: config.members.length })}</span>
           </div>
           <div className="bili-member-list">
             {config.members.map((member) => (
@@ -281,37 +279,39 @@ export default function SettingsPanel({
             disabled={config.members.length >= LETTERS.length}
             onClick={addMember}
           >
-            添加成员
+            {t('添加成员')}
           </Button>
           <div className="bili-member-hint">
-            评论的作者与回复对象从成员中选择。可设置每位成员的等级（LV1–LV6）与「UP」「大会员」标识，开启后昵称显示为粉色并出现对应徽标。
+            {t(
+              '评论的作者与回复对象从成员中选择。可设置每位成员的等级（LV1–LV6）与「UP」「大会员」标识，开启后昵称显示为粉色并出现对应徽标。',
+            )}
           </div>
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">评论内容</span>
+            <span className="panel-section-title">{t('评论内容')}</span>
             <span className="editor-actions">
               <Popconfirm
-                title="用示例内容替换当前主评论与全部回复？"
-                okText="替换"
-                cancelText="取消"
+                title={t('用示例内容替换当前主评论与全部回复？')}
+                okText={t('替换')}
+                cancelText={t('取消')}
                 onConfirm={handleFillSample}
                 disabled={isSampleComments(config.root, config.replies)}
               >
                 <Button type="link" size="small">
-                  填入示例
+                  {t('填入示例')}
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title="清空主评论与全部回复？"
-                okText="清空"
-                cancelText="取消"
+                title={t('清空主评论与全部回复？')}
+                okText={t('清空')}
+                cancelText={t('取消')}
                 onConfirm={handleClearComments}
                 disabled={isCommentsEmpty(config.root, config.replies)}
               >
                 <Button type="link" size="small" danger>
-                  清空
+                  {t('清空')}
                 </Button>
               </Popconfirm>
             </span>
@@ -319,8 +319,8 @@ export default function SettingsPanel({
 
           <div className="bili-comment-card is-root">
             <div className="bili-card-head">
-              <span className="bili-card-title">主评论</span>
-              <span className="bili-card-hint">显示在「评论详情」顶部</span>
+              <span className="bili-card-title">{t('主评论')}</span>
+              <span className="bili-card-hint">{t('显示在「评论详情」顶部')}</span>
             </div>
             <CommentFields
               comment={config.root}
@@ -332,7 +332,7 @@ export default function SettingsPanel({
           <div className="bili-form-replies">
             <div className="bili-form-replies-head">
               <span className="bili-form-replies-title">
-                相关回复 · {config.replies.length} 条
+                {t('相关回复 · {{count}} 条', { count: config.replies.length })}
               </span>
             </div>
 
@@ -358,7 +358,7 @@ export default function SettingsPanel({
                   ))}
                   {config.replies.length === 0 && (
                     <div className="bili-empty-hint">
-                      还没有回复，点击下方「添加回复」开始编辑。
+                      {t('还没有回复，点击下方「添加回复」开始编辑。')}
                     </div>
                   )}
                 </div>
@@ -373,21 +373,23 @@ export default function SettingsPanel({
               disabled={config.replies.length >= MAX_REPLIES}
               onClick={addReply}
             >
-              添加回复
+              {t('添加回复')}
             </Button>
             <div className="editor-note">
-              主评论显示在详情页顶部，相关回复按卡片顺序显示在「相关回复共 N 条」中。拖动回复卡片左侧手柄可调整顺序（聚焦手柄后按空格 + 上下方向键也可排序），点击卡片展开编辑；在「回复」一栏填写成员字母（如 B）或任意昵称可指定回复对象，留空则直接显示评论。评论内容中可用{' '}
-              <b>[搜索：关键词]</b> 生成蓝色搜索词。
+              {t(
+                '主评论显示在详情页顶部，相关回复按卡片顺序显示在「相关回复共 N 条」中。拖动回复卡片左侧手柄可调整顺序（聚焦手柄后按空格 + 上下方向键也可排序），点击卡片展开编辑；在「回复」一栏填写成员字母（如 B）或任意昵称可指定回复对象，留空则直接显示评论。评论内容中可用',
+              )}{' '}
+              <b>[搜索：关键词]</b> {t('生成蓝色搜索词。')}
             </div>
           </div>
         </section>
 
         <section className="panel-section">
           <div className="panel-section-head">
-            <span className="panel-section-title">界面文案</span>
+            <span className="panel-section-title">{t('界面文案')}</span>
           </div>
           <div className="field">
-            <label className="field-label">顶部标题</label>
+            <label className="field-label">{t('顶部标题')}</label>
             <Input
               value={config.title}
               maxLength={12}
@@ -396,16 +398,16 @@ export default function SettingsPanel({
             />
           </div>
           <div className="field">
-            <label className="field-label">回复区底部提示</label>
+            <label className="field-label">{t('回复区底部提示')}</label>
             <Input
               value={config.endText}
               maxLength={40}
-              placeholder="说明文字"
+              placeholder={t('说明文字')}
               onChange={(event) => onChange({ endText: event.target.value })}
             />
           </div>
           <div className="field">
-            <label className="field-label">输入框占位文案</label>
+            <label className="field-label">{t('输入框占位文案')}</label>
             <Input
               value={config.inputPlaceholder}
               maxLength={40}
@@ -434,10 +436,10 @@ export default function SettingsPanel({
           onClick={onExport}
         >
           {exportFormat === 'gif'
-            ? '导出 GIF'
+            ? t('导出 GIF')
             : exportMode === 'video'
-              ? '导出视频'
-              : '导出图片'}
+              ? t('导出视频')
+              : t('导出图片')}
         </Button>
         {exportMode === 'video' ? (
           exporting && exportProgress !== null ? (
@@ -450,8 +452,8 @@ export default function SettingsPanel({
               />
               <span className="export-progress-hint">
                 {exportFormat === 'gif'
-                  ? '正在生成 GIF，请保持页面在前台'
-                  : '正在生成视频，请保持页面在前台'}
+                  ? t('正在生成 GIF，请保持页面在前台')
+                  : t('正在生成视频，请保持页面在前台')}
               </span>
             </div>
           ) : (
@@ -531,6 +533,8 @@ function CommentFields({
   members: BiliMember[];
   onChange: (patch: Partial<BiliComment>) => void;
 }) {
+  const { t } = useAppLanguage();
+
   return (
     <>
       <div className="bili-card-row-2">
@@ -538,7 +542,7 @@ function CommentFields({
           className="bili-author-select"
           size="small"
           value={comment.letter}
-          prefix={<span className="bili-field-prefix">成员</span>}
+          prefix={<span className="bili-field-prefix">{t('bili.memberField', { defaultValue: '成员' })}</span>}
           options={authorOptions(members, comment.letter)}
           showSearch={{
             filterOption: (input, option) =>
@@ -546,7 +550,7 @@ function CommentFields({
                 .toLowerCase()
                 .includes(input.trim().toLowerCase()),
           }}
-          aria-label="发布成员"
+          aria-label={t('发布成员')}
           popupMatchSelectWidth={false}
           labelRender={(props) => {
             const letter = String(props.value);
@@ -565,32 +569,32 @@ function CommentFields({
         />
         <Input
           size="small"
-          prefix={<span className="bili-field-prefix">回复</span>}
+          prefix={<span className="bili-field-prefix">{t('回复')}</span>}
           value={comment.replyTo}
           maxLength={20}
-          placeholder="对象（可留空）"
-          aria-label="回复对象"
+          placeholder={t('对象（可留空）')}
+          aria-label={t('回复对象')}
           onChange={(event) => onChange({ replyTo: event.target.value })}
         />
       </div>
       <div className="bili-mini-field">
         <span className="bili-mini-label">
-          评论内容（用 [搜索：关键词] 显示为蓝色搜索词）
+          {t('评论内容（用 [搜索：关键词] 显示为蓝色搜索词）')}
         </span>
         <Input.TextArea
           className="chat-editor"
           value={comment.content}
-          placeholder="评论内容…"
+          placeholder={t('评论内容…')}
           autoSize={{ minRows: 2, maxRows: 10 }}
           spellCheck={false}
-          aria-label="评论内容"
+          aria-label={t('评论内容')}
           onChange={(event) => onChange({ content: event.target.value })}
         />
       </div>
       <div className="bili-card-row-2">
         <Input
           size="small"
-          prefix={<span className="bili-field-prefix">时间</span>}
+          prefix={<span className="bili-field-prefix">{t('时间')}</span>}
           value={comment.time}
           maxLength={20}
           placeholder="12月10日"
@@ -598,7 +602,7 @@ function CommentFields({
         />
         <Input
           size="small"
-          prefix={<span className="bili-field-prefix">地区</span>}
+          prefix={<span className="bili-field-prefix">{t('地区')}</span>}
           value={comment.region}
           maxLength={20}
           placeholder="贵州"
@@ -608,26 +612,26 @@ function CommentFields({
       <div className="bili-card-row-2">
         <InputNumber
           size="small"
-          prefix={<span className="bili-field-prefix">点赞</span>}
+          prefix={<span className="bili-field-prefix">{t('点赞')}</span>}
           value={comment.likes}
           min={0}
           max={MAX_COUNT}
           step={1}
           precision={0}
           style={{ width: '100%' }}
-          aria-label="点赞数"
+          aria-label={t('点赞数')}
           onChange={(next) => onChange({ likes: clampCount(next) })}
         />
         <InputNumber
           size="small"
-          prefix={<span className="bili-field-prefix">点踩</span>}
+          prefix={<span className="bili-field-prefix">{t('点踩')}</span>}
           value={comment.dislikes}
           min={0}
           max={MAX_COUNT}
           step={1}
           precision={0}
           style={{ width: '100%' }}
-          aria-label="点踩数"
+          aria-label={t('点踩数')}
           onChange={(next) => onChange({ dislikes: clampCount(next) })}
         />
       </div>
@@ -657,6 +661,7 @@ function ReplyEditor({
   onChange: (patch: Partial<BiliComment>) => void;
   onRemove: () => void;
 }) {
+  const { t } = useAppLanguage();
   const summary = replySummary(reply, members);
   const author = memberName(members, reply.letter);
   const target = replyTargetName(reply.replyTo, members);
@@ -682,8 +687,8 @@ function ReplyEditor({
         <button
           type="button"
           className="bili-drag-handle"
-          aria-label={`拖动排序：回复 ${index + 1} ${author}`}
-          title="拖动调整顺序（也可聚焦后按空格 + 上下方向键）"
+          aria-label={t('拖动排序：回复 {{index}} {{author}}', { index: index + 1, author })}
+          title={t('拖动调整顺序（也可聚焦后按空格 + 上下方向键）')}
           {...attributes}
           {...listeners}
         >
@@ -698,16 +703,16 @@ function ReplyEditor({
           <span className={`bili-chevron${expanded ? ' is-open' : ''}`}>
             <ChevronDownIcon />
           </span>
-          <span className="bili-reply-card-index">回复 {index + 1}</span>
+          <span className="bili-reply-card-index">{t('回复 {{index}}', { index: index + 1 })}</span>
           <span className="bili-reply-card-summary">{summary}</span>
-          {target && <span className="bili-mini-tag">回复 {target}</span>}
+          {target && <span className="bili-mini-tag">{t('回复 {{target}}', { target })}</span>}
         </button>
         <Button
           type="text"
           size="small"
           danger
           icon={<CloseOutlined />}
-          aria-label={`移除回复 ${index + 1}`}
+          aria-label={t('移除回复 {{index}}', { index: index + 1 })}
           onClick={onRemove}
         />
       </div>
@@ -748,6 +753,7 @@ function MemberEditor({
   onChange: (patch: Partial<BiliMember>) => void;
   onRemove?: () => void;
 }) {
+  const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -757,17 +763,17 @@ function MemberEditor({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      message.error('请选择图片文件');
+      message.error(t('请选择图片文件'));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      message.error('图片不能超过 10MB');
+      message.error(t('图片不能超过 10MB'));
       return;
     }
 
     readAvatarFile(file)
       .then((avatar) => onChange({ avatar }))
-      .catch(() => message.error('读取图片失败，请换一张试试'));
+      .catch(() => message.error(t('读取图片失败，请换一张试试')));
   };
 
   return (
@@ -778,21 +784,21 @@ function MemberEditor({
           onSelect={(avatar) => onChange({ avatar })}
           onUpload={() => fileInputRef.current?.click()}
         >
-          <button type="button" className="bili-member-avatar" title="选择或上传头像">
+          <button type="button" className="bili-member-avatar" title={t('选择或上传头像')}>
             <img
               className={isPresetAvatar(member.avatar) ? 'is-preset' : undefined}
               src={member.avatar}
               alt={member.name || member.letter}
               draggable={false}
             />
-            <span className="bili-member-avatar-mask">换</span>
+            <span className="bili-member-avatar-mask">{t('换')}</span>
           </button>
         </AvatarPresetPopover>
         <Input
           className="bili-member-name"
           value={member.name}
           maxLength={20}
-          placeholder="昵称"
+          placeholder={t('昵称')}
           onChange={(event) => onChange({ name: event.target.value })}
         />
         <span className="bili-member-trailing">
@@ -802,7 +808,7 @@ function MemberEditor({
               size="small"
               danger
               icon={<CloseOutlined />}
-              aria-label={`移除成员 ${member.letter}`}
+              aria-label={t('移除成员 {{letter}}', { letter: member.letter })}
               onClick={onRemove}
             />
           ) : null}
@@ -814,14 +820,14 @@ function MemberEditor({
           size="small"
           value={member.level}
           options={LEVEL_OPTIONS}
-          aria-label={`${member.name || member.letter} 的等级`}
+          aria-label={t('{{name}} 的等级', { name: member.name || member.letter })}
           onChange={(level) => onChange({ level })}
         />
         <button
           type="button"
           className={`bili-flag${member.up ? ' is-active' : ''}`}
           aria-pressed={member.up}
-          title="UP 主标识"
+          title={t('UP 主标识')}
           onClick={() => onChange({ up: !member.up })}
         >
           UP
@@ -830,10 +836,10 @@ function MemberEditor({
           type="button"
           className={`bili-flag${member.vip ? ' is-active' : ''}`}
           aria-pressed={member.vip}
-          title="大会员标识"
+          title={t('大会员标识')}
           onClick={() => onChange({ vip: !member.vip })}
         >
-          大会员
+          {t('大会员')}
         </button>
       </div>
       <input

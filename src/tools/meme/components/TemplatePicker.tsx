@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useAppLanguage } from '@/i18n';
+
 import { getRunCssStyle } from '../runStyle';
 import { getMemeTextStyle } from '../textStyle';
 import type { MemeTemplate } from '../types';
@@ -18,10 +20,12 @@ export default function TemplatePicker({
   activeTemplateId,
   onSelect,
 }: TemplatePickerProps) {
+  const { t } = useAppLanguage();
+
   return (
-    <aside className="meme-template-picker" aria-label="表情包模板">
-      <div className="meme-template-picker-title">表情包模板</div>
-      <div className="meme-template-list" role="group" aria-label="表情包模板">
+    <aside className="meme-template-picker" aria-label={t('表情包模板')}>
+      <div className="meme-template-picker-title">{t('表情包模板')}</div>
+      <div className="meme-template-list" role="group" aria-label={t('表情包模板')}>
         {templates.map((template) => {
           const active = template.id === activeTemplateId;
           return (

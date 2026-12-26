@@ -58,7 +58,8 @@
   background: #f2fbf5;
   border: 1px solid #d9f2e1;
   border-radius: 6px;
-  word-break: break-all;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .syntax-note {
@@ -78,7 +79,8 @@
   border: 1px solid #eceef2;
   border-radius: 8px;
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .guide-tip {
