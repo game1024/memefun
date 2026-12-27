@@ -28,7 +28,21 @@ const HIT_RADIUS = 13;
 const MASK_COLOR = 'rgba(15, 23, 42, 0.56)';
 const NUDGE_STEP = 1;
 const NUDGE_LARGE_STEP = 10;
-const ARROW_DIRECTIONS: Record<string, NudgeDirection> = {
+/** W/A/S/D move the selection (physical key codes, plus letter fallback for other layouts). */
+const MOVE_CODE_DIRECTIONS: Record<string, NudgeDirection> = {
+  KeyW: 'up',
+  KeyS: 'down',
+  KeyA: 'left',
+  KeyD: 'right',
+};
+const MOVE_KEY_DIRECTIONS: Record<string, NudgeDirection> = {
+  w: 'up',
+  s: 'down',
+  a: 'left',
+  d: 'right',
+};
+/** Ctrl / Cmd + arrow keys resize. Ctrl/Cmd + W/A/S/D are reserved by browsers. */
+const RESIZE_ARROW_DIRECTIONS: Record<string, NudgeDirection> = {
   ArrowLeft: 'left',
   ArrowRight: 'right',
   ArrowUp: 'up',
@@ -263,21 +277,30 @@ export default function CropStage({
     if (!dragRef.current) setHoverMode(null);
   };
 
-  // Keyboard shortcuts: arrows move the selection, Ctrl/Cmd + arrows resize it,
-  // Shift multiplies the step by 10 in both cases.
+  // Keyboard shortcuts: W/A/S/D move the selection, Shift multiplies the step
+  // by 10, Ctrl/Cmd + arrow keys resize it. Ctrl/Cmd + W/A/S/D are browser
+  // shortcuts (close tab / select all / save / bookmark), so resizing stays on
+  // the arrow keys and those modifier combos are left to the browser.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.altKey) return;
-      const direction = ARROW_DIRECTIONS[event.key];
+      const hasModifier = event.ctrlKey || event.metaKey;
+      const moveDirection = hasModifier
+        ? undefined
+        : (MOVE_CODE_DIRECTIONS[event.code] ?? MOVE_KEY_DIRECTIONS[event.key.toLowerCase()]);
+      const resizeDirection = hasModifier
+        ? RESIZE_ARROW_DIRECTIONS[event.key]
+        : undefined;
+      const direction = moveDirection ?? resizeDirection;
       if (!direction) return;
       if (isTextEntryTarget(event.target) || dragRef.current) return;
 
       // Capture phase: handle before React/antd widgets (e.g. the format
-      // Segmented radio group) can react to the same arrow keys.
+      // Segmented radio group) can react to the same keys.
       event.preventDefault();
       event.stopPropagation();
       const step = event.shiftKey ? NUDGE_LARGE_STEP : NUDGE_STEP;
-      const mode = event.ctrlKey || event.metaKey ? 'resize' : 'move';
+      const mode = moveDirection ? 'move' : 'resize';
       const { minWidth, minHeight } = getMinCropSize(image.width, image.height, viewScale);
       const next = nudgeCrop(
         crop,

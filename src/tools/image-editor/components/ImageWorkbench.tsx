@@ -49,6 +49,22 @@ function ArrowKeyCluster() {
   );
 }
 
+/** W / A S D cluster for moving the selection, laid out like the keys on a keyboard. */
+function WasdKeyCluster() {
+  const { t } = useAppLanguage();
+
+  return (
+    <span className="image-arrow-keys" role="img" aria-label={t('WASD 键：上、左、下、右')}>
+      <kbd className="image-keys image-arrow-key">W</kbd>
+      <span className="image-arrow-row">
+        <kbd className="image-keys image-arrow-key">A</kbd>
+        <kbd className="image-keys image-arrow-key">S</kbd>
+        <kbd className="image-keys image-arrow-key">D</kbd>
+      </span>
+    </span>
+  );
+}
+
 export default function ImageWorkbench({
   image,
   crop,
@@ -237,7 +253,7 @@ export default function ImageWorkbench({
           <div className="image-shortcut-row">
             <span className="image-shortcut-label">{t('移动选区 1px')}</span>
             <span className="image-shortcut-combo">
-              <ArrowKeyCluster />
+              <WasdKeyCluster />
             </span>
           </div>
           <div className="image-shortcut-separator" aria-hidden="true" />
@@ -246,7 +262,7 @@ export default function ImageWorkbench({
             <span className="image-shortcut-combo">
               <kbd className="image-keys">Shift</kbd>
               <span className="image-shortcut-plus">+</span>
-              <ArrowKeyCluster />
+              <WasdKeyCluster />
             </span>
           </div>
           <div className="image-shortcut-separator" aria-hidden="true" />

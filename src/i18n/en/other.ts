@@ -235,6 +235,7 @@ const other: Record<string, string> = {
   "meme-file-prefix": "meme-sticker",
   "表情包已导出": "Sticker exported",
   "箭头键：上、左、下、右": "Arrow keys: up, left, down, right",
+  "WASD 键：上、左、下、右": "WASD keys: up, left, down, right",
   "还原": "Reset",
   "选择图片": "Choose image",
   "点击、拖拽或粘贴图片到这里": "Click, drag or paste an image here",
