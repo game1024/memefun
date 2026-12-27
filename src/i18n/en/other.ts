@@ -261,7 +261,7 @@ const other: Record<string, string> = {
   "圆角大小": "Corner radius",
   "选区": "Selection",
   "位置": "Position",
-  "拖动选区或手柄调整裁剪；非矩形形状内切于选区，形状外区域导出为透明（JPG / BMP 为白色）；圆形自动锁定 1:1 比例，切换到其他比例会改为椭圆。": "Drag the selection or handles to adjust the crop. Non-rectangular shapes are inscribed in the selection and export with transparency outside the shape (white for JPG / BMP). Choosing Circle locks the ratio to 1:1; switching to another ratio turns it into an ellipse.",
+  "拖动选区或手柄调整裁剪，按住 Alt（Mac 为 Option）拖动手柄可从选区中心对称缩放；非矩形形状内切于选区，形状外区域导出为透明（JPG / BMP 为白色）；圆形自动锁定 1:1 比例，切换到其他比例会改为椭圆。": "Drag the selection or handles to adjust the crop; hold Alt (Option on Mac) while dragging a handle to resize symmetrically around the selection center. Non-rectangular shapes are inscribed in the selection and export with transparency outside the shape (white for JPG / BMP). Choosing Circle locks the ratio to 1:1; switching to another ratio turns it into an ellipse.",
   "输出尺寸": "Output size",
   "锁定比例": "Lock ratio",
   "宽": "W",

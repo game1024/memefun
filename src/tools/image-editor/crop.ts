@@ -205,6 +205,10 @@ export function nudgeCrop(
  * - Corner handles are anchored at the opposite corner.
  * - Edge handles keep the opposite edge fixed; with a locked ratio they scale
  *   proportionally around the perpendicular center.
+ * - With `centered` (Alt held) every handle scales symmetrically around the
+ *   crop center instead: the opposite edge / corner moves by the same amount,
+ *   the center stays put, and growth stops at the nearer image edge. Edge
+ *   handles only change their own axis unless `ratio` is locked.
  * - `ratio` locks the width / height ratio; null allows free resizing.
  */
 export function resizeCrop(
@@ -217,6 +221,7 @@ export function resizeCrop(
   ratio: number | null,
   minWidth: number,
   minHeight: number,
+  centered = false,
 ): CropRect {
   const px = clamp(pointerX, 0, imageWidth);
   const py = clamp(pointerY, 0, imageHeight);
@@ -226,6 +231,54 @@ export function resizeCrop(
 
   const horizontal = handle.includes('e') ? 'e' : handle.includes('w') ? 'w' : null;
   const vertical = handle.includes('s') ? 's' : handle.includes('n') ? 'n' : null;
+
+  if (centered) {
+    const centerX = start.x + start.width / 2;
+    const centerY = start.y + start.height / 2;
+    // Symmetric growth is capped by the nearer of the two opposite image edges.
+    const maxW = Math.max(1, 2 * Math.min(centerX, imageWidth - centerX));
+    const maxH = Math.max(1, 2 * Math.min(centerY, imageHeight - centerY));
+    const wantW =
+      horizontal === null ? 0 : 2 * (horizontal === 'e' ? px - centerX : centerX - px);
+    const wantH = vertical === null ? 0 : 2 * (vertical === 's' ? py - centerY : centerY - py);
+
+    if (ratio === null) {
+      const width =
+        horizontal === null ? start.width : Math.round(clamp(wantW, Math.min(minW, maxW), maxW));
+      const height =
+        vertical === null ? start.height : Math.round(clamp(wantH, Math.min(minH, maxH), maxH));
+      return normalizeCrop(
+        {
+          x: horizontal === null ? start.x : centerX - width / 2,
+          y: vertical === null ? start.y : centerY - height / 2,
+          width,
+          height,
+        },
+        imageWidth,
+        imageHeight,
+      );
+    }
+
+    const lo = Math.max(minW, minH * ratio);
+    const hi = Math.max(1, Math.min(maxW, maxH * ratio));
+    // Corners follow whichever axis demands the larger size; edge handles only
+    // their own axis. A vertical edge handle drives the height via width = h * ratio.
+    let wanted: number;
+    if (horizontal !== null && vertical !== null) {
+      wanted = Math.max(wantW, wantH * ratio);
+    } else if (horizontal !== null) {
+      wanted = wantW;
+    } else {
+      wanted = wantH * ratio;
+    }
+    const width = Math.round(clamp(wanted, Math.min(lo, hi), hi));
+    const height = Math.max(1, Math.round(width / ratio));
+    return normalizeCrop(
+      { x: centerX - width / 2, y: centerY - height / 2, width, height },
+      imageWidth,
+      imageHeight,
+    );
+  }
 
   if (horizontal !== null && vertical !== null) {
     const east = horizontal === 'e';

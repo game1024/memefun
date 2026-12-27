@@ -369,6 +369,11 @@ body {
   background: #f1ecfe;
 }
 
+.tool-card-icon.is-collage {
+  color: #4d7c0f;
+  background: #ecfccb;
+}
+
 .tool-card-icon.is-wechat-balance {
   color: #e0a800;
   background: #fff6dc;
@@ -596,6 +601,14 @@ body {
   filter: brightness(0.96);
 }
 
+.floating-social-link.is-rate {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.floating-social-link.is-rate:active {
+  filter: brightness(0.96);
+}
+
 .floating-social-icon {
   display: inline-flex;
   align-items: center;
@@ -669,7 +682,8 @@ body {
   transform: rotate(45deg);
 }
 
-.floating-qr-close {
+.floating-qr-close,
+.floating-rate-tip-close {
   position: absolute;
   top: 9px;
   right: 9px;
@@ -690,12 +704,14 @@ body {
     background 0.15s ease;
 }
 
-.floating-qr-close:hover {
+.floating-qr-close:hover,
+.floating-rate-tip-close:hover {
   color: var(--text-main);
   background: #f2f4f7;
 }
 
-.floating-qr-close:focus-visible {
+.floating-qr-close:focus-visible,
+.floating-rate-tip-close:focus-visible {
   outline: 2px solid var(--wc-green);
   outline-offset: 1px;
 }
@@ -757,4 +773,87 @@ body {
   line-height: 1.5;
   color: var(--text-sub);
   text-align: center;
+}
+
+/* ---------- Floating rating prompt ---------- */
+
+.floating-rate-tip {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 14px);
+  width: max-content;
+  max-width: min(236px, calc(100vw - 84px));
+  padding: 12px 14px 13px;
+  color: var(--text-main);
+  background: #fff;
+  border: 1px solid rgba(16, 26, 20, 0.1);
+  border-radius: 14px;
+  box-shadow:
+    0 18px 42px rgba(15, 23, 42, 0.2),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+  transform-origin: left bottom;
+  pointer-events: auto;
+}
+
+.floating-rate-tip::before {
+  position: absolute;
+  bottom: 15px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  content: '';
+  background: #fff;
+  border-bottom: 1px solid rgba(16, 26, 20, 0.1);
+  border-left: 1px solid rgba(16, 26, 20, 0.1);
+  transform: rotate(45deg);
+}
+
+.floating-rate-tip-text {
+  margin: 0;
+  padding-right: 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-main);
+}
+
+.floating-rate-tip-cta,
+.floating-rate-tip-cta:link,
+.floating-rate-tip-cta:visited,
+.floating-rate-tip-cta:hover,
+.floating-rate-tip-cta:active {
+  color: #92400e;
+  text-decoration: none;
+}
+
+.floating-rate-tip-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  margin-top: 10px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.floating-rate-tip-cta .anticon {
+  font-size: 13px;
+  color: #d97706;
+}
+
+.floating-rate-tip-cta:hover {
+  background: #fde68a;
+  border-color: #fbbf24;
+}
+
+.floating-rate-tip-cta:focus-visible {
+  outline: 2px solid var(--wc-green);
+  outline-offset: 2px;
 }

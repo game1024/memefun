@@ -1,4 +1,5 @@
 import app from './app';
+import collage from './collage';
 import feishu from './feishu';
 import other from './other';
 import shared from './shared';
@@ -14,6 +15,7 @@ const en: Record<string, string> = {
   ...wechat,
   ...feishu,
   ...other,
+  ...collage,
 };
 
 export default en;

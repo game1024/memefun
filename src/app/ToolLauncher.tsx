@@ -51,6 +51,7 @@ const ICON_HOVER: Record<string, { rotate: number; scale: number; y: number }> =
   'x-post': { rotate: 10, scale: 1.1, y: -1 },
   meme: { rotate: 9, scale: 1.16, y: -1 },
   'image-editor': { rotate: -9, scale: 1.12, y: -1 },
+  collage: { rotate: 9, scale: 1.12, y: -1 },
 };
 
 function iconHoverVariants(toolId: string): Variants {
@@ -137,7 +138,9 @@ export default function ToolLauncher({ tools, onOpen, onPrefetch }: ToolLauncher
                                       ? ' is-x'
                                       : tool.id === 'image-editor'
                                         ? ' is-image'
-                                        : ''
+                                        : tool.id === 'collage'
+                                          ? ' is-collage'
+                                          : ''
                         }`}
                         variants={iconHoverVariants(tool.id)}
                       >

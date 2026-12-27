@@ -17,6 +17,12 @@ const app: Record<string, string> = {
   "扫码添加微信": "Scan to add me on WeChat",
   "game1024 的微信添加好友二维码": "WeChat QR code to add game1024 as a friend",
   "打开微信扫一扫，加我好友": "Open WeChat and scan the code to add me",
+  "评分": "Rate",
+  "在 Chrome 应用商店为 memefun 评分": "Rate memefun on the Chrome Web Store",
+  "评分提示": "Rating prompt",
+  "喜欢 memefun 吗？去 Chrome 应用商店为我们评个分吧": "Enjoying memefun? Please rate us on the Chrome Web Store.",
+  "去评分": "Rate now",
+  "关闭评分提示": "Close rating prompt",
   "选择要制作的梗图": "Choose a template to start",
   "所有内容都在浏览器本地生成，不上传服务器。支持微信、飞书、B 站、知乎与 X 风格，按平台分类展示，更多工具会陆续加入。": "Everything is generated locally in your browser and never uploaded. Choose from WeChat, Feishu, Bilibili, Zhihu and X styles, grouped by platform. More tools are on the way.",
   "{{count}} 个工具": "{{count}} tools",
@@ -27,7 +33,7 @@ const app: Record<string, string> = {
   "私聊、群聊、朋友圈、零钱、会话列表与通讯录": "Chats, group chats, Moments, balance, chat list and contacts",
   "其他平台": "Other Platforms",
   "一对一私聊与多人群聊": "One-on-one chats and group chats",
-  "B 站评论、知乎提问、X 帖子、表情包与图片处理": "Bilibili comments, Zhihu questions, X posts, meme stickers and image editing",
+  "B 站评论、知乎提问、X 帖子、表情包、图片处理与宫格拼图": "Bilibili comments, Zhihu questions, X posts, meme stickers, image editing and grid collages",
   "微信私聊": "WeChat Chat",
   "微信群聊": "WeChat Group Chat",
   "微信朋友圈": "WeChat Moments",
@@ -54,6 +60,8 @@ const app: Record<string, string> = {
   "生成 X 帖子详情页截图，用户池下拉选择作者，支持媒体图片、线程回复、引用与广告回复": "Create X post pages with an author pool, media, thread replies, quotes and ad replies",
   "选择表情包模板，自定义文字生成专属表情包": "Pick a meme sticker template and customize the text",
   "裁剪、缩放与格式转换，支持 PNG、JPG、WebP、AVIF、GIF、BMP 本地导出": "Crop, resize and convert images locally to PNG, JPG, WebP, AVIF, GIF or BMP",
+  "宫格拼图": "Grid Collage",
+  "将多张图片拼成宫格或长图，支持多种布局与比例、长图拼接和单图微调": "Combine images into collages or long images with many layouts, aspect ratios, stitching and per-image tweaks",
 };
 
 export default app;

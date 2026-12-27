@@ -217,6 +217,8 @@ export default function CropStage({
             ratio,
             minWidth,
             minHeight,
+            // Alt / Option: resize symmetrically around the crop center.
+            event.altKey,
           );
 
     if (

@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import {
+  AppstoreOutlined,
   CommentOutlined,
   ContactsOutlined,
   MessageOutlined,
@@ -41,7 +42,7 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   {
     id: 'other',
     label: '其他平台',
-    description: 'B 站评论、知乎提问、X 帖子、表情包与图片处理',
+    description: 'B 站评论、知乎提问、X 帖子、表情包、图片处理与宫格拼图',
   },
 ];
 
@@ -189,5 +190,15 @@ export const TOOLS: ToolDefinition[] = [
     icon: <PictureOutlined />,
     status: 'ready',
     load: () => import('@/tools/image-editor'),
+  },
+  {
+    id: 'collage',
+    category: 'other',
+    title: '宫格拼图',
+    description: '将多张图片拼成宫格或长图，支持多种布局与比例、长图拼接和单图微调',
+    path: '/collage',
+    icon: <AppstoreOutlined />,
+    status: 'ready',
+    load: () => import('@/tools/collage'),
   },
 ];

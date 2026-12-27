@@ -1,0 +1,919 @@
+/* ---------- Theme: bright lime green (Xingtu-style) ---------- */
+
+.collage-theme {
+  /* Lime accent matching `.tool-card-icon.is-collage` in app.css. */
+  --collage-accent: #bbf549;
+  --collage-accent-strong: #3f6212;
+  --collage-accent-soft: #e5f9b8;
+  --collage-accent-soft-hover: #f5fddf;
+  --collage-accent-border: #9bd926;
+  --collage-accent-ring: rgba(155, 217, 38, 0.42);
+  --collage-accent-overlay: rgba(245, 253, 223, 0.94);
+
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Workbench (center preview) ---------- */
+
+.collage-preview-layout {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  max-width: 920px;
+}
+
+.collage-workbench {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-width: 920px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(16, 24, 40, 0.06);
+}
+
+.collage-workbench-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid #f0f1f4;
+}
+
+.collage-workbench-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.collage-file-name {
+  max-width: 280px;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collage-file-name.is-empty {
+  font-weight: 500;
+  color: #98a0aa;
+}
+
+.collage-file-tag {
+  padding: 1px 8px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #6b7280;
+  white-space: nowrap;
+  background: #f5f6f8;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.collage-workbench-actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- Stage & preview canvas ---------- */
+
+.collage-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  overflow: hidden;
+  /* Dark-gray editing mat (#1a1a1a, matching the reference app): not pure
+     black, but dark enough to make the canvas bounds and lime handles pop. */
+  background: #1a1a1a;
+}
+
+.collage-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  /* Square corners, matching the exported image (WYSIWYG). */
+  border-radius: 0;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 18px 44px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.collage-canvas-interactive {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.collage-canvas-interactive.is-dragging {
+  cursor: grabbing;
+}
+
+.collage-canvas-interactive.is-resize-v {
+  cursor: col-resize;
+}
+
+.collage-canvas-interactive.is-resize-h {
+  cursor: row-resize;
+}
+
+.collage-drag-ghost {
+  position: absolute;
+  z-index: 4;
+  width: 66px;
+  height: 66px;
+  object-fit: cover;
+  pointer-events: none;
+  border: 2px solid var(--collage-accent);
+  border-radius: 12px;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.32);
+  opacity: 0.94;
+  transition: none;
+}
+
+/* ---------- Selected-cell toolbar ---------- */
+
+.collage-cell-toolbar {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Center with auto margins instead of translateX(-50%): Motion animates
+     `transform` on this element and would overwrite a CSS centering transform.
+     width: max-content keeps the pill as wide as its content (up to max-width). */
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 8px 10px 9px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.collage-cell-toolbar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 14px;
+  min-width: 0;
+  padding: 0 2px;
+  text-align: center;
+}
+
+.collage-cell-toolbar-info {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.collage-cell-toolbar-hint {
+  display: inline-block;
+  font-size: 12px;
+  color: #98a0aa;
+  white-space: nowrap;
+  transform: scale(0.88);
+  transform-origin: center;
+}
+
+.collage-cell-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.collage-cell-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 58px;
+  padding: 6px 6px 5px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #4b5563;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.collage-cell-tool .anticon,
+.collage-cell-tool svg {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+}
+
+.collage-cell-tool:hover {
+  color: var(--collage-accent-strong);
+  background: var(--collage-accent-soft-hover);
+}
+
+.collage-cell-tool.is-active {
+  color: var(--collage-accent-strong);
+  background: var(--collage-accent-soft);
+}
+
+.collage-cell-tool:focus-visible {
+  outline: 2px solid var(--collage-accent);
+  outline-offset: 1px;
+}
+
+/* ---------- Empty upload dropzone ---------- */
+
+.collage-dropzone {
+  flex: 1;
+  align-self: stretch;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  background: #fafbfc;
+  border: 1.5px dashed #d5dae1;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.collage-dropzone:hover,
+.collage-dropzone.is-dragover {
+  background: var(--collage-accent-soft-hover);
+  border-color: var(--collage-accent-border);
+}
+
+.collage-dropzone-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  font-size: 28px;
+  color: var(--collage-accent-strong);
+  background: var(--collage-accent-soft);
+  border-radius: 50%;
+}
+
+.collage-dropzone-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.collage-dropzone-desc {
+  font-size: 12.5px;
+  color: #8a9099;
+}
+
+.collage-dropzone-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 22px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #14210a;
+  background: var(--collage-accent);
+  border-radius: 8px;
+  box-shadow: 0 4px 10px var(--collage-accent-ring);
+}
+
+.collage-dropzone-hint {
+  font-size: 12px;
+  color: #a0a7b1;
+}
+
+/* ---------- Overlays ---------- */
+
+.collage-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--collage-accent-strong);
+  pointer-events: none;
+  background: var(--collage-accent-overlay);
+  border: 2px dashed var(--collage-accent-border);
+  border-radius: 14px;
+}
+
+.collage-drop-overlay .anticon {
+  font-size: 26px;
+}
+
+.collage-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #f3f4f6;
+  background: rgba(26, 26, 26, 0.62);
+}
+
+/* ---------- Settings panel ---------- */
+
+/* Compact form spacing for this tool's denser settings panel. */
+.collage-settings .form-scroll {
+  padding: 16px 20px 12px;
+}
+
+/* ---------- Mode switch (拼图 / 长图拼接) ---------- */
+
+.collage-mode-switch {
+  margin-bottom: 16px;
+}
+
+.collage-mode-segmented.ant-segmented {
+  padding: 3px;
+  background: #eef1f4;
+  border-radius: 11px;
+}
+
+.collage-mode-segmented.ant-segmented .ant-segmented-item-selected,
+.collage-mode-segmented.ant-segmented .ant-segmented-thumb {
+  color: #14210a;
+  background: var(--collage-accent);
+  box-shadow: none;
+}
+
+.collage-mode-segmented.ant-segmented .ant-segmented-item-selected:hover {
+  color: #14210a;
+}
+
+.collage-mode-segmented.ant-segmented .ant-segmented-item-label {
+  min-height: 34px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 34px;
+}
+
+.collage-settings .panel-section {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+}
+
+.collage-settings .panel-section-head {
+  margin-bottom: 10px;
+}
+
+.collage-settings .field {
+  margin-bottom: 12px;
+}
+
+.collage-settings .form-footer {
+  padding: 12px 20px 14px;
+}
+
+.collage-count-tag,
+.collage-section-tag {
+  padding: 1px 8px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #6b7280;
+  white-space: nowrap;
+  background: #f5f6f8;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.collage-section-tag {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--collage-accent-strong);
+  background: var(--collage-accent-soft-hover);
+}
+
+.collage-empty-hint {
+  padding: 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #98a0aa;
+  background: #fafbfc;
+  border: 1px dashed #e3e6ea;
+  border-radius: 8px;
+}
+
+/* ---------- Image thumbnails (sortable) ---------- */
+
+.collage-thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.collage-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f5f6f8;
+  border: 1px solid #e3e6ea;
+  border-radius: 10px;
+  touch-action: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.collage-thumb.is-selected {
+  border-color: var(--collage-accent);
+  box-shadow: 0 0 0 2px var(--collage-accent-ring);
+}
+
+.collage-thumb-select {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.collage-thumb-select:focus-visible {
+  outline: 2px solid var(--collage-accent);
+  outline-offset: -2px;
+}
+
+.collage-thumb.is-dragging {
+  z-index: 5;
+  border-color: var(--collage-accent);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+}
+
+.collage-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.collage-thumb-index {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.62);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.collage-thumb-drag,
+.collage-thumb-remove {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  font-size: 10px;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.58);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.collage-thumb-drag {
+  bottom: 4px;
+  left: 4px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.collage-thumb-drag:active {
+  cursor: grabbing;
+}
+
+.collage-thumb-remove {
+  top: 4px;
+  right: 4px;
+}
+
+.collage-thumb-drag:hover {
+  color: #14210a;
+  background: var(--collage-accent);
+}
+
+.collage-thumb-remove:hover {
+  background: #e5484d;
+}
+
+.collage-thumb-drag:focus-visible,
+.collage-thumb-remove:focus-visible {
+  outline: 2px solid var(--collage-accent);
+  outline-offset: 1px;
+}
+
+.collage-thumb-add {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280;
+  background: #fafbfc;
+  border: 1.5px dashed #cfd5dd;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.collage-thumb-add .anticon {
+  font-size: 16px;
+}
+
+.collage-thumb-add:hover:not(:disabled) {
+  color: var(--collage-accent-strong);
+  background: var(--collage-accent-soft-hover);
+  border-color: var(--collage-accent-border);
+}
+
+.collage-thumb-add:focus-visible {
+  outline: 2px solid var(--collage-accent);
+  outline-offset: 2px;
+}
+
+.collage-thumb-add:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ---------- Ratio picker ---------- */
+
+.collage-ratio-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.collage-ratio-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0;
+  font: inherit;
+  color: #6b7280;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.collage-ratio-chip:hover {
+  color: #374151;
+  background: #f5f6f8;
+}
+
+.collage-ratio-chip.is-active {
+  color: var(--collage-accent-strong);
+  background: var(--collage-accent-soft-hover);
+  border-color: var(--collage-accent-border);
+}
+
+.collage-ratio-chip:focus-visible {
+  outline: 2px solid var(--collage-accent);
+  outline-offset: 1px;
+}
+
+.collage-ratio-glyph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.collage-ratio-glyph svg {
+  display: block;
+}
+
+.collage-ratio-glyph-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: inherit;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  /* Rendered at ~9px visually without hitting Chrome's minimum font size. */
+  transform: scale(0.76);
+}
+
+/* ---------- Template picker ---------- */
+
+.collage-template-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.collage-template-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 4px;
+  font: inherit;
+  color: #8a94a0;
+  background: #f7f8fa;
+  border: 1px solid #e6e9ed;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.collage-template-chip:hover {
+  color: var(--collage-accent-strong);
+  background: #fff;
+  border-color: var(--collage-accent-border);
+}
+
+.collage-template-chip.is-active {
+  color: var(--collage-accent-strong);
+  background: var(--collage-accent-soft-hover);
+  border-color: var(--collage-accent-border);
+  box-shadow: 0 0 0 1px var(--collage-accent-border) inset;
+}
+
+.collage-template-chip:focus-visible {
+  outline: 2px solid var(--collage-accent);
+  outline-offset: 1px;
+}
+
+.collage-template-thumb {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.collage-template-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.collage-glyph-cell {
+  fill: color-mix(in srgb, currentColor 13%, transparent);
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.15s ease;
+}
+
+.collage-template-chip.is-active .collage-glyph-cell {
+  fill: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.collage-layout-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.collage-layout-foot .editor-note {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.collage-reset-split {
+  flex: none;
+}
+
+/* ---------- Stitch direction ---------- */
+
+.collage-stitch-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.collage-stitch-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 8px 11px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #5c6470;
+  background: #f7f8fa;
+  border: 1px solid #e3e6ea;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.collage-stitch-option:hover {
+  color: var(--collage-accent-strong);
+  border-color: var(--collage-accent-border);
+}
+
+.collage-stitch-option.is-active {
+  color: var(--collage-accent-strong);
+  background: var(--collage-accent-soft-hover);
+  border-color: var(--collage-accent-border);
+  box-shadow: 0 0 0 1px var(--collage-accent-border) inset;
+}
+
+.collage-stitch-option:focus-visible {
+  outline: 2px solid var(--collage-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Style controls ---------- */
+
+.collage-slider-field .ant-slider {
+  margin: 6px 6px 4px;
+}
+
+.collage-theme .collage-slider-field .ant-slider .ant-slider-track {
+  background: var(--collage-accent);
+}
+
+.collage-theme .collage-slider-field .ant-slider .ant-slider-handle::after {
+  box-shadow: 0 0 0 2px var(--collage-accent-border);
+}
+
+.collage-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px;
+}
+
+.collage-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--collage-accent-strong);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.collage-swatch.is-dark {
+  color: #fff;
+}
+
+.collage-swatch.is-active {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--collage-accent);
+}
+
+.collage-swatch:focus-visible {
+  outline: 2px solid var(--collage-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Export footer ---------- */
+
+.collage-export-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8a9099;
+  background: #f7f8fa;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.collage-export-summary strong {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* ---------- English tweaks ---------- */
+
+html[lang='en'] .collage-cell-toolbar-hint {
+  transform: scale(0.84);
+}
+
+/* ---------- Primary buttons: dark ink on the bright lime fill ---------- */
+
+.collage-theme .ant-btn-primary,
+.collage-theme .ant-btn-primary:hover,
+.collage-theme .ant-btn-primary:focus-visible,
+.collage-theme .ant-btn-primary:active {
+  color: #14210a;
+}
