@@ -11,12 +11,12 @@
 | `src/tools/collage/templates.ts` | 模板类型（`rect` / `poly` / `heart`）、`HEART_PATH_DATA`（A 圆润 / B 瘦长心形，100×100 路径）、构建辅助 `R/P/H/G/B/C`、158 个模板（`2-1` … `9-20`）、`SINGLE_TEMPLATE`、`getTemplatesForCount`、`resolveTemplate`、`MIN_COLLAGE_IMAGES = 2` |
 | `src/tools/collage/render.ts` | `buildCellGeometries`（margin/gap/radius → Path2D + bbox）、`drawCollage`、`hitTestCollage`、`getCollageOutputSize`、`renderCollage`；`drawImageTransformed`（旋转 / 翻转 / 平移，未裁剪时由调用方 clip）；`getOrientedSize`、`getPanSlack`、`screenDeltaToImageLocal`；长图：`computeStitchLayout`、`drawStitch`、`hitTestStitch`、`renderStitch`；`buildExportFileName(format, mode)`、`downloadBlob` |
 | `src/tools/collage/resize.ts` | 分割线调整：`isResizableTemplate`（全矩形且互不重叠、≥2 格）、`applyCustomCells`、`getDividerLines`、`hitTestDivider`、`getLineDeltaBounds`、`applyLineDelta`、`roundCoord`、`MIN_CELL_SIZE = 0.04`、`MIN_LINE_GAP = 0.02` |
-| `src/tools/collage/defaults.ts` | `RATIO_OPTIONS`（顺序 3:4 / 1:1 / 9:16 / 2:3 / 1:2 / 4:3 / 3:2 / 16:9）、`RESOLUTION_OPTIONS`、`BACKGROUND_PRESETS`、`DEFAULT_SETTINGS`、`getRatio`、`loadCollageSettings`（含 `parseCustomCells` 校验）；持久化键 `memefun:collage:settings:v2` |
-| `src/tools/collage/types.ts` | `CollageImage`（含 `rotation: 0/90/180/270`、`flipX`、`flipY`、`panX`、`panY`）、`CollageSettings`、`CanvasRatio`、`CollageMode`、`StitchDirection`、`MAX_COLLAGE_IMAGES = 9` |
+| `src/tools/collage/defaults.ts` | `RATIO_OPTIONS`（顺序 3:4 / 1:1 / 9:16 / 2:3 / 1:2 / 4:3 / 3:2 / 16:9）、`RESOLUTION_OPTIONS`、`BACKGROUND_PRESETS`、`DEFAULT_SETTINGS`、`isDefaultSettings`、`getRatio`、`loadCollageSettings`（含 `parseCustomCells` 校验）；持久化键 `memefun:collage:settings:v2` |
+| `src/tools/collage/types.ts` | `CollageImage`（含 `seq` 创建序号、`rotation: 0/90/180/270`、`flipX`、`flipY`、`panX`、`panY`）、`CollageSettings`、`CanvasRatio`、`CollageMode`、`StitchDirection`、`MAX_COLLAGE_IMAGES = 9`、`isImageAdjusted`、`resetImageAdjustments` |
 | `src/tools/collage/imageFile.ts` | 解码图片，成功时保留 object URL 给缩略图（移除 / 清空 / 替换 / 卸载时 revoke） |
-| `src/tools/collage/index.tsx` | 图片列表（带各自变换状态）、添加 / 替换 / 移除 / 清空 / 排序、选中格索引、旋转 / 翻转 / 平移 / 交换、`resizeCells`（提交 `customCells` + `templateId`）、导出、设置持久化；`template = applyCustomCells(baseTemplate, settings.customCells, settings.templateId)` |
-| `src/tools/collage/components/CollageWorkbench.tsx` | 标题栏、空状态 dropzone、Canvas 预览（DPR ≤ 2）、画布指针交互（分割线悬停 / 拖动调整格子 → 选中 / 格内平移 / 跨格交换 + 拖拽幽灵图）、底部单图微调工具条、拖入 / 加载浮层 |
-| `src/tools/collage/components/SettingsPanel.tsx` | 模式切换（Segmented）、缩略图（dnd-kit 排序 + 点击选中）、比例选择（括号比例图标）、模板线框网格（SVG）与布局提示 / 「重置分割」按钮、样式滑块 / 色板 / 图片适应、拼接方向、导出设置与底部导出按钮 |
+| `src/tools/collage/index.tsx` | 单一历史状态 `CollageState { images, settings }`（`useConfigHistory`，limit 40，`onLiveStatesChange` 回收 object URL）；图片列表（带各自变换状态）、添加 / 替换 / 移除 / 清空 / 排序、选中按图片 id（`selectedId` → 推导 `selectedIndex`）、旋转 / 翻转 / 平移提交（`panImage`）/ 交换、`resetImage`（单图重置）/ `resetAll`（全局重置）、`canReset`、`resizeCells`（提交 `customCells` + `templateId`）、导出、设置持久化；`template = applyCustomCells(baseTemplate, settings.customCells, settings.templateId)` |
+| `src/tools/collage/components/CollageWorkbench.tsx` | 标题栏（清空 / 重置 / 添加图片）、空状态 dropzone、Canvas 预览（DPR ≤ 2）、画布指针交互（pointerdown 调 `onGestureStart` 封口撤销合并窗口；分割线悬停 / 拖动调整格子 → 选中 / 格内平移（本地 `livePan` 实时预览，松开时 `onPanCommit` 提交一次）/ 跨格交换 + 拖拽幽灵图）、底部单图微调工具条、拖入 / 加载浮层 |
+| `src/tools/collage/components/SettingsPanel.tsx` | 模式切换（Segmented）、缩略图（dnd-kit 排序 + 点击选中）、比例选择（括号比例图标）、模板线框网格（SVG）、布局区标题栏右侧 `.collage-section-tools`（已调整时显示 `.collage-reset-split`「重置分割」按钮 + `N / M` 计数标签）与底部提示文案、样式滑块 / 色板 / 图片适应、拼接方向、导出设置与底部导出按钮 |
 | `src/i18n/en/collage.ts` | 英文文案（已在 `src/i18n/en/index.ts` 合并）；工具标题 / 描述在 `src/app/tools.tsx` + `src/i18n/en/app.ts` |
 
 ## 模式与比例
@@ -101,7 +101,7 @@
   - pointerdown 时先做分割线命中（优先于选中 / 平移 / 交换）；命中后进入 `resizeSessionRef`（记录起始 cells、线坐标、归一化/CSS 比例、δ 范围），实时 `onResizeCells(applyLineDelta(startCells, ...))`；pointerup 提交（状态已实时写入），pointercancel 回滚到 startCells。拖出范围时通过 `Math.min/max` 夹紧，鼠标继续移动不累积误差。
   - 悬停：无拖拽会话时 pointermove 更新 `hoverDivider`，画布加 `.is-resize-v`（`cursor: col-resize`）或 `.is-resize-h`（`row-resize`）；离开画布 / 按下后清除；切模板 / 模式时 useEffect 重置。`drawCollage` 的 `highlightDivider` 在每个 `intervals` 区间中心画宽药丸手柄（见上一条），不再画整条细线。
   - 文件拖入、图片选中、格内平移、拖拽交换逻辑保持不变；分割线命中时不会触发选中 / 平移。
-- **持久化与重置**：`settings.customCells: CustomCellRect[] | null`（`[x, y, w, h]` 归一化）与 `settings.templateId` 绑定；`resizeCells` 同时写入 `templateId = template.id` 与四舍五入后的 cells；`applyCustomCells` 仅在 `template.id === templateId`、base 可调整、cell 数量一致时生效（数量变化回退模板时自动忽略，恢复数量后若 templateId 匹配会重新生效）。`loadCollageSettings` 用 `parseCustomCells` 逐项校验（2–9 项、4 个数、x/y ≥ -1e-4、w/h > 0.001、x+w / y+h ≤ 1.0002）。切换模板（点击模板 chip 时传 `customCells: null`）、再次点击当前模板、点击「重置分割」按钮都会恢复模板默认几何；切换比例保留归一化自定义几何；刷新后保留。`SettingsPanel` 布局区底部 `.collage-layout-foot` 显示说明文案：可调整模板为「拖动格子之间的分割线可调整行高 / 列宽…」，已调整时改为「已调整格子尺寸…」并出现 `.collage-reset-split`「重置分割」按钮；不可调整模板显示「当前模板包含叠加、爱心或风车格子，不支持调整格子尺寸。」。
+- **持久化与重置**：`settings.customCells: CustomCellRect[] | null`（`[x, y, w, h]` 归一化）与 `settings.templateId` 绑定；`resizeCells` 同时写入 `templateId = template.id` 与四舍五入后的 cells；`applyCustomCells` 仅在 `template.id === templateId`、base 可调整、cell 数量一致时生效（数量变化回退模板时自动忽略，恢复数量后若 templateId 匹配会重新生效）。`loadCollageSettings` 用 `parseCustomCells` 逐项校验（2–9 项、4 个数、x/y ≥ -1e-4、w/h > 0.001、x+w / y+h ≤ 1.0002）。切换模板（点击模板 chip 时传 `customCells: null`）、再次点击当前模板、点击「重置分割」按钮都会恢复模板默认几何；切换比例保留归一化自定义几何；刷新后保留。`SettingsPanel` 布局区标题行 `.panel-section-head` 右侧为 `.collage-section-tools`：已调整时显示 `.collage-reset-split`「重置分割」按钮（在 `N / M` 计数标签左侧；初版放在底部 `.collage-layout-foot` 提示文案右侧会挤压文案换行，已移到标题行）；底部 `.collage-layout-foot` 只显示说明文案：可调整模板为「拖动格子之间的分割线可调整行高 / 列宽…」，已调整时改为「已调整格子尺寸…」，不可调整模板显示「当前模板包含叠加、爱心或风车格子，不支持调整格子尺寸。」。
 
 ## 长图拼接
 
@@ -115,21 +115,32 @@
 
 ## 单图微调与拖动交互
 
-- 选中：pointerdown 命中格子即 `onSelect(index)`；点击空白处 / Esc / 再次点击已选中的缩略图（`.collage-thumb-select`）取消。选中格在画布上高亮描边，缩略图加 `.is-selected`，底部浮出 `.collage-cell-toolbar`（AnimatePresence，退出动画约 0.4s，测试里等待 detached 再断言）。
-- 工具条（4 项，`.collage-cell-tool`）：
-  - 替换图片 → 触发隐藏 input（`replaceTargetRef`），选中单文件解码后替换同一 id，保留位置、重置旋转 / 翻转 / 平移，revoke 旧 URL，toast「已替换第 N 张图片」。
+- 选中：pointerdown 命中格子即 `onSelect(index)`（父组件存成 `selectedId`，`selectedIndex` 由 id 推导，排序 / 交换 / 撤销后选中跟随同一张图片；图片不存在时自动清除）；点击空白处 / Esc / 再次点击已选中的缩略图（`.collage-thumb-select`）取消。选中格在画布上高亮描边，缩略图加 `.is-selected`，底部浮出 `.collage-cell-toolbar`（AnimatePresence，退出动画约 0.4s，测试里等待 detached 再断言）。
+- 工具条（5 项，`.collage-cell-tool`）：
+  - 替换图片 → 触发隐藏 input（`replaceTargetRef`），选中单文件解码后替换同一 id，保留位置、重置旋转 / 翻转 / 平移；旧 URL 不立即 revoke（可能在撤销栈里，由历史 live-states 回收统一释放；当前状态不再引用时当次即释放），toast「已替换第 N 张图片」。
   - 旋转（`RotateRightOutlined`，aria-label「顺时针旋转 90°」）：`rotation = (rotation + 90) % 360`。
   - 水平翻转 / 垂直翻转（自绘 `FlipIcon`，垂直方向旋转 90°）：切换 `flipX` / `flipY`，激活时 `aria-pressed=true` + `.is-active`。
-  - 滤镜、调节暂不做；撤销 / 重做暂不做。
+  - 重置（`.collage-cell-reset`，`UndoOutlined`，title「恢复默认位置、旋转和翻转」）：只把选中图片的 `panX/panY/rotation/flipX/flipY` 还原默认；该图没有调整时 `disabled`（`:disabled` 灰色、无 hover）。英文 `Reset` / `Restore default position, rotation and flips`。
+  - 滤镜、调节暂不做；撤销 / 重做见下方「撤销 / 重做」。
 - 指针手势状态机（`CollageWorkbench` 的 `dragSessionRef`，Pointer Capture + `touch-action: none`）：
   1. 按下：选中格子；记录 `panStart`（当前 `panX/panY`）、当前格子的 `getPanSlack`（拼图 cover 有溢出时 > 0；长图恒 0）、旋转 / 翻转快照、canvas/CSS 比例。
-  2. 移动超过 5px：若指针已进入其他格子 → 直接进入 `swap`；否则进入 `pan`。`pan` 中把 CSS 位移换算成 canvas 位移，用 `screenDeltaToImageLocal` 反旋转 / 反翻转得到图片本地位移，`pan = clamp(panStart + localDelta / (slack / 2), -1, 1)` 实时 `onPan`。
-  3. `pan` 中指针移出到别的格子 → **先还原按下时的 pan（`revertPanIfNeeded`）**，再进入 `swap`：显示跟手幽灵图 `.collage-drag-ghost`、目标格虚线高亮。
+  2. 移动超过 5px：若指针已进入其他格子 → 直接进入 `swap`；否则进入 `pan`。`pan` 中把 CSS 位移换算成 canvas 位移，用 `screenDeltaToImageLocal` 反旋转 / 反翻转得到图片本地位移，`pan = clamp(panStart + localDelta / (slack / 2), -1, 1)` 写入本地 `livePan` 状态（不改全局状态、不写历史），预览用 `renderImages`（把 `livePan` 叠加到 `images` 上）绘制。
+  3. `pan` 中指针移出到别的格子 → **丢弃临时 pan 预览（`discardLivePan`，`setLivePan(null)`）**，再进入 `swap`：显示跟手幽灵图 `.collage-drag-ghost`、目标格虚线高亮。
   4. `swap` 中回到原格子 → 回到 `pan`；移出画布 → 目标为 null。
-  5. 松开：若在 `swap` 且有不同目标格 → `onSwap(from, to)` 交换两张图片（图片对象带各自的 rotation / flip / pan 一起移动）并选中落点格；否则保留已生效的 pan。
-  - 注意：拖拽交换时先经过 `pan` 会短暂平移图片，所以切换到 `swap` 时必须还原 pan（否则交换后的图片带着意外偏移，且测试象限像素会偏）。
+  5. 松开：若在 `swap` 且有不同目标格 → `onSwap(from, to)` 交换两张图片（图片对象带各自的 rotation / flip / pan 一起移动），父组件 `swapImages` 把 `selectedId` 设为被拖动图片的 id（选中跟随图片落到新格子）；若在 `pan` 且最终 pan 与 `panStart` 不同 → `onPanCommit(index, panX, panY)` 提交一次（`coalesce:false`，一次拖动 = 一步撤销）；否则丢弃 `livePan`。pointercancel 不提交。
+  - 注意：拖拽交换时先经过 `pan` 会短暂平移图片，切到 `swap` 时必须丢弃临时 pan（否则交换后的图片带着意外偏移，且测试象限像素会偏）；因为 pan 只是本地预览，交换拖动不会产生多余的撤销步。
 - 长图拼接同样使用这套手势：格内无溢出（不平移），拖到其他格子即交换。
-- 缩略图排序（dnd-kit）：`reorderImages` 对 `selectedIndex` 做对应下标修正（选中项被移动 / 跨越时跟随）。
+- 缩略图排序（dnd-kit）：`reorderImages` 只重排 `images`；选中按 id 自动跟随，无需再修正下标。
+- **重置**（不会移除图片）：
+  - 单图：工具条「重置」只清该图的平移 / 旋转 / 翻转。
+  - 全局：工作台顶栏动作区 `.collage-reset-all`（「清空 / 重置 / 添加图片」顺序，无图片时不显示），Popconfirm「重置为默认设置？/ 图片顺序、位置、旋转、翻转、格子分割以及比例、布局、样式和导出设置都会恢复默认；图片会保留。」确认后：`images` 按 `seq` 升序恢复添加顺序并 `resetImageAdjustments`、`setSelectedIndex(null)`、`settings` 重置为 `{ ...DEFAULT_SETTINGS }`（模式回拼图 / 3:4 / 模板回第一项 / 间距外边距圆角 0 / 白底 / cover / 1440 / PNG / 纵向 / `customCells: null`）、`message.success('已重置为默认设置')`；设置经 `usePersistConfig` 写回 `memefun:collage:settings:v2`。图片对象（object URL / 解码结果）保留。英文 `Reset` / `Reset to default settings?` / `Reset to default settings`。
+  - `canReset`（`index.tsx`）= 有图片且（顺序非按 `seq` 升序 或 任一图片 `isImageAdjusted` 或 `!isDefaultSettings(settings)`），`loading` 时也禁用；无改动时按钮可见但禁用。重置后 `templateId` 回到 `''`（`templateId` 为具体 id 也算非默认设置）。
+  - `CollageImage.seq` 在 `addFiles` 创建时递增（`id = collage-img-${seq}`），替换保留 `seq`、移除后新图继续递增，所以排序能还原「添加顺序」。
+- **撤销 / 重做**（`Ctrl/Cmd+Z` 撤销，`Ctrl/Cmd+Shift+Z` 或 `Ctrl+Y` 重做，共用 `useConfigHistory` 的键盘守卫）：
+  - 快照 `CollageState { images, settings }`，`limit: 40`。可撤销：添加（一次多选 / 拖入 / 粘贴整批算一步）、替换、移除、清空、缩略图排序、画布交换、旋转、水平 / 垂直翻转、单图重置、全局重置、格内平移（一次拖动一步）、分割线拖动（一次拖动一步）、模式 / 比例 / 模板 / 背景色 / 图片适应 / 分辨率 / 格式 / 拼接方向（每次点击一步）、间距 / 外边距 / 圆角滑块（600ms 内连续调节合并为一步，与其它工具一致）。
+  - 所有离散操作传 `coalesce: false`；滑块 key `setting:<gap|margin|radius>`；分割线 key `resize:<templateId>`，画布 pointerdown 调 `onGestureStart` → 历史 `seal()` 结束上一个合并窗口，保证连续两次快速拖动各占一步。平移在 `CollageWorkbench` 本地预览、松开时提交，所以交换拖动不会留下无效步。
+  - 图片 object URL 生命周期：`createdUrlsRef` 记录会话内创建过的全部 URL，`pendingUrlsRef` 暂存多文件解码中尚未提交的 URL；`useConfigHistory` 的 `onLiveStatesChange` 收到当前 + 撤销栈 + 重做栈里仍可达的状态，`releaseUnusedUrls` 立即 revoke 未被任何状态引用的 URL（重做栈被清空 / 历史超限淘汰时自动释放），卸载时释放全部。移除 / 清空 / 替换都不能立即 revoke，否则撤销后图片打不开。
+  - 撤销恢复的 `settings` 照常经 `usePersistConfig` 写回 `memefun:collage:settings:v2`；撤销 / 重做不持久化历史栈（刷新即清空，与其它工具一致）。
 
 ## 持久化与导出
 
@@ -174,6 +185,30 @@
 - 3-1 叠放 / 2-1 爱心 / 4-1 风车：`.collage-layout-foot .editor-note` 含「不支持调整格子尺寸」，悬停无 resize class，拖拽像素不变，无重置按钮。
 - 持久化 / 比例 / 英文：3-4 改到 0.45 → 切 1:1 保持并导出 1440×1440（647/648 行边界）→ 等 ≥700ms 读 `localStorage['memefun:collage:settings:v2']`：`templateId='3-4'` 且 `customCells[0][3]≈0.45` → 刷新后重新上传 3 张图恢复自定义几何与重置按钮 → 切模板清除；`Reset split` / 英文提示且 `.collage-settings` 无中文。
 
+### 重置测试（`test-collage-reset.mjs`，83 条断言）
+
+脚本：`C:/Users/ROG/AppData/Local/Temp/memefun-debug/test-collage-reset.mjs`（运行方式同主测试；截图 `reset-cn-toolbar.png` / `reset-cn-confirm.png` / `reset-en-toolbar.png` / `reset-en-confirm.png` / `reset-en-1100.png`，导出 `reset-after.png`）。
+
+- 空状态无 `.collage-reset-all`；上传 `asym-quad` + `img2`（模板 2-6 左右对半）后按钮可见且禁用（默认无改动）→ 点模板后启用；顶栏按钮顺序仍是 清空 / 重置 / 添加图片。
+- 工具条 5 项（替换图片 / 旋转 / 水平翻转 / 垂直翻转 / 重置）单行且不超出舞台；未调整时 `.collage-cell-reset` 禁用、title 正确；旋转 + 水平翻转后启用，点击后恢复初始像素（`asym` TL 红 `[255,0,0]`）且翻转 `aria-pressed=false`、按钮重新禁用、另一格不受影响。
+- 格内拖动平移（pan=-1 时 (0.1,0.3) 由红变蓝 `[0,0,255]`）后点单图重置恢复红。
+- 全局重置：拖分割线 x=0.5→0.6 出现「重置分割」；右格 img2 旋转 + 垂直翻转；拖右格到左格交换（缩略图 alt 顺序 `img2 / asym-quad`）；再改 1:1、间距 2%、黑底、完整显示、2048、JPG、长图拼接 + 横向 → 点重置弹 Popconfirm 文案含标题 / 说明 → 取消保持原状态 → 确认后：toast「已重置为默认设置」、选中清除、2 张图保留且顺序恢复 `asym-quad / img2`、模式 / 比例 / 模板 / 滑杆 / 背景 / 分辨率 / 格式均回默认、分割重置按钮消失、输出 1080×1440 PNG、按钮重新禁用、持久化对象等于 `DEFAULT_SETTINGS`（含 `templateId: ''`、`customCells: null`）；两张图选中后单图重置均禁用（说明变换已清零）；再点模板 2-6 后像素验证左格 asym 红 / 右格 img2 青绿；二次重置后导出 `拼图-*.png` 为 1080×1440。
+- 英文：`Reset` 按钮 / `Reset` 工具 / `Restore default position, rotation and flips` / `Reset to default settings?` 弹层与 `Reset to default settings` toast；面板、顶栏、工具条、弹层均无中文；1100×760 下 3 个顶栏按钮单行不溢出。
+
+### 撤销 / 重做测试（`test-collage-undo.mjs`，100 条断言）
+
+脚本：`C:/Users/ROG/AppData/Local/Temp/memefun-debug/test-collage-undo.mjs`（运行方式同主测试）。
+
+- 添加 3 张（asym + img2 + img3）→ `Ctrl+Z` 回到 0 张 / dropzone / 导出禁用 → `Ctrl+Shift+Z` 恢复 3 张且缩略图 `naturalWidth > 0`（object URL 未被 revoke）→ `Ctrl+Y` no-op。
+- 设置：模板与比例各自成步；撤销比例保留模板、撤销模板回到首个；`Ctrl+Y` 重做；背景 / 分辨率 / 格式每次点击独立成步并按逆序撤销；全部撤销后「重置」按钮重新禁用。
+- 单图变换（3-5 三列 + asym 在左格）：旋转 90° 像素变绿、再水平翻转变黄；撤销翻转→绿且 `aria-pressed=false`、撤销旋转→红且单图重置禁用；重做→绿→黄；格内拖动平移（像素变蓝）后一次 `Ctrl+Z` 整段恢复黄、重做回蓝。
+- 分割线：一次拖动一步（撤销 / 重做几何与「重置分割」按钮同步）；连续两次快速拖动（`dragCanvasQuick`，间隔远小于 600ms）各自成步，逐次撤销分别回到中间态与调整后状态；再撤销回到切模板前（3-5）。
+- 画布交换：交换后缩略图顺序变化、选中跟随被拖图片显示「第 2 张图片已选中」；撤销后顺序恢复、选中跟随 asym 回到「第 1 张图片已选中」、平移状态保留；再撤一次直接到平移前（证明交换拖动没留下无效步）；重做 / 撤销对称。
+- 移除 / 清空：撤销后缩略图数量、顺序、`naturalWidth > 0`、画布非空白；清空重做再撤销仍可恢复。
+- 替换：换成 img1（像素实心红）→ 撤销恢复 asym 原像素与 alt、缩略图可解码 → 重做 / 再撤销。
+- 全局重置：撤销恢复模板 3-5、重置按钮启用、asym 变换像素恢复；重做回默认。
+- 持久化：改黑底等 950ms 读存储 → 撤销后等 950ms 存储为白底；撤销后做新编辑清空重做栈（`Ctrl+Y` 保持新值）。
+
 ## 已知注意
 
 - 改过 `src/app/ToolLauncher.tsx`、`src/i18n/en/app.ts` 后 WXT dev server 可能仍返回旧模块（见 `playwright-dev-harness.md` 第 4 节），`touch` 后 `curl` 确认新文案出现再测。**同样适用于 `src/tools/collage/` 下的非入口模块**：改 `index.tsx` / `SettingsPanel.tsx` / `defaults.ts` / `render.ts` / `resize.ts` 后要 `touch` 并 `curl` 轮询（例如确认 `index.tsx` 含 `onResizeCells`、`SettingsPanel.tsx` 含 `collage-layout-foot`、`defaults.ts` 含 `parseCustomCells`），否则会出现 `onResizeCells is not a function` 或刷新后 `customCells` 丢失（旧 `loadCollageSettings` 不返回该字段 → 对象里根本没有这个 key）。这次排查就踩过这个坑。
@@ -181,5 +216,5 @@
 - 工具条有退出动画：断言消失要 `waitFor({ state: 'detached' })`（`toolbarGone()`），不要立刻 `count() === 0`。
 - 小字号合规：比例图标里的 `9px` 文字用 `font-size: 12px + transform: scale(0.76)`（`.collage-ratio-glyph-label`）；工具条副提示同样用 12px + scale(0.88)（英文 0.84）。工具条主标签 / 按钮为 12px。
 - 爱心与风车 X 是近似参考轮廓（Path2D 贝塞尔 / 实测四边形），非逐像素复刻；模板坐标里无实测图的那些来自线框量测（±1–2%）。
-- 图片列表与单图变换不在 `useConfigHistory` 撤销范围内（与图片处理一致）；撤销 / 重做、滤镜 / 调节、「模板」Tab 均暂未实现。
+- 宫格拼图已接入 `useConfigHistory`（图片 + 设置统一快照，见「撤销 / 重做」）；滤镜 / 调节、「模板」Tab 仍暂未实现。image-editor 未接入撤销。
 - `images` 的 object URL 生命周期：`loadCollageImage` 成功时不 revoke；移除、清空、替换、组件卸载时 revoke。

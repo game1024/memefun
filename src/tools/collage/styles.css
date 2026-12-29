@@ -243,7 +243,7 @@
   height: 17px;
 }
 
-.collage-cell-tool:hover {
+.collage-cell-tool:not(:disabled):hover {
   color: var(--collage-accent-strong);
   background: var(--collage-accent-soft-hover);
 }
@@ -256,6 +256,11 @@
 .collage-cell-tool:focus-visible {
   outline: 2px solid var(--collage-accent);
   outline-offset: 1px;
+}
+
+.collage-cell-tool:disabled {
+  color: #c3c8cf;
+  cursor: not-allowed;
 }
 
 /* ---------- Empty upload dropzone ---------- */
@@ -764,17 +769,19 @@
 }
 
 .collage-layout-foot {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
   margin-top: 8px;
 }
 
 .collage-layout-foot .editor-note {
-  flex: 1;
-  min-width: 0;
   margin: 0;
+}
+
+/* Section header right slot: contextual reset button + counter pill. */
+.collage-section-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .collage-reset-split {

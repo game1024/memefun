@@ -15,6 +15,7 @@ import {
   PlusOutlined,
   RotateRightOutlined,
   SwapOutlined,
+  UndoOutlined,
 } from '@ant-design/icons';
 
 import { useAppLanguage } from '@/i18n';
@@ -47,6 +48,7 @@ import {
 import type { CollageTemplate, RectCell } from '../templates';
 import {
   MAX_COLLAGE_IMAGES,
+  isImageAdjusted,
   type CanvasRatio,
   type CollageImage,
   type CollageSettings,
@@ -74,13 +76,20 @@ interface CollageWorkbenchProps {
   settings: CollageSettings;
   selectedIndex: number | null;
   loading: boolean;
+  /** Whether any image order / transform or settings differ from the defaults. */
+  canReset: boolean;
   onSelect: (index: number | null) => void;
   onSwap: (from: number, to: number) => void;
-  onPan: (index: number, panX: number, panY: number) => void;
+  /** Commits a finished in-cell pan gesture as one undoable change. */
+  onPanCommit: (index: number, panX: number, panY: number) => void;
   onResizeCells: (cells: RectCell[]) => void;
   onRotate: () => void;
   onFlipX: () => void;
   onFlipY: () => void;
+  onResetImage: (index: number) => void;
+  onResetAll: () => void;
+  /** Called on canvas pointerdown so a new drag gesture gets its own undo step. */
+  onGestureStart: () => void;
   onReplace: () => void;
   onChooseFiles: () => void;
   onDropFiles: (files: File[]) => void;
@@ -164,13 +173,17 @@ export default function CollageWorkbench({
   settings,
   selectedIndex,
   loading,
+  canReset,
   onSelect,
   onSwap,
-  onPan,
+  onPanCommit,
   onResizeCells,
   onRotate,
   onFlipX,
   onFlipY,
+  onResetImage,
+  onResetAll,
+  onGestureStart,
   onReplace,
   onChooseFiles,
   onDropFiles,
@@ -192,6 +205,12 @@ export default function CollageWorkbench({
   const [resizingDivider, setResizingDivider] = useState<{
     axis: DividerAxis;
     coord: number;
+  } | null>(null);
+  /** Transient in-cell pan preview; committed to history once the drag ends. */
+  const [livePan, setLivePan] = useState<{
+    index: number;
+    panX: number;
+    panY: number;
   } | null>(null);
 
   const resizable = mode === 'collage' && template != null && isResizableTemplate(template);
@@ -215,7 +234,18 @@ export default function CollageWorkbench({
     setHoverDivider(null);
     setResizingDivider(null);
     resizeSessionRef.current = null;
+    setLivePan(null);
   }, [mode, template?.id]);
+
+  const renderImages = useMemo(
+    () =>
+      livePan
+        ? images.map((image, index) =>
+            index === livePan.index ? { ...image, panX: livePan.panX, panY: livePan.panY } : image,
+          )
+        : images,
+    [images, livePan],
+  );
 
   const stitchLayout: StitchLayout | null = useMemo(
     () => (mode === 'stitch' ? computeStitchLayout(images, stitchDirection) : null),
@@ -237,6 +267,7 @@ export default function CollageWorkbench({
     selectedIndex != null && selectedIndex >= 0 && selectedIndex < images.length
       ? images[selectedIndex]
       : null;
+  const selectedAdjusted = selectedImage != null && isImageAdjusted(selectedImage);
 
   useEffect(() => {
     if (selectedIndex != null && selectedIndex >= images.length) onSelect(null);
@@ -310,7 +341,7 @@ export default function CollageWorkbench({
       drawCollage({
         ctx,
         template,
-        images,
+        images: renderImages,
         width: pixelWidth,
         height: pixelHeight,
         style: {
@@ -329,7 +360,7 @@ export default function CollageWorkbench({
       drawStitch({
         ctx,
         layout: stitchLayout,
-        images,
+        images: renderImages,
         width: pixelWidth,
         height: pixelHeight,
         selectedIndex,
@@ -342,7 +373,7 @@ export default function CollageWorkbench({
     template,
     ratio,
     stitchLayout,
-    images,
+    renderImages,
     settings.gap,
     settings.margin,
     settings.radius,
@@ -433,6 +464,7 @@ export default function CollageWorkbench({
     if (event.button !== 0 && event.pointerType === 'mouse') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
+    onGestureStart();
 
     // Internal divider resize takes priority over selecting / panning a cell.
     if (resizable && dividerLines) {
@@ -522,16 +554,15 @@ export default function CollageWorkbench({
     }
   };
 
-  const revertPanIfNeeded = (session: DragSession) => {
-    if (session.lastPanX !== session.panStartX || session.lastPanY !== session.panStartY) {
-      session.lastPanX = session.panStartX;
-      session.lastPanY = session.panStartY;
-      onPan(session.index, session.panStartX, session.panStartY);
-    }
+  /** Drops the uncommitted pan preview (drag turned into a swap or was cancelled). */
+  const discardLivePan = (session: DragSession) => {
+    session.lastPanX = session.panStartX;
+    session.lastPanY = session.panStartY;
+    setLivePan(null);
   };
 
   const enterSwapMode = (session: DragSession, clientX: number, clientY: number, overIndex: number | null) => {
-    revertPanIfNeeded(session);
+    discardLivePan(session);
     session.mode = 'swap';
     session.overIndex = overIndex;
     setDropTarget(overIndex);
@@ -634,7 +665,7 @@ export default function CollageWorkbench({
         if (panX !== session.lastPanX || panY !== session.lastPanY) {
           session.lastPanX = panX;
           session.lastPanY = panY;
-          onPan(session.index, panX, panY);
+          setLivePan({ index: session.index, panX, panY });
         }
       }
       return;
@@ -692,15 +723,21 @@ export default function CollageWorkbench({
     } catch {
       // Ignore: capture may already be released.
     }
-    if (
-      allowSwap &&
-      session.mode === 'swap' &&
-      session.overIndex != null &&
-      session.overIndex !== session.index
-    ) {
-      onSwap(session.index, session.overIndex);
-      onSelect(session.overIndex);
+    if (allowSwap && session.mode === 'swap') {
+      setLivePan(null);
+      if (session.overIndex != null && session.overIndex !== session.index) {
+        // The parent moves the dragged image into the target slot and keeps it selected.
+        onSwap(session.index, session.overIndex);
+      }
+      return;
     }
+    // A finished pan commits once; a cancelled gesture simply drops the preview.
+    if (allowSwap && session.mode === 'pan') {
+      if (session.lastPanX !== session.panStartX || session.lastPanY !== session.panStartY) {
+        onPanCommit(session.index, session.lastPanX, session.lastPanY);
+      }
+    }
+    setLivePan(null);
   };
 
   return (
@@ -753,6 +790,27 @@ export default function CollageWorkbench({
             >
               <Button size="small" icon={<DeleteOutlined />} disabled={loading}>
                 {t('清空')}
+              </Button>
+            </Popconfirm>
+          )}
+          {images.length > 0 && (
+            <Popconfirm
+              title={t('重置为默认设置？')}
+              description={t(
+                '图片顺序、位置、旋转、翻转、格子分割以及比例、布局、样式和导出设置都会恢复默认；图片会保留。',
+              )}
+              okText={t('重置')}
+              cancelText={t('取消')}
+              onConfirm={onResetAll}
+              disabled={loading || !canReset}
+            >
+              <Button
+                size="small"
+                className="collage-reset-all"
+                icon={<UndoOutlined />}
+                disabled={loading || !canReset}
+              >
+                {t('重置')}
               </Button>
             </Popconfirm>
           )}
@@ -854,6 +912,16 @@ export default function CollageWorkbench({
                     >
                       <FlipIcon vertical />
                       <span>{t('垂直翻转')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="collage-cell-tool collage-cell-reset"
+                      title={t('恢复默认位置、旋转和翻转')}
+                      disabled={!selectedAdjusted}
+                      onClick={() => onResetImage(selectedIndex)}
+                    >
+                      <UndoOutlined />
+                      <span>{t('重置')}</span>
                     </button>
                   </div>
                 </motion.div>

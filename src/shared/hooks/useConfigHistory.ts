@@ -10,11 +10,18 @@ export interface SetConfigOptions {
   label?: string;
 }
 
-export interface ConfigHistoryOptions {
+export interface ConfigHistoryOptions<T = unknown> {
   /** Maximum number of undo steps kept in memory. */
   limit?: number;
   /** Consecutive changes to the same field within this window merge into one step. */
   coalesceMs?: number;
+  /**
+   * Called after every edit / undo / redo / reset with every state still
+   * reachable from history (the current state first, then undo snapshots and
+   * redo snapshots). Tools that own external resources such as object URLs can
+   * release whatever no longer appears in the list.
+   */
+  onLiveStatesChange?: (states: T[]) => void;
 }
 
 export interface ConfigHistoryResult<T> {
@@ -25,6 +32,8 @@ export interface ConfigHistoryResult<T> {
   canUndo: boolean;
   canRedo: boolean;
   reset: (next?: T) => void;
+  /** Ends the current coalesce window so the next change always starts a new undo step. */
+  seal: () => void;
 }
 
 interface HistorySnapshot<T> {
@@ -130,10 +139,12 @@ function hasOpenModal(): boolean {
  */
 export function useConfigHistory<T>(
   initializer: T | (() => T),
-  options: ConfigHistoryOptions = {},
+  options: ConfigHistoryOptions<T> = {},
 ): ConfigHistoryResult<T> {
   const limit = options.limit ?? DEFAULT_LIMIT;
   const coalesceMs = options.coalesceMs ?? DEFAULT_COALESCE_MS;
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
 
   const [state, setState] = useState<T>(initializer);
   const stateRef = useRef(state);
@@ -141,9 +152,20 @@ export function useConfigHistory<T>(
   const futureRef = useRef<HistorySnapshot<T>[]>([]);
   const lastCoalesceRef = useRef<{ key: string; at: number } | null>(null);
 
+  const notifyLiveStates = useMemoizedFn(() => {
+    const callback = optionsRef.current.onLiveStatesChange;
+    if (!callback) return;
+    callback([
+      stateRef.current,
+      ...pastRef.current.map((entry) => entry.state),
+      ...futureRef.current.map((entry) => entry.state),
+    ]);
+  });
+
   const applyState = useMemoizedFn((next: T) => {
     stateRef.current = next;
     setState(next);
+    notifyLiveStates();
   });
 
   const setConfig = useMemoizedFn(
@@ -208,6 +230,11 @@ export function useConfigHistory<T>(
     futureRef.current = [];
     lastCoalesceRef.current = null;
     if (next !== undefined) applyState(next);
+    else notifyLiveStates();
+  });
+
+  const seal = useMemoizedFn(() => {
+    lastCoalesceRef.current = null;
   });
 
   useEffect(() => {
@@ -243,5 +270,6 @@ export function useConfigHistory<T>(
     canUndo: pastRef.current.length > 0,
     canRedo: futureRef.current.length > 0,
     reset,
+    seal,
   };
 }

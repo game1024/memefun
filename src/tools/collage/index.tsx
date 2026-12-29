@@ -5,15 +5,18 @@ import { arrayMove } from '@dnd-kit/sortable';
 
 import { useAppLanguage } from '@/i18n';
 import ToolWorkspace from '@/shared/components/ToolWorkspace';
+import { useConfigHistory } from '@/shared/hooks/useConfigHistory';
 import { usePersistConfig } from '@/shared/hooks/usePersistConfig';
 import { formatFileSize } from '@/shared/lib/format';
 
 import CollageWorkbench from './components/CollageWorkbench';
 import SettingsPanel from './components/SettingsPanel';
 import {
+  DEFAULT_SETTINGS,
   FORMAT_LABEL,
   SETTINGS_STORAGE_KEY,
   getRatio,
+  isDefaultSettings,
   loadCollageSettings,
 } from './defaults';
 import {
@@ -40,17 +43,24 @@ import {
   COLLAGE_ACCENT_STRONG,
   COLLAGE_ON_ACCENT,
 } from './theme';
-import { MAX_COLLAGE_IMAGES, type CollageImage, type CollageSettings } from './types';
+import {
+  MAX_COLLAGE_IMAGES,
+  isImageAdjusted,
+  resetImageAdjustments,
+  type CollageImage,
+  type CollageSettings,
+} from './types';
 
 import './styles.css';
 
 function createImageItem(
   decoded: Awaited<ReturnType<typeof loadCollageImage>>,
-  id: string,
+  seq: number,
 ): CollageImage {
   return {
     ...decoded,
-    id,
+    id: `collage-img-${seq}`,
+    seq,
     rotation: 0,
     flipX: false,
     flipY: false,
@@ -59,19 +69,71 @@ function createImageItem(
   };
 }
 
+/** Images keep their creation index while being swapped or reordered. */
+function isOriginalOrder(images: CollageImage[]): boolean {
+  for (let index = 1; index < images.length; index += 1) {
+    if (images[index]!.seq < images[index - 1]!.seq) return false;
+  }
+  return true;
+}
+
+/** Undo/redo snapshot: images (shared references) plus the persisted settings. */
+interface CollageState {
+  images: CollageImage[];
+  settings: CollageSettings;
+}
+
+/** Settings changed through a slider coalesce into one undo step per drag. */
+const SLIDER_SETTING_KEYS = new Set(['gap', 'margin', 'radius']);
+
+/** Undo depth; snapshots share unchanged image objects, so extra steps stay cheap. */
+const HISTORY_LIMIT = 40;
+
 export default function CollageTool() {
   const { t } = useAppLanguage();
   const { message } = AntdApp.useApp();
-  const [images, setImages] = useState<CollageImage[]>([]);
-  const [settings, setSettings] = useState<CollageSettings>(loadCollageSettings);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const replaceTargetRef = useRef<number | null>(null);
   const nextIdRef = useRef(1);
   const loadingRef = useRef(false);
+  const unmountedRef = useRef(false);
+  /** Every object URL created in this session, revoked once no snapshot references it. */
+  const createdUrlsRef = useRef<Set<string>>(new Set());
+  /** URLs decoded but not yet committed to state (kept alive while files finish loading). */
+  const pendingUrlsRef = useRef<Set<string>>(new Set());
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const releaseUnusedUrls = useMemoizedFn((states: CollageState[]) => {
+    const live = new Set<string>(pendingUrlsRef.current);
+    for (const state of states) {
+      for (const image of state.images) live.add(image.url);
+    }
+    for (const url of Array.from(createdUrlsRef.current)) {
+      if (!live.has(url)) {
+        URL.revokeObjectURL(url);
+        createdUrlsRef.current.delete(url);
+      }
+    }
+  });
+
+  const {
+    state: collageState,
+    setState: setCollageState,
+    seal,
+  } = useConfigHistory<CollageState>(
+    () => ({ images: [], settings: loadCollageSettings() }),
+    { limit: HISTORY_LIMIT, onLiveStatesChange: releaseUnusedUrls },
+  );
+  const { images, settings } = collageState;
+
   const imagesRef = useRef(images);
+  const selectedIndex = useMemo(() => {
+    if (selectedId == null) return null;
+    const index = images.findIndex((image) => image.id === selectedId);
+    return index >= 0 ? index : null;
+  }, [images, selectedId]);
 
   usePersistConfig(SETTINGS_STORAGE_KEY, settings);
 
@@ -79,27 +141,39 @@ export default function CollageTool() {
     imagesRef.current = images;
   }, [images]);
 
-  // Release any thumbnail object URLs still alive when leaving the tool.
-  useEffect(
-    () => () => {
-      for (const image of imagesRef.current) URL.revokeObjectURL(image.url);
-    },
-    [],
-  );
-
-  // Leaving collage mode or switching ratio/layout drops the cell selection.
+  // Release every object URL (current, history and in-flight) when leaving the tool.
+  // The mount body resets the flag because StrictMode runs the cleanup once on mount.
   useEffect(() => {
-    setSelectedIndex(null);
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+      for (const url of createdUrlsRef.current) URL.revokeObjectURL(url);
+      for (const url of pendingUrlsRef.current) URL.revokeObjectURL(url);
+      createdUrlsRef.current.clear();
+      pendingUrlsRef.current.clear();
+    };
+  }, []);
+
+  // Leaving collage mode drops the cell selection.
+  useEffect(() => {
+    setSelectedId(null);
   }, [settings.mode]);
 
-  // Keep the selection inside the image list when images are removed.
+  // Drop a selection whose image is gone (removed, cleared or undone).
   useEffect(() => {
-    setSelectedIndex((prev) => {
-      if (prev == null) return prev;
-      if (images.length === 0) return null;
-      return prev >= images.length ? null : prev;
-    });
-  }, [images.length]);
+    if (selectedId != null && !images.some((image) => image.id === selectedId)) {
+      setSelectedId(null);
+    }
+  }, [images, selectedId]);
+
+  /** Selection follows the image id, so reorder / swap / undo keep it on the same image. */
+  const selectImage = useMemoizedFn((index: number | null) => {
+    if (index == null) {
+      setSelectedId(null);
+      return;
+    }
+    setSelectedId(images[index]?.id ?? null);
+  });
 
   const chooseFiles = useMemoizedFn(() => {
     replaceTargetRef.current = null;
@@ -131,7 +205,12 @@ export default function CollageTool() {
       for (const file of accepted) {
         try {
           const decoded = await loadCollageImage(file);
-          loaded.push(createImageItem(decoded, `collage-img-${nextIdRef.current++}`));
+          if (unmountedRef.current) {
+            URL.revokeObjectURL(decoded.url);
+            break;
+          }
+          pendingUrlsRef.current.add(decoded.url);
+          loaded.push(createImageItem(decoded, nextIdRef.current++));
           if (decoded.type === 'image/gif') {
             message.info(t('动图（GIF）仅会保留当前一帧'));
           }
@@ -141,10 +220,24 @@ export default function CollageTool() {
           message.error(describeCollageImageError(error));
         }
       }
-      if (loaded.length > 0) {
-        setImages((prev) => [...prev, ...loaded].slice(0, MAX_COLLAGE_IMAGES));
+      if (loaded.length > 0 && !unmountedRef.current) {
+        for (const image of loaded) {
+          pendingUrlsRef.current.delete(image.url);
+          createdUrlsRef.current.add(image.url);
+        }
+        setCollageState(
+          (prev) => ({
+            ...prev,
+            images: [...prev.images, ...loaded].slice(0, MAX_COLLAGE_IMAGES),
+          }),
+          { coalesce: false, label: '添加图片' },
+        );
       }
     } finally {
+      for (const url of Array.from(pendingUrlsRef.current)) {
+        URL.revokeObjectURL(url);
+        pendingUrlsRef.current.delete(url);
+      }
       loadingRef.current = false;
       setLoading(false);
     }
@@ -157,27 +250,39 @@ export default function CollageTool() {
     setLoading(true);
     try {
       const decoded = await loadCollageImage(file);
-      URL.revokeObjectURL(previous.url);
-      setImages((prev) =>
-        prev.map((image, index) =>
-          index === targetIndex
-            ? {
-                ...image,
-                element: decoded.element,
-                url: decoded.url,
-                name: decoded.name,
-                type: decoded.type,
-                size: decoded.size,
-                width: decoded.width,
-                height: decoded.height,
-                rotation: 0,
-                flipX: false,
-                flipY: false,
-                panX: 0,
-                panY: 0,
-              }
-            : image,
-        ),
+      if (unmountedRef.current) {
+        URL.revokeObjectURL(decoded.url);
+        return;
+      }
+      createdUrlsRef.current.add(decoded.url);
+      setCollageState(
+        (prev) => {
+          const current = prev.images[targetIndex];
+          if (!current || current.id !== previous.id) return prev;
+          return {
+            ...prev,
+            images: prev.images.map((image, index) =>
+              index === targetIndex
+                ? {
+                    ...image,
+                    element: decoded.element,
+                    url: decoded.url,
+                    name: decoded.name,
+                    type: decoded.type,
+                    size: decoded.size,
+                    width: decoded.width,
+                    height: decoded.height,
+                    rotation: 0,
+                    flipX: false,
+                    flipY: false,
+                    panX: 0,
+                    panY: 0,
+                  }
+                : image,
+            ),
+          };
+        },
+        { coalesce: false, label: '替换图片' },
       );
       if (decoded.type === 'image/gif') {
         message.info(t('动图（GIF）仅会保留当前一帧'));
@@ -231,22 +336,19 @@ export default function CollageTool() {
   }, [addFiles]);
 
   const removeImage = useMemoizedFn((id: string) => {
-    const targetIndex = imagesRef.current.findIndex((image) => image.id === id);
-    if (targetIndex < 0) return;
-    const target = imagesRef.current[targetIndex];
-    if (target) URL.revokeObjectURL(target.url);
-    setSelectedIndex((prev) => {
-      if (prev == null) return prev;
-      if (prev === targetIndex) return null;
-      return prev > targetIndex ? prev - 1 : prev;
-    });
-    setImages((prev) => prev.filter((image) => image.id !== id));
+    if (!imagesRef.current.some((image) => image.id === id)) return;
+    setCollageState(
+      (prev) => ({ ...prev, images: prev.images.filter((image) => image.id !== id) }),
+      { coalesce: false, label: '移除图片' },
+    );
   });
 
   const clearImages = useMemoizedFn(() => {
-    for (const image of imagesRef.current) URL.revokeObjectURL(image.url);
-    setSelectedIndex(null);
-    setImages([]);
+    setSelectedId(null);
+    setCollageState(
+      (prev) => (prev.images.length === 0 ? prev : { ...prev, images: [] }),
+      { coalesce: false, label: '清空' },
+    );
   });
 
   const reorderImages = useMemoizedFn((activeId: string, overId: string) => {
@@ -254,85 +356,134 @@ export default function CollageTool() {
     const from = current.findIndex((image) => image.id === activeId);
     const to = current.findIndex((image) => image.id === overId);
     if (from < 0 || to < 0 || from === to) return;
-    setSelectedIndex((prev) => {
-      if (prev == null) return prev;
-      if (prev === from) return to;
-      if (from < to && prev > from && prev <= to) return prev - 1;
-      if (from > to && prev >= to && prev < from) return prev + 1;
-      return prev;
-    });
-    setImages((prev) => arrayMove(prev, from, to));
+    setCollageState(
+      (prev) => ({ ...prev, images: arrayMove(prev.images, from, to) }),
+      { coalesce: false, label: '调整顺序' },
+    );
   });
 
   /** Swaps two slots in place; each image keeps its own rotation / flip / pan. */
   const swapImages = useMemoizedFn((from: number, to: number) => {
-    if (from === to) return;
-    setImages((prev) => {
-      if (
-        from < 0 ||
-        to < 0 ||
-        from >= prev.length ||
-        to >= prev.length ||
-        from === to
-      ) {
-        return prev;
-      }
-      const next = [...prev];
-      const a = next[from]!;
-      const b = next[to]!;
-      next[from] = b;
-      next[to] = a;
-      return next;
-    });
+    const current = imagesRef.current;
+    if (from === to || from < 0 || to < 0 || from >= current.length || to >= current.length) {
+      return;
+    }
+    const moved = current[from];
+    setCollageState(
+      (prev) => {
+        if (from >= prev.images.length || to >= prev.images.length) return prev;
+        const next = [...prev.images];
+        next[from] = prev.images[to]!;
+        next[to] = prev.images[from]!;
+        return { ...prev, images: next };
+      },
+      { coalesce: false, label: '交换图片' },
+    );
+    // Selection follows the dragged image into its new slot.
+    if (moved) setSelectedId(moved.id);
   });
 
+  /** One finished in-cell drag = one undo step (the workbench previews pan locally). */
   const panImage = useMemoizedFn((index: number, panX: number, panY: number) => {
-    setImages((prev) =>
-      prev.map((image, current) =>
-        current === index && (image.panX !== panX || image.panY !== panY)
-          ? { ...image, panX, panY }
-          : image,
-      ),
+    setCollageState(
+      (prev) => {
+        const image = prev.images[index];
+        if (!image || (image.panX === panX && image.panY === panY)) return prev;
+        return {
+          ...prev,
+          images: prev.images.map((item, current) =>
+            current === index ? { ...item, panX, panY } : item,
+          ),
+        };
+      },
+      { coalesce: false, label: '移动图片' },
     );
   });
 
   const rotateSelected = useMemoizedFn(() => {
     if (selectedIndex == null) return;
     const index = selectedIndex;
-    setImages((prev) =>
-      prev.map((image, current) =>
-        current === index
-          ? { ...image, rotation: normalizeRotation(image.rotation + 90) }
-          : image,
-      ),
+    setCollageState(
+      (prev) => ({
+        ...prev,
+        images: prev.images.map((image, current) =>
+          current === index
+            ? { ...image, rotation: normalizeRotation(image.rotation + 90) }
+            : image,
+        ),
+      }),
+      { coalesce: false, label: '旋转' },
     );
   });
 
   const flipSelectedHorizontal = useMemoizedFn(() => {
     if (selectedIndex == null) return;
     const index = selectedIndex;
-    setImages((prev) =>
-      prev.map((image, current) =>
-        current === index ? { ...image, flipX: !image.flipX } : image,
-      ),
+    setCollageState(
+      (prev) => ({
+        ...prev,
+        images: prev.images.map((image, current) =>
+          current === index ? { ...image, flipX: !image.flipX } : image,
+        ),
+      }),
+      { coalesce: false, label: '水平翻转' },
     );
   });
 
   const flipSelectedVertical = useMemoizedFn(() => {
     if (selectedIndex == null) return;
     const index = selectedIndex;
-    setImages((prev) =>
-      prev.map((image, current) =>
-        current === index ? { ...image, flipY: !image.flipY } : image,
-      ),
+    setCollageState(
+      (prev) => ({
+        ...prev,
+        images: prev.images.map((image, current) =>
+          current === index ? { ...image, flipY: !image.flipY } : image,
+        ),
+      }),
+      { coalesce: false, label: '垂直翻转' },
     );
   });
 
+  /** Clears one image's pan, rotation and flips without touching anything else. */
+  const resetImage = useMemoizedFn((index: number) => {
+    const target = imagesRef.current[index];
+    if (!target || !isImageAdjusted(target)) return;
+    setCollageState(
+      (prev) => ({
+        ...prev,
+        images: prev.images.map((image, current) =>
+          current === index ? resetImageAdjustments(image) : image,
+        ),
+      }),
+      { coalesce: false, label: '重置图片' },
+    );
+  });
+
+  /** Restores image order / transforms and every setting to the defaults; images stay loaded. */
+  const resetAll = useMemoizedFn(() => {
+    setSelectedId(null);
+    setCollageState(
+      (prev) => ({
+        images: [...prev.images].sort((a, b) => a.seq - b.seq).map(resetImageAdjustments),
+        settings: { ...DEFAULT_SETTINGS },
+      }),
+      { coalesce: false, label: '重置为默认设置' },
+    );
+    message.success(t('已重置为默认设置'));
+  });
+
   const updateSettings = useMemoizedFn((patch: Partial<CollageSettings>) => {
+    const keys = Object.keys(patch);
+    const sliderKey =
+      keys.length === 1 && SLIDER_SETTING_KEYS.has(keys[0]!) ? keys[0]! : null;
     if (patch.mode && patch.mode !== settings.mode) {
-      setSelectedIndex(null);
+      setSelectedId(null);
     }
-    setSettings((prev) => ({ ...prev, ...patch }));
+    setCollageState(
+      (prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }),
+      // Sliders coalesce while dragging (<600ms apart); every click is its own step.
+      sliderKey ? { key: `setting:${sliderKey}` } : { coalesce: false, label: keys.join(',') },
+    );
   });
 
   const ratio = useMemo(() => getRatio(settings.ratioId), [settings.ratioId]);
@@ -359,12 +510,19 @@ export default function CollageTool() {
           number,
         ],
     );
-    setSettings((prev) => ({ ...prev, templateId, customCells }));
+    setCollageState(
+      (prev) => ({ ...prev, settings: { ...prev.settings, templateId, customCells } }),
+      // One drag = one undo step (pointerdown seals the previous gesture).
+      { key: `resize:${templateId}` },
+    );
   });
   const stitchLayout = useMemo(
     () => computeStitchLayout(images, settings.stitchDirection),
     [images, settings.stitchDirection],
   );
+  const canReset =
+    images.length > 0 &&
+    (!isOriginalOrder(images) || images.some(isImageAdjusted) || !isDefaultSettings(settings));
   const outputSize = useMemo(() => {
     if (settings.mode === 'stitch') {
       return stitchLayout ? { width: stitchLayout.width, height: stitchLayout.height } : null;
@@ -463,13 +621,17 @@ export default function CollageTool() {
                 settings={settings}
                 selectedIndex={selectedIndex}
                 loading={loading}
-                onSelect={setSelectedIndex}
+                canReset={canReset}
+                onSelect={selectImage}
                 onSwap={swapImages}
-                onPan={panImage}
+                onPanCommit={panImage}
                 onResizeCells={resizeCells}
                 onRotate={rotateSelected}
                 onFlipX={flipSelectedHorizontal}
                 onFlipY={flipSelectedVertical}
+                onResetImage={resetImage}
+                onResetAll={resetAll}
+                onGestureStart={seal}
                 onReplace={chooseReplacementFile}
                 onChooseFiles={chooseFiles}
                 onDropFiles={(files) => {
@@ -492,7 +654,7 @@ export default function CollageTool() {
               exporting={exporting}
               onChooseFiles={chooseFiles}
               onRemoveImage={removeImage}
-              onSelectImage={setSelectedIndex}
+              onSelectImage={selectImage}
               onReorderImages={reorderImages}
               onSettingsChange={updateSettings}
               onExport={handleExport}

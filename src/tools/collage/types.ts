@@ -28,6 +28,8 @@ export type CustomCellRect = [number, number, number, number];
 
 export interface CollageImage {
   id: string;
+  /** Monotonic creation index; sorting by it restores the original add order. */
+  seq: number;
   /** Object URL kept alive for the thumbnail; revoked when the image is removed. */
   url: string;
   element: HTMLImageElement;
@@ -77,3 +79,23 @@ export interface Size {
 
 /** Maximum number of images the tool can hold. */
 export const MAX_COLLAGE_IMAGES = 9;
+
+/** True when the image has a non-default rotation, flip or in-cell pan. */
+export function isImageAdjusted(image: CollageImage): boolean {
+  return (
+    image.rotation !== 0 || image.flipX || image.flipY || image.panX !== 0 || image.panY !== 0
+  );
+}
+
+/** Returns the same image when untouched, otherwise a copy with default transforms. */
+export function resetImageAdjustments(image: CollageImage): CollageImage {
+  if (!isImageAdjusted(image)) return image;
+  return {
+    ...image,
+    rotation: 0,
+    flipX: false,
+    flipY: false,
+    panX: 0,
+    panY: 0,
+  };
+}

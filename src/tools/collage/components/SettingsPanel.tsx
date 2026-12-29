@@ -420,11 +420,22 @@ export default function SettingsPanel({
             <section className="panel-section">
               <div className="panel-section-head">
                 <span className="panel-section-title">{t('布局')}</span>
-                {activeTemplateIndex >= 0 && templates.length > 0 && (
-                  <span className="collage-section-tag">
-                    {activeTemplateIndex + 1} / {templates.length}
-                  </span>
-                )}
+                <span className="collage-section-tools">
+                  {customized && (
+                    <Button
+                      size="small"
+                      className="collage-reset-split"
+                      onClick={() => onSettingsChange({ customCells: null })}
+                    >
+                      {t('重置分割')}
+                    </Button>
+                  )}
+                  {activeTemplateIndex >= 0 && templates.length > 0 && (
+                    <span className="collage-section-tag">
+                      {activeTemplateIndex + 1} / {templates.length}
+                    </span>
+                  )}
+                </span>
               </div>
               {images.length === 0 ? (
                 <div className="collage-empty-hint">
@@ -477,15 +488,6 @@ export default function SettingsPanel({
                             : t('拖动格子之间的分割线可调整行高 / 列宽：同一行的格子高度同步变化，同一列的格子宽度同步变化。')
                           : t('当前模板包含叠加、爱心或风车格子，不支持调整格子尺寸。')}
                       </div>
-                      {customized && (
-                        <Button
-                          size="small"
-                          className="collage-reset-split"
-                          onClick={() => onSettingsChange({ customCells: null })}
-                        >
-                          {t('重置分割')}
-                        </Button>
-                      )}
                     </div>
                   )}
                 </>

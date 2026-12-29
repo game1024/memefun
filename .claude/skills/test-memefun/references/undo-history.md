@@ -1,6 +1,6 @@
 # 表单撤销 / 重做（`src/shared/hooks/useConfigHistory.ts`）
 
-所有 12 个子应用的表单配置统一使用文档级快照历史，而不是逐输入框原生撤销。
+所有 12 个子应用的表单配置（以及宫格拼图的图片 + 设置状态）统一使用文档级快照历史，而不是逐输入框原生撤销。
 
 ## 1. 用法
 
@@ -14,6 +14,8 @@ const { state: config, setState: setConfig } = useConfigHistory<ChatConfig>(load
   - `coalesce: false`：离散操作强制新开一步（清空、填入示例、表情包编辑文字/切换模板/恢复默认）。
   - `key`：手动指定合并 key（默认由 `collectChangedPaths` 自动对比前后配置得到，如 `status.signal`、`text`、`members[A].name`）。
   - `label`：预留的动作名称（目前未展示 UI）。
+- 返回值还包含 `seal()`：结束当前合并窗口（清除 `lastCoalesceRef`），下一次修改即使 key 相同也新开一步；宫格拼图在画布 pointerdown 时调用，保证每次拖动 / 分割线调整单独成步。
+- 可选项 `ConfigHistoryOptions<T>`：`limit`（默认 60）、`coalesceMs`（默认 600）、`onLiveStatesChange(states)`。每次编辑 / 撤销 / 重做 / reset 后，回调收到仍可从历史到达的全部状态（当前状态在前，随后是撤销栈与重做栈）；持有 object URL 等外部资源的工具（宫格拼图）据此释放不再被任何快照引用的资源。其它工具不传该回调，行为不变。
 
 ## 2. 合并与路径规则
 
@@ -57,3 +59,15 @@ const { state: config, setState: setConfig } = useConfigHistory<ChatConfig>(load
 11. X 帖子：编辑用户头像 / 昵称 / 账号 / 认证后 Ctrl+Z 恢复并同步预览；主帖 / 回复 / 引用切换作者、置顶、添加 / 移除用户可撤销；切换回复线程线、清空广告域名或引用帖子后可撤销；回复拖动排序一次拖动占一步历史（Ctrl+Z 恢复原顺序、Ctrl+Y 重做），键盘排序（折叠与展开状态）同样可撤销。
 11. 微信好友列表：改好友名（分组随拼音变化）后 Ctrl+Z 恢复原名与原分组；切换头像后撤销恢复；添加好友后撤销移除；清空确认后撤销恢复完整列表。
 12. 微信聊天列表拖拽排序：拖动手柄调整顺序后一次 Ctrl+Z 恢复原顺序、Ctrl+Y 重做；键盘 Space/方向键排序同样可撤销；`collectChangedPaths` 对带 `id` 的数组项优先按 `id` 定位（`letter` 仍优先）。
+
+## 6. 宫格拼图（`#/collage`）
+
+- 历史状态是 `CollageState { images: CollageImage[]; settings: CollageSettings }`（`useConfigHistory<CollageState>`，`limit: 40`，`onLiveStatesChange: releaseUnusedUrls`）。`settings` 仍由 `usePersistConfig` 防抖 400ms 写回 `memefun:collage:settings:v2`，撤销 / 重做后的设置会自动保存；历史栈不持久化。
+- 离散操作（`coalesce: false`）：添加图片（一次多选 / 拖入 / 粘贴整批算一步）、替换、移除、清空、缩略图排序、画布交换、旋转、水平 / 垂直翻转、单图重置、全局重置，以及每次点击的设置（模式、比例、模板、背景色、图片适应、分辨率、格式、拼接方向、重置分割）。
+- 滑块（间距 / 外边距 / 圆角）：`key: setting:<field>`，600ms 内连续调节合并为一步（与其它工具 Slider 一致，键盘连按方向键算一步；不要给 Slider 接 `onChangeComplete` 去 `seal()`，rc-slider 每次 keyup 都会触发，会把连按方向键拆成多步）。
+- 画布拖动：
+  - 格内平移在 `CollageWorkbench` 本地 `livePan` 实时预览，pointerup 时 `onPanCommit` 提交一次（`coalesce: false`）——一次拖动一步；拖去交换时直接丢弃 `livePan`，不产生多余历史步。
+  - 分割线调整 `resizeCells` 用 `key: resize:<templateId>`；画布 pointerdown 调 `onGestureStart` → `seal()`，所以连续两次快速拖动是两步、单次连续拖动是一步（拖动中停顿超过 600ms 再移动会拆步，与 Slider 同样的合并窗口限制）。
+- 选中按图片 id：`selectedId` 存 id，`selectedIndex` 由 `images.findIndex` 推导；排序 / 交换 / 撤销后选中跟随同一张图，图片被移除 / 清空 / 撤销掉后自动清空。画布交换由 `swapImages` 设置 `selectedId`（被拖动图片），`finishDrag` 不再调用 `onSelect`。
+- object URL 生命周期：`createdUrlsRef` 记录会话内创建过的所有 URL，`pendingUrlsRef` 暂存多文件加载中尚未提交的 URL；`releaseUnusedUrls` 把当前状态 + 撤销栈 + 重做栈 + pending 里的 URL 视为存活，其余立即 `revokeObjectURL`（新操作清空重做栈 / 历史超限淘汰时会释放对应资源）；卸载时释放全部。移除 / 清空 / 替换时不能立即 revoke，否则撤销后图片无法显示。StrictMode 下清理 effect 会先跑一次，`unmountedRef` 需在 effect body 里重置为 `false`（否则上传会被当成已卸载而丢弃）。
+- 验收：`test-collage-undo.mjs`（100 条断言），覆盖添加 / 设置 / 单图变换 / 平移 / 分割线拖动（连续两次快速拖动分步）/ 交换（无幽灵步、选中跟随）/ 移除 / 清空 / 替换 / 全局重置的撤销重做、object URL 存活、持久化与重做栈失效。

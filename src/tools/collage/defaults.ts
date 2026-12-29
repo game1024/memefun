@@ -82,6 +82,24 @@ export const DEFAULT_SETTINGS: CollageSettings = {
   customCells: null,
 };
 
+/** True when every persisted setting still matches DEFAULT_SETTINGS. */
+export function isDefaultSettings(settings: CollageSettings): boolean {
+  return (
+    settings.mode === DEFAULT_SETTINGS.mode &&
+    settings.ratioId === DEFAULT_SETTINGS.ratioId &&
+    settings.templateId === DEFAULT_SETTINGS.templateId &&
+    settings.gap === DEFAULT_SETTINGS.gap &&
+    settings.margin === DEFAULT_SETTINGS.margin &&
+    settings.radius === DEFAULT_SETTINGS.radius &&
+    settings.background === DEFAULT_SETTINGS.background &&
+    settings.fit === DEFAULT_SETTINGS.fit &&
+    settings.resolution === DEFAULT_SETTINGS.resolution &&
+    settings.format === DEFAULT_SETTINGS.format &&
+    settings.stitchDirection === DEFAULT_SETTINGS.stitchDirection &&
+    settings.customCells === null
+  );
+}
+
 export function isCollageExportFormat(value: unknown): value is CollageExportFormat {
   return value === 'png' || value === 'jpeg' || value === 'webp';
 }

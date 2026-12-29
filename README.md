@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-brightgreen?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-0.3.1-brightgreen?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge" alt="License">
   <br/>
 
@@ -35,7 +35,7 @@
 - 视频导出：MP4 / MOV / MKV / WebM，另支持 GIF
 - 清晰度可选普清 / 高清 / 超清 / 原图；图片按当前预览可见区域导出，视频从内容顶部匀速滚动到底部
 - MP4 / MOV / MKV / WebM 通过 WebCodecs 离线编码，导出耗时与视频时长解耦；浏览器不支持时自动回退到 MediaRecorder
-- 宫格拼图：把 1–9 张图片拼成宫格大图或长图，8 种画布比例与 158 个拼图模板（含叠加画中画、爱心裁剪、风车 X 等），支持长图纵向 / 横向无缝拼接、单图微调（替换、旋转 90°、水平 / 垂直翻转）、格子内拖动与拖拽交换顺序，导出 PNG / JPG / WebP
+- 宫格拼图：把 1–9 张图片拼成宫格大图或长图，8 种画布比例与 158 个拼图模板（含叠加画中画、爱心裁剪、风车 X 等），支持长图纵向 / 横向无缝拼接、单图微调（替换、旋转 90°、水平 / 垂直翻转、重置）、格子内拖动与拖拽交换顺序、一键重置为默认（恢复图片顺序、位置与全部设置，保留图片）、`Ctrl/Cmd + Z` 撤销 / `Ctrl/Cmd + Shift + Z` 重做（覆盖图片增删替换、排序、变换、分割线与设置），导出 PNG / JPG / WebP
 - 编辑内容自动保存在浏览器本地，刷新后继续编辑
 - 表单支持撤销 / 重做：`Ctrl/Cmd + Z` 撤销，`Ctrl/Cmd + Shift + Z` 或 `Ctrl + Y` 重做；同一字段的连续快速修改合并为一步，清空 / 填入示例、增删成员、切换模板等操作各占一步
 - 界面动效：使用 Motion（`motion/react`）实现工具中心卡片错峰入场、卡片与图标弹簧悬停、图片处理拖入/提示/形状选中/导出彩带等微交互，仅作用于界面层，不影响任何导出内容，并遵循系统“减少动态效果”设置
@@ -218,7 +218,7 @@ D说：@所有人 场馆已经约好了，周六下午两点集合
 - **清晰度**：普清 / 高清 / 超清 / 原图对应 2× / 3× / 4× / 5×；GIF 宽度对应 360 / 480 / 600 / 720px，10fps
 - **手机比例**：屏幕宽度固定 375px，高度随 9:19.5 / 9:16 / 9.5:16 切换，图片和视频导出同步当前比例
 - **图片处理**：`react-konva` 10 + `konva` 10 渲染裁剪画布与遮罩 / 手柄 / 三分线，指针交互用原生 Pointer Events 统一处理鼠标、触摸与手写笔；导出时用 Canvas 2D 直接从原图按裁剪区域重采样，PNG / JPG / WebP 走浏览器原生编码，`@jsquash/avif` 提供按需加载的 WASM AVIF 编码（CSP 增加 `'wasm-unsafe-eval'`），`gifenc` 负责 256 色 GIF 量化编码，BMP 复用共享的 24 位编码器
-- **宫格拼图**：模板以归一化坐标定义（`src/tools/collage/templates.ts`：矩形 / 多边形 / 爱心三类格子，按图片数量输出 158 个模板），`drawCollage` 把格子路径缩放到任意比例的画布并同时驱动预览与导出；每个格子的旋转 / 翻转 / 平移在 clip 内作用于图片，爱心与风车 X 模板通过 `Path2D` 裁切；长图拼接由 `computeStitchLayout` 计算统一宽度 / 高度的无缝段并把每段按原始分辨率绘制；`src/tools/collage/resize.ts` 实现非叠放模板的分割线调整——把所有内部边界坐标归并为可拖动分割线（同坐标的格子边一起移动，错位布局只命中真实边线段），拖动一条线时贴着它的行 / 列格子同步改尺寸，并用相邻线间距 2% + 格子最小 4% 做夹紧；画布指针交互统一处理分割线拖动、单击选中、格内平移与跨格拖拽交换（拖出格子时还原临时平移并切换为交换模式）；缩略图排序用 dnd-kit 的 `rectSortingStrategy` + `sortableKeyboardCoordinates`；导出走 `canvas.toBlob`（PNG / JPG / WebP，后两者质量 0.95）
+- **宫格拼图**：模板以归一化坐标定义（`src/tools/collage/templates.ts`：矩形 / 多边形 / 爱心三类格子，按图片数量输出 158 个模板），`drawCollage` 把格子路径缩放到任意比例的画布并同时驱动预览与导出；每个格子的旋转 / 翻转 / 平移在 clip 内作用于图片，爱心与风车 X 模板通过 `Path2D` 裁切；长图拼接由 `computeStitchLayout` 计算统一宽度 / 高度的无缝段并把每段按原始分辨率绘制；`src/tools/collage/resize.ts` 实现非叠放模板的分割线调整——把所有内部边界坐标归并为可拖动分割线（同坐标的格子边一起移动，错位布局只命中真实边线段），拖动一条线时贴着它的行 / 列格子同步改尺寸，并用相邻线间距 2% + 格子最小 4% 做夹紧；画布指针交互统一处理分割线拖动、单击选中、格内平移与跨格拖拽交换（拖出格子时还原临时平移并切换为交换模式）；缩略图排序用 dnd-kit 的 `rectSortingStrategy` + `sortableKeyboardCoordinates`；单图「重置」只还原选中图片的旋转 / 翻转 / 平移，顶栏「重置」按创建序号 `CollageImage.seq` 恢复添加顺序、清空所有单图变换与 `customCells` 并把设置恢复为 `DEFAULT_SETTINGS`（图片保留）；撤销 / 重做复用 `useConfigHistory` 的 `{ images, settings }` 快照（`onLiveStatesChange` 回收撤销栈不再引用的 object URL，`seal()` 让每次拖拽单独成步）；导出走 `canvas.toBlob`（PNG / JPG / WebP，后两者质量 0.95）
 - **本地持久化**：ahooks 的 `useLocalStorageState` / `useDebounceEffect`，数据不离开浏览器
 
 ## 项目结构
